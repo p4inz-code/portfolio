@@ -23,7 +23,12 @@ function prep(el: HTMLElement) {
   vis.className = 'fx-vis';
   vis.setAttribute('aria-hidden', 'true');
   vis.textContent = final;
-  el.append(sr, vis);
+  // an invisible copy of the finished value holds the width, so the digits can change without moving anything
+  const ghost = document.createElement('span');
+  ghost.className = 'fx-ghost';
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.textContent = final;
+  el.append(sr, ghost, vis);
   return { final, vis };
 }
 

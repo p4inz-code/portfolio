@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v5.65.0',
+    kind: 'released',
+    summary: "Two fixes: the progress chip no longer sits on top of the navigation, and the pictures on the home page no longer judder while you scroll.",
+    body: [
+      "On screens narrower than 1320 pixels the small project progress chip was placed at a fixed 72 pixels from the top, but the header is 85 pixels tall, so the chip covered the navigation links. The chip now reads the real header height and sits just under it, and follows it if the header changes size.",
+      "The judder came from the reveal animations. They were cutting the pictures open with clip-path and brightness filters, which the browser has to redraw on the main thread while the page itself scrolls on another one, so the two drifted apart. Every scroll-linked animation on the home page now changes only opacity and position, which the graphics card handles on its own. The scan line on the Nexus picture moves the same way. The number counters in the stats rows also keep their width while the digits count up, so nothing shifts beside them.",
+      "Three phrases that read like stock copy were reworded on the 3D page, the privacy page and the services list. Nothing else changed: the look of the site is the same as v5.64.0.",
+    ],
+  },
+  {
     version: 'v5.64.0',
     kind: 'released',
     summary: "Painz Browser joins the site with its own case study, and the home page now features Kanvaz, Pursue OS, Project Ascent and Painz Browser.",

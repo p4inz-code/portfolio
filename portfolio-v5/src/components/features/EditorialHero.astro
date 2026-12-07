@@ -281,7 +281,7 @@ if (scrub) {
       }
       /* Words light up, front to back, while the hero is pinned (32%..68%). */
       .w {
-        color: var(--muted);
+        opacity: 0.72;
         animation: w-on var(--ease-out) both;
         animation-timeline: --hero;
         animation-range: cover calc(29% + var(--w) * 13%) cover calc(33% + var(--w) * 13%);
@@ -304,8 +304,8 @@ if (scrub) {
       }
     }
   }
-  @keyframes w-on    { from { color: var(--muted); } to { color: var(--text); } }
-  @keyframes w-on-em { from { color: color-mix(in oklab, var(--purple-bright) 55%, var(--muted)); } to { color: var(--purple-bright); } }
+  @keyframes w-on    { from { opacity: 0.72; } to { opacity: 1; } }
+  @keyframes w-on-em { from { opacity: 0.78; } to { opacity: 1; } }
   @keyframes sub-on  { from { transform: translateY(12px); } to { transform: none; } }
   @keyframes fill-up { from { --fill: 0; } to { --fill: 1; } }
   @keyframes cue-out { to { opacity: 0; } }

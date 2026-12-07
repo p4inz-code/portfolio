@@ -204,7 +204,7 @@ const num = (r: string) => { const [a, b] = r.split('/').map(Number); return a /
   .dempty-name { font-family: var(--font-display); font-size: clamp(28px, 3vw, 42px); color: var(--text); letter-spacing: -0.02em; }
 
   /* ------------------------------------------------------------ scenes */
-  .dcard-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .dcard-bg { position: absolute; inset: -140px; z-index: -1; pointer-events: none; will-change: transform; }
   .dcard[data-scene='nexus'] .dcard-bg {
     background-image:
       linear-gradient(color-mix(in oklab, var(--purple-bright) 8%, transparent) 1px, transparent 1px),
@@ -238,9 +238,8 @@ const num = (r: string) => { const [a, b] = r.split('/').map(Number); return a /
   :global(:root[data-theme='light']) .dcard[data-scene='ascent'] .dimg { filter: saturate(1.08) brightness(1.08) contrast(1.02); }
   /* nexus: a scan line that travels with the wipe */
   .dcard[data-scene='nexus'] .dframe::after {
-    content: ''; position: absolute; top: 0; bottom: 0; left: 100%; width: 1px; z-index: 1; pointer-events: none;
-    background: var(--purple-bright);
-    box-shadow: 0 0 14px 1px color-mix(in oklab, var(--purple-bright) 70%, transparent);
+    content: ''; position: absolute; top: 0; bottom: 0; left: -100%; width: 100%; z-index: 1; pointer-events: none;
+    border-right: 1px solid var(--purple-bright);
     opacity: 0;
   }
   /* ascent: stars that drift with the scroll */
@@ -341,15 +340,15 @@ const num = (r: string) => { const [a, b] = r.split('/').map(Number); return a /
       .dbody > *:nth-child(5) { --k: 4; }
     }
   }
-  @keyframes dcard-back { to { transform: scale(0.93); filter: brightness(0.6); } }
-  @keyframes dnum-fill  { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
-  @keyframes dbg-pan { from { background-position: 0 0, 0 0; } to { background-position: -132px 88px, -132px 88px; } }
+  @keyframes dcard-back { to { transform: scale(0.93); opacity: 0.55; } }
+  @keyframes dnum-fill  { from { opacity: 0.15; transform: translateY(40%); } to { opacity: 1; transform: none; } }
+  @keyframes dbg-pan { from { transform: translate(0, 0); } to { transform: translate(-132px, 88px); } }
   @keyframes dstars { from { translate: 0 0; } to { translate: -50px 60px; } }
   @keyframes dfr-default { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
-  @keyframes dfr-nexus { from { clip-path: inset(0 100% 0 0); transform: scale(1.03); } to { clip-path: inset(0 0 0 0); transform: none; } }
-  @keyframes dscan { 0% { left: 0; opacity: 0; } 6% { opacity: 1; } 94% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+  @keyframes dfr-nexus { from { opacity: 0; transform: translateX(-5%) scale(1.03); } to { opacity: 1; transform: none; } }
+  @keyframes dscan { 0% { transform: translateX(0); opacity: 0; } 6% { opacity: 1; } 94% { opacity: 1; } 100% { transform: translateX(100%); opacity: 0; } }
   @keyframes dfr-kanvaz { from { opacity: 0; transform: translateY(-90px) rotate(-7deg) scale(1.04); } 35% { opacity: 1; } to { opacity: 1; transform: none; } }
-  @keyframes dfr-ascent { from { clip-path: inset(0 0 100% 0); filter: brightness(0.4); } to { clip-path: inset(0 0 0 0); filter: brightness(1); } }
+  @keyframes dfr-ascent { from { opacity: 0.3; transform: translateY(-4%); } to { opacity: 1; transform: none; } }
   @keyframes dbody-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
   /* --------------------- JS progress mode: phones, Firefox, older iOS Safari */
@@ -377,7 +376,7 @@ const num = (r: string) => { const [a, b] = r.split('/').map(Number); return a /
   :global(html[data-jsp]) .dcard[data-scene='ascent'] .dcard-bg::before { translate: calc(var(--p) * -50px) calc(var(--p) * 60px); }
   :global(html[data-jsp]) .dframe, :global(html[data-jsp]) .dmedia-empty { opacity: var(--fr); transform: translateY(calc((1 - var(--fr)) * 26px)); }
   :global(html[data-jsp]) .dcard[data-scene='nexus'] .dframe { opacity: 1; transform: none; clip-path: inset(0 calc((1 - var(--fr)) * 100%) 0 0); }
-  :global(html[data-jsp]) .dcard[data-scene='nexus'] .dframe::after { left: calc(var(--fr) * 100%); opacity: calc(clamp(0, var(--fr) * 20, 1) * clamp(0, (1 - var(--fr)) * 20, 1)); }
+  :global(html[data-jsp]) .dcard[data-scene='nexus'] .dframe::after { transform: translateX(calc(var(--fr) * 100%)); opacity: calc(clamp(0, var(--fr) * 20, 1) * clamp(0, (1 - var(--fr)) * 20, 1)); }
   :global(html[data-jsp]) .dcard[data-scene='kanvaz'] .dframe { opacity: var(--fr); transform: translateY(calc((1 - var(--fr)) * -70px)) rotate(calc((1 - var(--fr)) * -6deg)); }
   :global(html[data-jsp]) .dcard[data-scene='ascent'] .dframe { opacity: 1; transform: none; clip-path: inset(0 0 calc((1 - var(--fr)) * 100%) 0); }
 </style>

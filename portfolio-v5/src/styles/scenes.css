@@ -152,7 +152,10 @@ body[data-scene='ascent'] .stat-cell dd { font-family: var(--font-scene-ascent);
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.fx-vis { font-variant-numeric: tabular-nums; }
+.fx-vis, .fx-ghost { font-variant-numeric: tabular-nums; }
+.fx-ghost { visibility: hidden; }
+.stat-cell dd { position: relative; }
+.stat-cell dd .fx-vis { position: absolute; left: 0; top: 0; white-space: nowrap; }
 
 /* section eyebrow rule grows as the section scrolls into view (scene pages) */
 @media (prefers-reduced-motion: no-preference) {

@@ -6,6 +6,11 @@
  * so it reverses on the way back up.
  */
 const rail = document.getElementById('shipRail');
+const header = document.querySelector<HTMLElement>('body > header, header');
+const setHeaderHeight = () => { if (header) document.documentElement.style.setProperty('--hdr', `${Math.round(header.getBoundingClientRect().height)}px`); };
+setHeaderHeight();
+window.addEventListener('resize', setHeaderHeight, { passive: true });
+if (header && 'ResizeObserver' in window) new ResizeObserver(setHeaderHeight).observe(header);
 const chapters = Array.from(document.querySelectorAll<HTMLElement>('.showcase .chapter'));
 const showcase = document.querySelector<HTMLElement>('.showcase');
 

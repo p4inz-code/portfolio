@@ -147,7 +147,7 @@ const sub = (p: Project) => p.currentVersion ?? p.status.label;
   /* below 1320px there is no gutter: a small pill under the header takes over */
   @media (max-width: 1319px) {
     .rail {
-      left: 50%; top: 72px;
+      left: 50%; top: var(--hdr, 85px);
       transform: translateX(-50%);
       padding: 0; border: none; background: none; box-shadow: none;
       -webkit-backdrop-filter: none; backdrop-filter: none;

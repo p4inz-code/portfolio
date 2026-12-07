@@ -688,10 +688,9 @@ const defaultLabel = (kind: string) =>
         content: '';
         position: absolute;
         top: 0; bottom: 0;
-        width: 1px;
-        left: 0;
-        background: var(--purple-bright);
-        box-shadow: 0 0 14px 1px color-mix(in oklab, var(--purple-bright) 70%, transparent);
+        left: -100%;
+        width: 100%;
+        border-right: 1px solid var(--purple-bright);
         pointer-events: none;
         animation: nexus-scan var(--ease-io) both;
         animation-timeline: --ch;
@@ -831,10 +830,10 @@ const defaultLabel = (kind: string) =>
     content: '';
     position: absolute;
     top: 0; bottom: 0;
-    left: calc(var(--m) * 100%);
-    width: 1px;
-    background: var(--purple-bright);
-    box-shadow: 0 0 14px 1px color-mix(in oklab, var(--purple-bright) 70%, transparent);
+    left: -100%;
+    width: 100%;
+    border-right: 1px solid var(--purple-bright);
+    transform: translateX(calc(var(--m) * 100%));
     opacity: clamp(0, calc(min(var(--m), var(--mi)) * 8), 1);
     pointer-events: none;
   }
@@ -943,19 +942,21 @@ const defaultLabel = (kind: string) =>
     80%  { opacity: 1; }
     100% { opacity: 0; transform: translateY(-8vh); }
   }
+  /* Scroll-linked keyframes animate opacity and transform only. clip-path, filter and left run on
+     the main thread while the page scrolls on the compositor, which is what made the pictures judder. */
   @keyframes reveal-default {
-    from { opacity: 0; transform: translateY(36px); clip-path: inset(0 0 40% 0); }
-    to   { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
+    from { opacity: 0; transform: translateY(36px); }
+    to   { opacity: 1; transform: none; }
   }
   @keyframes reveal-nexus {
-    from { clip-path: inset(0 100% 0 0); transform: scale(1.035); }
-    to   { clip-path: inset(0 0 0 0);    transform: none; }
+    from { opacity: 0; transform: translateX(-5%) scale(1.035); }
+    to   { opacity: 1; transform: none; }
   }
   @keyframes nexus-scan {
-    0%   { left: 0;    opacity: 0; }
+    0%   { transform: translateX(0); opacity: 0; }
     5%   { opacity: 1; }
     95%  { opacity: 1; }
-    100% { left: 100%; opacity: 0; }
+    100% { transform: translateX(100%); opacity: 0; }
   }
   @keyframes reveal-kanvaz {
     from { opacity: 0; transform: translateY(-80px) rotate(-6deg) scale(1.05); }
@@ -967,16 +968,16 @@ const defaultLabel = (kind: string) =>
     to   { stroke-dashoffset: 0; }
   }
   @keyframes reveal-ascent {
-    from { clip-path: inset(46% 0 46% 0); transform: scale(1.07); filter: brightness(0.3) var(--grade, none); }
-    to   { clip-path: inset(0 0 0 0);     transform: none;        filter: var(--grade, none); }
+    from { opacity: 0.3; transform: scale(1.07); }
+    to   { opacity: 1;   transform: none; }
   }
   @keyframes reveal-mission {
-    from { clip-path: inset(100% 0 0 0); transform: scale(1.02); }
-    to   { clip-path: inset(0 0 0 0);    transform: none; }
+    from { opacity: 0; transform: translateY(5%) scale(1.02); }
+    to   { opacity: 1; transform: none; }
   }
   @keyframes reveal-pursue {
-    from { clip-path: circle(0% at 50% 50%); }
-    to   { clip-path: circle(150% at 50% 50%); }
+    from { opacity: 0; transform: scale(0.94); }
+    to   { opacity: 1; transform: none; }
   }
   @keyframes push-in {
     from { scale: 0.985; }

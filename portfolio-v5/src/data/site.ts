@@ -18,7 +18,7 @@ export const SITE = {
   // see about.astro's timeline/identity sections for the full history.
   studio: 'P4inz Interactive Labs',
   studioFounded: '2026',
-  currentVersion: 'v5.64.0',
+  currentVersion: 'v5.65.0',
   domain: 'atharvapatil.tech',
   // Sitewide meta-keywords fallback, covers name/handle variants people
   // actually type (including the retired "painz" spelling and the
@@ -76,7 +76,7 @@ export const SERVICES: Service[] = [
   {
     slug: '3d-vfx',
     name: '3D & VFX & Visualization',
-    short: 'Renders, lighting studies and motion work for product showcases, brand visuals or standalone pieces.',
+    short: 'Renders, lighting studies and motion work for product launches, brand visuals or standalone pieces.',
     bullets: ['Product renders', 'Lighting studies', 'Motion + camera work'],
     cta: { label: 'See the 3D & VFX page →', href: '/3d' },
   },
