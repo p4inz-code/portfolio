@@ -9,7 +9,7 @@ GitHub: [github.com/p4inz-code](https://github.com/p4inz-code) &nbsp;|&nbsp; Lin
 
 ## SUMMARY
 
-Software engineer and product builder focused on desktop applications, developer tools, and systems programming. Founder of P4inz Interactive Labs, where I independently design, build, test, and ship privacy-first software: currently an encrypted vault, two Linux distributions, and a compiled programming language.
+Software engineer and product builder focused on desktop applications, developer tools, and systems programming. Founder of P4inz Interactive Labs, where I independently design, build, test, and ship privacy-first software: currently an encrypted vault, a reference board for VFX artists, two Linux distributions, a compiled programming language, and a 2D platformer.
 
 ---
 
@@ -38,11 +38,11 @@ Software engineer and product builder focused on desktop applications, developer
 - Ship most weeks: 91 published releases by December 2026, including seven in about a week during one September 2026 cycle (v9.0.0 to v9.6.0), all backward-compatible with the free, open-source core.
 
 ### Nexus &nbsp;·&nbsp; Encrypted Personal Vault
-*[github.com/p4inz-code/nexus-desktop](https://github.com/p4inz-code/nexus-desktop)* &nbsp;·&nbsp; Mar 2026 &nbsp;·&nbsp; Windows Desktop &nbsp;·&nbsp; release on hold
+*[github.com/p4inz-code/nexus-desktop](https://github.com/p4inz-code/nexus-desktop)* &nbsp;·&nbsp; Mar 2026 &nbsp;·&nbsp; Windows Desktop &nbsp;·&nbsp; Active, latest public build v10.12.5
 
 - Engineered a Windows encrypted vault using AES-256-GCM authenticated encryption and Argon2id key derivation, with Windows Hello as a secondary unlock.
 - Zero telemetry, zero cloud: content stays encrypted at rest and exists decrypted only in memory while the vault is unlocked.
-- Rebuilt the entire v11 interface (lock screen, media browser, credentials, notes, settings, updater) without touching the cryptographic core underneath it.
+- Designing a full v11 interface redesign (lock screen, media browser, credentials, notes, settings, updater) on top of the v10 cryptographic core, which stays untouched. v11 is not released yet.
 
 ### MINK &nbsp;·&nbsp; Programming Language
 *[github.com/p4inz-code/mink](https://github.com/p4inz-code/mink)* &nbsp;·&nbsp; 2026 · Released v1.0.5 &nbsp;·&nbsp; Rust, Apache 2.0
@@ -66,13 +66,16 @@ Software engineer and product builder focused on desktop applications, developer
 
 - Project Ascent: 40-level 2D platformer with levels that rebuild on every death, Godot 4 · free on itch.io, redesign in development, 100+ automated test scripts
 - Obscura: Luau AST toolkit for Roblox developers · MIT · v1.0.0, 340/340 tests passing
+- Kanvaz Mini: a small always-on-top reference window for artists · MIT · v0.2.0
+- CrossPort: moves files between drives and verifies what landed · Apache 2.0 · v1.1.2
+- Also: Glint v1.1.0 (Windows brightness and volume utility), Veris v1.2.1 (maintenance), Outlinedesk (release candidate), Ropework (private beta)
 
 ---
 
 ## TECHNICAL SKILLS
 
-**Languages**: C#, Rust, TypeScript, C and C++, JavaScript, Lua and Luau
-**Frameworks**: .NET 8, WPF, Node.js, Astro, Qt and QML, Debian Linux
+**Languages**: C#, Rust, TypeScript, C and C++, JavaScript, Lua and Luau, GDScript
+**Frameworks**: .NET 8, WPF, Node.js, Electron, Astro, Qt and QML, Godot 4, Debian Linux
 **Security**: AES-256-GCM, Argon2id, LUKS2, TPM, Secure Boot, Windows Hello
 **Tools**: Git and GitHub Actions, VS Code, FFmpeg, Cloudflare Pages
 

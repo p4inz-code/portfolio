@@ -20,11 +20,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v5.62.0',
+    kind: 'released',
+    summary: "Resume PDF, resume page and Markdown file brought up to date. The UPI id stays.",
+    body: [
+      "The resume PDF is rebuilt from the Markdown file, so the two now match. It is a stopgap with the same one-page look as before; the resume gets redesigned along with the rest of the site later. It now says Kanvaz v9.9 with 91 releases and 21 templates, MINK v1.0.5 with 3,640 passing tests and Windows only, Project Ascent as a 40-level game in redesign, and it lists Kanvaz Mini, CrossPort, Glint, Veris, Outlinedesk and Ropework.",
+      "Two things on the old resume were wrong and are fixed on the PDF, the Markdown file and the resume page. Nexus was marked release on hold, but it is active again, with v10.12.5 the latest public build. And it said I rebuilt the v11 interface, but v11 is a planned redesign that has not shipped, so it now says that. GDScript, Electron and Godot 4 are added to the skills, and the date at the bottom reads 7 December 2026.",
+      "I had removed the UPI id from the README in v5.61.0 and put it back. It is needed for donations. Only calling and texting on that number is unwanted, and the site still lists no phone number as a way to reach me.",
+    ],
+  },
+  {
     version: 'v5.61.0',
     kind: 'released',
     summary: "Kanvaz v9.9.7 and MINK v1.0.5 synced from GitHub, with new Kanvaz screenshots and clip. MINK is now described as Windows only. No phone number or WhatsApp on the site any more.",
     body: [
-      "Contact is now email, Discord and GitHub issues, with an Instagram DM only if none of those work. The WhatsApp icon is gone from the side rail, the number is removed from the contact data, the chat answers, llms-full.txt, profile.json, the README and an old handoff note, and it is blanked out of the v5.14.0 changelog entry that quoted it. There is no phone number anywhere on the site or in the repository's current files (older commits in git history still contain it). The contact page, privacy page, llms.txt and the chat all say the same thing. LinkedIn stays as a profile link but is no longer listed as a way to contact me.",
+      "Contact is now email, Discord and GitHub issues, with an Instagram DM only if none of those work. The WhatsApp icon is gone from the side rail, the number is removed from the contact data, the chat answers, llms-full.txt, profile.json and an old handoff note, and it is blanked out of the v5.14.0 changelog entry that quoted it. No page on the site shows a phone number (older commits in git history still contain it). The UPI id used for donations is a separate thing and stays, because it is how people chip in; this change is about not being called or texted. The contact page, privacy page, llms.txt and the chat all say the same thing. LinkedIn stays as a profile link but is no longer listed as a way to contact me.",
       "Checked every project against its GitHub repository on 7 December 2026. Only two had changed since the last sync: Kanvaz and MINK. The rest (Nexus v10.12.5, Kanvaz Mini v0.2.0, Veris v1.2.1, Obscura v1.0.0, Glint v1.1.0, CrossPort v1.1.2, DRAFT v0.1.0, Outlinedesk v1.6.0, Ropework v0.27.0, Project Ascent v0.18.0) are unchanged. Release history is regenerated for all of them.",
       "Kanvaz went from v9.8.4 to v9.9.7 (91 published releases now). The island toolbar replaced the second toolbar row, drawing became a tool on the board and Scratch Board is no longer a separate view, the in-app Doctor and Kanvaz's own drop-downs and dialogs arrived, and v9.9.2 added rich-text notes, rotating cards by their corner, a high-contrast theme, a new Home window and 21 rebuilt templates. The case study page, the project data, llms.txt and the resume now say that. Nothing on the page still describes Scratch Board as a view or lists 14 templates.",
       "All Kanvaz screenshots are replaced with the current ones from the repository (taken on v9.9.2 and v9.9.3), the old 14-second walkthrough is replaced by the 8-second loop published with the v9.9.3 release, and a Layers screenshot is new. The old Scratch Board image is gone.",
