@@ -1,0 +1,280 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CaseHero from '../components/layout/CaseHero.astro';
+import Section from '../components/layout/Section.astro';
+import Screenshot from '../components/features/Screenshot.astro';
+import RelatedProjects from '../components/features/RelatedProjects.astro';
+import { PROJECTS } from '../data/projects';
+
+const project = PROJECTS.find((p) => p.slug === 'painz-browser')!;
+
+const softwareJsonLd = {
+  '@type': 'SoftwareApplication',
+  '@id': 'https://atharvapatil.tech/painz-browser/#software',
+  name: 'Painz Browser',
+  description: 'A free, open-source, private and accessible browser built on Firefox ESR. Pre-release: no download yet.',
+  applicationCategory: 'BrowserApplication',
+  operatingSystem: 'Windows, Linux (macOS planned)',
+  license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+  url: 'https://atharvapatil.tech/painz-browser/',
+  sameAs: ['https://github.com/p4inz-code/painz-browser', 'https://p4inz-code.github.io/painz-browser/'],
+  author: { '@id': 'https://atharvapatil.tech/#person' },
+};
+const breadcrumbJsonLd = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://atharvapatil.tech/' },
+    { '@type': 'ListItem', position: 2, name: 'Work', item: 'https://atharvapatil.tech/work/' },
+    { '@type': 'ListItem', position: 3, name: 'Painz Browser', item: 'https://atharvapatil.tech/painz-browser/' },
+  ],
+};
+
+// What is proven and what is only written, as the repository's own roadmap states it (status of 5 December 2026).
+const proof = [
+  { part: 'Linux build', state: 'Proven', note: 'Firefox ESR compiled as Painz in about 1.5 hours on GitHub Actions, 82 MB archive, checksum verified.' },
+  { part: 'Windows build', state: 'Proven', note: 'Compiled and packaged on a free runner (134 MB). It was built before the interface work, so it proves the pipeline, not the screens.' },
+  { part: 'Own name and profile', state: 'Proven', note: 'The program is painz.exe and keeps its own profile folder, so it never opens a Firefox profile.' },
+  { part: 'No background calls to Mozilla', state: 'Proven, 90 seconds', note: 'A 90 second idle capture shows them gone. The ten minute capture has not been run.' },
+  { part: 'uBlock Origin', state: 'Installed and active', note: 'Bundled at a pinned, checksummed version. The test that it blocks a known ad script is written, not run yet.' },
+  { part: 'Square-cornered interface', state: 'Seen in a real window', note: 'Dark palette, vertical tabs and the accent line were captured in CI previews of the real browser.' },
+  { part: 'Eight themes, settings, workspaces, command palette, status bar', state: 'Written, with unit tests', note: 'Every theme passes the contrast rules. Not yet seen together in one finished build.' },
+  { part: 'Fingerprint levels, Burn, Tor window', state: 'First versions written', note: 'Per-site levels have eight unit tests. The Tor Project\'s pinned bundle is wired in. None has run in a built browser.' },
+  { part: 'Windows setup and Linux AppImage', state: 'Written, not run', note: 'The setup verifies every file against a SHA-256 list. Both are unsigned.' },
+  { part: 'Download', state: 'None', note: 'There is no release and no tagged version.' },
+];
+
+const sprints = [
+  { n: '1', name: 'Foundation', result: 'A branded, private, buildable browser on three platforms' },
+  { n: '2', name: 'The interface', result: 'The Painz look and feel' },
+  { n: '3', name: 'Privacy features', result: 'Fingerprint levels, Burn and the Tor window' },
+  { n: '4', name: 'Distribution and trust', result: 'Installers, updater, website and the public beta' },
+  { n: '5', name: 'Beta hardening', result: 'Compatibility, performance, security and languages' },
+  { n: '6', name: 'Stable', result: 'An outside audit, signing and the 1.0 release' },
+];
+---
+<BaseLayout title="Painz Browser: A Private Browser on Firefox · Atharva Patil" description="Painz Browser is a free, open-source, private and accessible browser built on Firefox ESR: no telemetry as the goal, tracker blocking, an optional Tor window and a Burn button. Pre-release, no download yet. GPLv3." keywords="Painz Browser, P4inz browser, painz-browser, private browser, Firefox fork, zero telemetry browser, open source browser" extraJsonLd={[softwareJsonLd, breadcrumbJsonLd]}>
+  <CaseHero project={project} />
+
+  <section class="notice-wrap">
+    <div class="wrap">
+      <p class="notice">
+        <strong>Pre-release, no download yet.</strong> Painz Browser is in development. A Linux build and a Windows build have compiled as Painz, but nothing has run inside a finished browser, so every privacy claim here is a goal until its test exists. The screenshots below come from the clickable design prototype, and the pages, numbers and tracker counts in them are made up. Please do not install anything from the repository yet.
+      </p>
+    </div>
+  </section>
+
+  <section class="stat-row-wrap">
+    <div class="wrap">
+      <dl class="stat-row">
+        <div class="stat-cell"><dt>Built on</dt><dd>Firefox ESR 153</dd></div>
+        <div class="stat-cell"><dt>Licence</dt><dd>GPLv3</dd></div>
+        <div class="stat-cell"><dt>Roadmap</dt><dd>6 sprints</dd></div>
+        <div class="stat-cell"><dt>Download</dt><dd>None yet</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <Section eyebrow="The idea" heading="A browser you can leave open all day, and that sends nothing home.">
+    <div class="body-copy">
+      <p>Most browsers ask you to trade something. Chrome learns what you do. Firefox is kinder but still collects by default. Tor Browser protects you well and is hard to live in. Painz tries to be the one you actually keep open: no telemetry, tracker blocking from the first launch, a separate Tor window when you ask for one, and full use with a screen reader and a keyboard.</p>
+      <p>It is a fork of Firefox ESR, not a new engine. That keeps a mature engine, strong accessibility and security updates that keep arriving, with a small set of changes on top. There is no account, no cloud and no sponsored content. It is free software under the GPLv3 and is meant to be paid for by donations.</p>
+      <p>I design the product and make the decisions, and Claude Code does the implementation. The interface was designed and built as a clickable prototype first, so every screen is settled before the engine work reaches it.</p>
+    </div>
+  </Section>
+
+  <Section eyebrow="The design prototype" heading="Eight screens from the clickable prototype.">
+    <div class="shot-grid">
+      <Screenshot
+        src="/assets/painz-browser/painz-start.webp"
+        alt="Painz design prototype: the local start page with a search box, four shortcuts and a vertical tab sidebar."
+        caption="Start page · a local page, nothing loaded from the internet"
+        aspect="1600 / 1029"
+        span="half"
+        width={1600}
+        height={1029}
+      />
+      <Screenshot
+        src="/assets/painz-browser/painz-protection.webp"
+        alt="Painz design prototype: the protection panel open over a demo news site, with three fingerprint-protection levels (Standard, Strict, Tor-level) and a per-site switch."
+        caption="Protection panel · three levels, saved per site"
+        aspect="1600 / 1029"
+        span="half"
+        width={1600}
+        height={1029}
+      />
+      <Screenshot
+        src="/assets/painz-browser/painz-tor.webp"
+        alt="Painz design prototype: a Tor window in cyan showing an onion site."
+        caption="The Tor window · its own colour so you can tell"
+        aspect="1600 / 1029"
+        span="half"
+        width={1600}
+        height={1029}
+      />
+      <Screenshot
+        src="/assets/painz-browser/painz-burn.webp"
+        alt="Painz design prototype: the Burn dialog listing tabs, history, cookies and cache to erase, and what is never touched."
+        caption="Burn · erase a session in one step"
+        aspect="1600 / 1029"
+        span="half"
+        width={1600}
+        height={1029}
+      />
+      <Screenshot
+        src="/assets/painz-browser/painz-settings.webp"
+        alt="Painz design prototype: privacy settings with three fingerprint protection levels."
+        caption="Privacy settings"
+        aspect="1600 / 1029"
+        span="half"
+        width={1600}
+        height={1029}
+      />
+      <Screenshot
+        src="/assets/painz-browser/painz-light.webp"
+        alt="Painz design prototype in the light Bone palette on a wiki article."
+        caption="Bone · a light palette"
+        aspect="1600 / 1029"
+        span="half"
+        width={1600}
+        height={1029}
+      />
+      <Screenshot
+        src="/assets/painz-browser/painz-mocha.webp"
+        alt="Painz design prototype in the Mocha palette on a shop page."
+        caption="Mocha · one of eight palettes"
+        aspect="1600 / 1029"
+        span="half"
+        width={1600}
+        height={1029}
+      />
+      <Screenshot
+        src="/assets/painz-browser/painz-hero.webp"
+        alt="Painz design prototype: the start page in the dark Fracture theme with a vertical tab sidebar, a bookmarks bar, a status bar and the shattered violet disc logo."
+        caption="Fracture · the default dark theme"
+        aspect="1400 / 900"
+        span="half"
+        width={1400}
+        height={900}
+      />
+    </div>
+    <p class="body-copy" style="margin-top: var(--sp-6)">You can try the prototype in your own browser at <a href="https://p4inz-code.github.io/painz-browser/app.html" target="_blank" rel="noopener noreferrer">p4inz-code.github.io/painz-browser/app.html</a>. Nothing is installed and nothing leaves your computer. Press <code>Ctrl+K</code> for the command palette and <code>Alt+B</code> for Burn.</p>
+  </Section>
+
+  <Section eyebrow="What it is meant to do" heading="Three things other browsers have one or two of.">
+    <div class="feature-grid">
+      <article class="feature-card">
+        <h3 class="feature-name">Privacy comes first</h3>
+        <p class="feature-desc">No telemetry, with a build check meant to confirm it. uBlock Origin and strict tracking protection on from the first launch. Fingerprint protection at three levels that you can lower for one site that breaks. One Burn button closes everything and erases history, cookies and cache.</p>
+      </article>
+      <article class="feature-card">
+        <h3 class="feature-name">A Tor window when you want one</h3>
+        <p class="feature-desc">A separate window routes through the Tor network, with its own container and colour. It is off by default and starts the Tor daemon only when asked. It is not Tor Browser, and the project says so.</p>
+      </article>
+      <article class="feature-card">
+        <h3 class="feature-name">Accessibility is a requirement</h3>
+        <p class="feature-desc">Painz keeps everything Firefox already does for screen readers, keyboard use and high contrast. Anything added has to meet WCAG 2.2 AA, every shortcut and menu works from the keyboard, and an automated axe-core audit runs over the website, the prototype and the browser's own pages. It does not replace a real screen reader pass.</p>
+      </article>
+      <article class="feature-card">
+        <h3 class="feature-name">Durability comes from Firefox</h3>
+        <p class="feature-desc">Painz follows the ESR line, so security fixes keep arriving, and the changes on top are kept small enough to carry forward on every update. Each patch does one thing and says why.</p>
+      </article>
+      <article class="feature-card">
+        <h3 class="feature-name">A look of its own</h3>
+        <p class="feature-desc">Square corners everywhere, eight built-in palettes (Fracture, Bone, Mocha, Gruvbox, Nord, Tokyo, Terminal and High contrast), vertical tabs, workspaces that keep their own cookies and logins, and a command palette.</p>
+      </article>
+      <article class="feature-card">
+        <h3 class="feature-name">Honest wording</h3>
+        <p class="feature-desc">A file in the repository lists every public claim and the proof it needs before it is stated as fact. The privacy page says plainly that it is a promise the first release has to keep, not a verified result.</p>
+      </article>
+    </div>
+  </Section>
+
+  <Section eyebrow="Where it stands" heading="What is proven in a build, and what is only written.">
+    <p class="body-copy">This follows the repository's own roadmap, last updated 5 December 2026. "Proven" means it ran in a real build. "Written" means the code exists and has passed the checks that can run without a build.</p>
+    <table class="proof-table">
+      <thead>
+        <tr><th>Part</th><th>State</th><th>Detail</th></tr>
+      </thead>
+      <tbody>
+        {proof.map((r) => (
+          <tr><td>{r.part}</td><td>{r.state}</td><td>{r.note}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </Section>
+
+  <Section eyebrow="What it is not" heading="Not Tor Browser, and not Mozilla's.">
+    <div class="body-copy">
+      <p>Tor Browser's anonymity comes from millions of people looking identical. The Painz Tor window routes through Tor, but with far fewer users it cannot promise the same anonymity. If your safety depends on it, use Tor Browser.</p>
+      <p>Painz Browser is not affiliated with or endorsed by Mozilla. Firefox is a trademark of Mozilla. The code includes parts of Firefox used under the Mozilla Public License 2.0.</p>
+    </div>
+  </Section>
+
+  <Section eyebrow="How it is built" heading="The repository holds only our changes.">
+    <div class="body-copy">
+      <p>A patch series, a privacy configuration, branding and interface code. GitHub Actions downloads the official Firefox ESR source, checks its SHA-256, applies the changes and builds, because a Firefox build takes hours and a lot of disk. Nothing in the repository is a copy of Firefox. The pinned version is Firefox ESR 153.8.0, uBlock Origin 1.77.4 and the Tor Project's expert bundle 16.0.3, each with a checked hash.</p>
+      <p>Safe Browsing is switched off, and the project says so plainly. Nothing is code signed yet, and there is no in-app updater. Builds, captures and tests run on GitHub Actions, and a release is only drafted if the install test, the browser tests, a 600 second idle privacy capture and the accessibility audit all pass.</p>
+    </div>
+  </Section>
+
+  <Section eyebrow="Roadmap" heading="Six sprints, sixty milestones, about 60 weeks.">
+    <div class="body-copy">
+      <p>One milestone is roughly one working week of one full-time developer, including testing, and each sprint ends with a review gate. The roadmap's own estimate to a stable 1.0 is about 60 weeks, with a public beta around week 40, and it gives a realistic range of 10 to 20 months. Sprints 1 to 4 are running in parallel.</p>
+    </div>
+    <table class="proof-table">
+      <thead>
+        <tr><th>Sprint</th><th>Name</th><th>Result</th></tr>
+      </thead>
+      <tbody>
+        {sprints.map((s) => (
+          <tr><td>{s.n}</td><td>{s.name}</td><td>{s.result}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </Section>
+
+  <RelatedProjects currentSlug="painz-browser" slugs={['pursue-os', 'kanvaz', 'mink', 'ascent']} />
+
+  <style>
+    .notice-wrap { padding: 0 0 var(--sp-7); }
+    .notice {
+      max-width: var(--wrap-narrow);
+      padding: var(--sp-4) var(--sp-6);
+      border-left: 3px solid var(--warn);
+      background: color-mix(in oklab, var(--warn) 6%, transparent);
+      border-radius: var(--radius-sm);
+      color: var(--text); font-size: var(--text-sm); line-height: var(--leading-body);
+    }
+    .notice strong { color: var(--warn-text); }
+    .stat-row-wrap { padding: 0 0 var(--sp-8); }
+    .stat-row {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1px; background: var(--line);
+      border: 1px solid var(--line); border-radius: var(--radius-xl); overflow: hidden;
+    }
+    @media (max-width: 760px) { .stat-row { grid-template-columns: 1fr 1fr; } }
+    .stat-cell { background: var(--surface-1); padding: var(--sp-6); display: flex; flex-direction: column-reverse; gap: var(--sp-2); }
+    .stat-cell dt { font-family: var(--font-mono); font-size: var(--text-xxs); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--muted-2); }
+    .stat-cell dd { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 400; color: var(--text); letter-spacing: -0.01em; }
+    .body-copy { max-width: var(--wrap-narrow); color: var(--muted); font-size: var(--text-md); line-height: var(--leading-body); }
+    .body-copy p + p { margin-top: var(--sp-4); }
+    .body-copy a { color: var(--purple-bright); border-bottom: 1px solid currentColor; }
+    .body-copy code { font-family: var(--font-mono); background: color-mix(in oklab, var(--purple) 12%, transparent); color: var(--purple-bright); padding: 1px 5px; border-radius: 2px; font-size: 0.9em; }
+    .shot-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--sp-5); }
+    .feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-4); }
+    @media (max-width: 760px) { .feature-grid { grid-template-columns: 1fr; } }
+    .feature-card { padding: var(--sp-6); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-1); }
+    .feature-name { font-family: var(--font-display); font-size: var(--text-md); font-weight: 500; margin-bottom: var(--sp-3); }
+    .feature-desc { color: var(--muted); font-size: var(--text-sm); line-height: var(--leading-body); }
+    .proof-table { width: 100%; margin-top: var(--sp-6); border-collapse: collapse; font-size: var(--text-sm); }
+    .proof-table th, .proof-table td { text-align: left; padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--line); vertical-align: top; }
+    .proof-table th { font-family: var(--font-mono); font-size: var(--text-xxs); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--muted-2); }
+    .proof-table td { color: var(--muted); line-height: var(--leading-body); }
+    .proof-table td:first-child { color: var(--text); width: 26%; }
+    .proof-table td:nth-child(2) { color: var(--text); font-family: var(--font-mono); font-size: var(--text-xs); width: 20%; }
+    @media (max-width: 700px) {
+      .proof-table th:nth-child(3), .proof-table td:nth-child(3) { display: none; }
+      .proof-table td:first-child { width: auto; }
+    }
+  </style>
+</BaseLayout>

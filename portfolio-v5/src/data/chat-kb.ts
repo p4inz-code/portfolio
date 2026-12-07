@@ -71,6 +71,7 @@ const ALIASES: Record<string, string[]> = {
   crossport: ['crossport', 'cross port'],
   draft: ['draft'],
   'reference-engineering': ['reference engineering'],
+  'painz-browser': ['painz browser', 'p4inz browser', 'painzbrowser', 'private browser'],
 };
 
 const INTENTS = {

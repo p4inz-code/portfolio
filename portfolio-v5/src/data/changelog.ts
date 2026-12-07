@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v5.64.0',
+    kind: 'released',
+    summary: "Painz Browser joins the site with its own case study, and the home page now features Kanvaz, Pursue OS, Project Ascent and Painz Browser.",
+    body: [
+      "Painz Browser is a free, open-source, private and accessible browser built on Firefox ESR, with its repository opened on 3 December 2026. It has a case study page, a project entry, a chat answer set, an llms.txt entry, a row on the About timeline and a line on the resume. Everything on those pages is read from the repository (README, changelog, roadmap and privacy page).",
+      "It is pre-release and the page says so first: there is no download and no tagged release. A Linux build and a Windows build have compiled as Painz in CI, but nothing has run inside a finished browser. The page has a table of what is proven in a build and what is only written, copied from the repository's own roadmap of 5 December, so no privacy claim is stated as fact. It also says plainly that Painz is not Tor Browser and not affiliated with Mozilla.",
+      "The eight screenshots are from the clickable design prototype, not from a built browser. The prototype's pages, tracker counts and numbers are made up, and every caption and the page notice say that. You can try the prototype from a link on the page.",
+      "The home page now features four projects: Kanvaz, Pursue OS, Project Ascent and Painz Browser. Nexus and Mission OS move to the shelf row and keep their own pages. Mission OS is on hold, and Nexus has no release date for its next version. The role line for Painz Browser says implementation is done with Claude Code, taken from the repository's agent files; it is easy to change if that is not how you want it described.",
+    ],
+  },
+  {
     version: 'v5.63.0',
     kind: 'released',
     summary: "The site opens in the light theme, and the chat answers a lot more questions on its own.",

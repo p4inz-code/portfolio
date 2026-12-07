@@ -21,6 +21,7 @@ const REPOS = {
   'reference-engineering': 'reference-engineering',
   outlinedesk: 'outlinedesk',
   ropework: 'ropework',
+  'painz-browser': 'painz-browser',
 };
 
 const gh = (path) => JSON.parse(execSync(`gh api --paginate "${path}"`, { encoding: 'utf8', maxBuffer: 1 << 26 }).replace(/\]\s*\[/g, ','));

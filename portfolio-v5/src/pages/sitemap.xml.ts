@@ -21,6 +21,7 @@ const routes: Array<{ path: string; priority: number; changefreq: string }> = [
   { path: '/kanvaz/',           priority: 0.8, changefreq: 'monthly' },
   { path: '/ascent/',           priority: 0.9, changefreq: 'monthly' },
   { path: '/pursue-os/',        priority: 0.8, changefreq: 'weekly' },
+  { path: '/painz-browser/',    priority: 0.8, changefreq: 'weekly' },
   { path: '/3d/',               priority: 0.7, changefreq: 'monthly' },
   { path: '/services/',         priority: 0.7, changefreq: 'monthly' },
   { path: '/about/',            priority: 0.7, changefreq: 'monthly' },

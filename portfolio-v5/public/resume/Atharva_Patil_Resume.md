@@ -66,6 +66,7 @@ Software engineer and product builder focused on desktop applications, developer
 
 - Project Ascent: 40-level 2D platformer with levels that rebuild on every death, Godot 4 · free on itch.io, redesign in development, 100+ automated test scripts
 - Obscura: Luau AST toolkit for Roblox developers · MIT · v1.0.0, 340/340 tests passing
+- Painz Browser: a private, accessible browser built on Firefox ESR · GPL-3.0 · pre-release, no download yet
 - Kanvaz Mini: a small always-on-top reference window for artists · MIT · v0.2.0
 - CrossPort: moves files between drives and verifies what landed · Apache 2.0 · v1.1.2
 - Also: Glint v1.1.0 (Windows brightness and volume utility), Veris v1.2.1 (maintenance), Outlinedesk (release candidate), Ropework (private beta)

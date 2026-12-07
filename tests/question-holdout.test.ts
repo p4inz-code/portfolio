@@ -749,6 +749,16 @@ const ROWS: [string, string, string?][] = [
   ["do you have whatsapp", "contact"],
   ["can you build a desktop app for windows", "services|availability|-"],
   ["which of your apps are windows only", "-|which-for|count"],
+  // -- Painz Browser (added 2026-12-07)
+  ["what is painz browser", "painz-browser:"],
+  ["is painz browser free", "painz-browser:"],
+  ["is painz browser open source", "painz-browser:license"],
+  ["when will painz browser be released", "painz-browser:"],
+  ["can i download painz browser", "painz-browser:"],
+  ["what is painz browser built on", "painz-browser:"],
+  ["does painz browser work on mac", "painz-browser:platform"],
+  ["tell me about your private browser project", "-|painz-browser:|best-work|project-list|which-for"],
+  ["who is painz", "handles|who|studio"],
 ];
 
 function check(q: string, expect: string, ctx?: string): 'ok' | 'miss' | 'wrong' {

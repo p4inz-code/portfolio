@@ -124,6 +124,21 @@ with the site.
   formatter and the language server. npm package: `@p4inz-code/mink`.
   Next: v1.0.6 (bug fixes) is in the changelog, and v1.1.0 is planned as
   the release for building real Windows apps. Status: **Released · v1.0.5**.
+- [Painz Browser](https://atharvapatil.tech/painz-browser/): A free,
+  open-source, private and accessible browser built on Firefox ESR 153.8.0
+  (a fork, not a new engine). The goals: no telemetry, uBlock Origin and
+  tracker blocking from the first launch, three per-site fingerprint
+  protection levels, a Burn button that erases a session in one step, an
+  optional separate Tor window, eight themes and vertical tabs, with
+  Firefox's accessibility kept and WCAG 2.2 AA as the bar for anything
+  added. **GPL-3.0**, source at `github.com/p4inz-code/painz-browser`.
+  **Pre-release: there is no download and no tagged release.** A Linux
+  build and a Windows build have compiled as Painz in CI, but nothing has
+  run inside a finished browser, so every privacy claim is a goal until
+  its test exists. The screenshots on the case study are from the
+  clickable design prototype. It is not Tor Browser and is not affiliated
+  with Mozilla. Roadmap: six sprints, about 60 weeks to a stable 1.0.
+  Status: **In Development · Pre-release**.
 - [Project Ascent](https://atharvapatil.tech/ascent/): a hard, free 2D
   platformer built in Godot 4, with 40 levels in 8 acts and a boss every
   fifth level. From level 6 on, a level rebuilds itself every time you
