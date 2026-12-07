@@ -31,7 +31,7 @@ portfolio/
       components/
         layout/ ui/ features/      Sections, atoms, showcase, palette, MissionDemo/
         SceneBackdrop.astro        Fixed page backdrops for Nexus / Kanvaz / Ascent
-        SideRail.astro             Right rail: email, GitHub, Discord, WhatsApp,
+        SideRail.astro             Right rail: email, GitHub, LinkedIn, Discord,
                                    Instagram, search, copy-URL pill
       data/
         projects.ts                Single source of truth for every project
@@ -203,8 +203,6 @@ GitHub [`p4inz-code`](https://github.com/p4inz-code)
 I make these tools on my own and keep them free. If one helped you, you can chip in. Any amount.
 
 <a href="https://p4inz-code.github.io/donate/"><img src="https://raw.githubusercontent.com/p4inz-code/donate/main/qr.svg" alt="UPI QR code. Scan it with any UPI app." width="200"></a>
-
-`9321614988@jio`
 
 On your phone? [Open the donation page](https://p4inz-code.github.io/donate/).
 

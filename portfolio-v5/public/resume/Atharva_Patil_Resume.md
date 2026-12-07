@@ -33,9 +33,9 @@ Software engineer and product builder focused on desktop applications, developer
 ### Kanvaz &nbsp;·&nbsp; Visual Reference Workspace (Flagship, Free)
 *[github.com/p4inz-code/kanvaz](https://github.com/p4inz-code/kanvaz)* &nbsp;·&nbsp; Jun 2026 to Present &nbsp;·&nbsp; Electron, MIT
 
-- Built and maintain a free, MIT-licensed reference workspace for VFX and 3D artists: live 3D model preview (glTF, OBJ, FBX, STL, USD), a typed connection graph with a node-editor Map View, a Scratch Board drawing layer, and board templates, shipped for Windows, macOS, and Linux.
+- Built and maintain a free, MIT-licensed reference workspace for VFX and 3D artists: live 3D model preview (glTF, OBJ, FBX, STL, USD), a typed connection graph with a node-editor Map View, drawing tools on the board, and 21 templates, shipped for Windows, macOS, and Linux.
 - Designed a local-only MCP Bridge that lets an AI agent read and edit the active board through a scoped tool set, off by default and fully undo-reversible.
-- Shipped seven releases in about a week during one update cycle in September 2026 (v9.0.0 to v9.6.0), all backward-compatible with the free, open-source core.
+- Ship most weeks: 91 published releases by December 2026, including seven in about a week during one September 2026 cycle (v9.0.0 to v9.6.0), all backward-compatible with the free, open-source core.
 
 ### Nexus &nbsp;·&nbsp; Encrypted Personal Vault
 *[github.com/p4inz-code/nexus-desktop](https://github.com/p4inz-code/nexus-desktop)* &nbsp;·&nbsp; Mar 2026 &nbsp;·&nbsp; Windows Desktop &nbsp;·&nbsp; release on hold
@@ -45,10 +45,10 @@ Software engineer and product builder focused on desktop applications, developer
 - Rebuilt the entire v11 interface (lock screen, media browser, credentials, notes, settings, updater) without touching the cryptographic core underneath it.
 
 ### MINK &nbsp;·&nbsp; Programming Language
-*[github.com/p4inz-code/mink](https://github.com/p4inz-code/mink)* &nbsp;·&nbsp; 2026 · Released v1.0.4 &nbsp;·&nbsp; Rust, Apache 2.0
+*[github.com/p4inz-code/mink](https://github.com/p4inz-code/mink)* &nbsp;·&nbsp; 2026 · Released v1.0.5 &nbsp;·&nbsp; Rust, Apache 2.0
 
 - Designed and built a compiler from scratch: lexer, parser, type system, optimizer, and native code generator, producing standalone executables with no external toolchain.
-- Added a second native backend (Linux ELF, alongside Windows PE) plus real threads, an async runtime, a package manager, and a test runner, growing the regression suite to just under 3,000 native-execution tests.
+- Added real threads, an async runtime, a package manager, a test runner, a formatter and a language server, plus a Windows setup program with file association, growing the regression suite to 3,640 passing tests across 100 suites. MINK targets Windows 10 and newer; its Linux backend is frozen.
 
 ### Pursue OS &nbsp;·&nbsp; Investigation-Focused Linux OS
 *[github.com/p4inz-code/pursue-os](https://github.com/p4inz-code/pursue-os)* &nbsp;·&nbsp; 2026 to Present &nbsp;·&nbsp; Linux, Apache 2.0

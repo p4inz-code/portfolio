@@ -18,7 +18,7 @@ export const SITE = {
   // see about.astro's timeline/identity sections for the full history.
   studio: 'P4inz Interactive Labs',
   studioFounded: '2026',
-  currentVersion: 'v5.60.0',
+  currentVersion: 'v5.61.0',
   domain: 'atharvapatil.tech',
   // Sitewide meta-keywords fallback, covers name/handle variants people
   // actually type (including the retired "painz" spelling and the
@@ -37,7 +37,6 @@ export const CONTACT = {
   linkedin: 'https://www.linkedin.com/in/p4inz',
   linkedinHandle: 'linkedin.com/in/p4inz',
   instagram: 'https://instagram.com/atharva.patil.cg',
-  whatsapp: 'https://wa.me/919321614988',
   discord: 'p4inz',
   discordInvite: 'https://discord.gg/8UKt8s5FbW',
   buyMeACoffee: 'https://buymeacoffee.com/p4inz',

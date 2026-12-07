@@ -966,12 +966,12 @@ function refine(entries: KbEntry[]): KbEntry[] {
 
   const contact = byId.get('contact');
   if (contact) {
-    contact.answer = bullets('Fastest way is the contact form (/contact):', [
+    contact.answer = bullets('Email is the best way, or the contact form (/contact). There is no phone number or WhatsApp:', [
       'Every message is read personally; replies within 1-2 days',
       `Email: ${CONTACT.email}`,
-      `WhatsApp (business): ${CONTACT.whatsapp}`,
-      `LinkedIn: ${CONTACT.linkedinHandle}`,
-      `GitHub: ${CONTACT.githubHandle}`,
+      `Discord: ${CONTACT.discord} (${CONTACT.discordInvite})`,
+      `GitHub: open an issue on the project's repo at ${CONTACT.githubHandle}`,
+      `Only if none of those work, DM on Instagram: ${CONTACT.instagram}`,
     ]);
   }
   const profiles = byId.get('profiles');
@@ -980,8 +980,7 @@ function refine(entries: KbEntry[]): KbEntry[] {
       `LinkedIn: ${CONTACT.linkedin}`,
       `GitHub: ${CONTACT.github}`,
       `Discord: ${CONTACT.discord} (${CONTACT.discordInvite})`,
-      `Instagram: ${CONTACT.instagram}`,
-      `WhatsApp (business): ${CONTACT.whatsapp}`,
+      `Instagram: ${CONTACT.instagram} (DM only if email, Discord and GitHub issues do not work)`,
     ]);
   }
   const bot = byId.get('about-bot');

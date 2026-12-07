@@ -2,7 +2,7 @@
 /**
  * Fixed side rail, right edge of viewport, desktop-only.
  * v5.14.0 rebuild:
- *  - Added Instagram + WhatsApp (both real accounts)
+ *  - Added Instagram (real account). WhatsApp was removed on 2026-12-07: no phone number is published anywhere
  *  - Dropped rotated vertical URL text
  *  - Added copy-URL button that expands horizontally on hover
  *    ("atharvapatil.tech/current-path"), copies to clipboard on click
@@ -12,8 +12,6 @@
  *  - Hidden below 900px, mobile has the hamburger drawer
  */
 import { CONTACT } from '../data/site';
-const WHATSAPP_NUMBER = '919321614988'; // wa.me expects digits, no plus
-const WHATSAPP_HREF = `https://wa.me/${WHATSAPP_NUMBER}`;
 const INSTAGRAM_HREF = 'https://instagram.com/atharva.patil.cg';
 const currentPath = Astro.url.pathname;
 const displayPath = currentPath === '/' ? '' : currentPath.replace(/\/$/, '');
@@ -48,12 +46,6 @@ const displayPath = currentPath === '/' ? '' : currentPath.replace(/\/$/, '');
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
         <path d="M18 5.5C16.5 4.8 15 4.5 13.5 4.4l-.4 1a13 13 0 0 0-3.2 0l-.4-1c-1.5.1-3 .4-4.5 1.1C2.7 8 2 12 2.4 15.7c1.6 1.2 3.2 2 4.8 2.5l1-1.6c-.9-.3-1.7-.7-2.5-1.3.2-.1.4-.3.6-.4a11 11 0 0 0 11.4 0c.2.1.4.3.6.4a11 11 0 0 1-2.5 1.3l1 1.6c1.6-.5 3.2-1.3 4.8-2.5.6-4.3-.6-8.2-3.6-10.2z"/>
         <circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/>
-      </svg>
-    </a>
-    <a href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" class="sr-icon" title="WhatsApp (business)" aria-label="WhatsApp">
-      <!-- Real WhatsApp brand SVG (Simple Icons / brand-approved path). -->
-      <svg viewBox="0 0 32 32" fill="currentColor" stroke="none" aria-hidden="true">
-        <path d="M16.001 2.667C8.634 2.667 2.667 8.634 2.667 16.001c0 2.354.617 4.673 1.79 6.712L2.615 29.333l6.786-1.774a13.28 13.28 0 0 0 6.601 1.773h.006c7.363 0 13.33-5.967 13.33-13.33s-5.967-13.335-13.336-13.335zm0 24.428a11.12 11.12 0 0 1-5.663-1.549l-.406-.241-4.211 1.104 1.124-4.104-.264-.42a11.089 11.089 0 0 1-1.7-5.884c.001-6.13 4.99-11.12 11.121-11.12 2.972 0 5.766 1.159 7.866 3.261a11.06 11.06 0 0 1 3.255 7.866c-.003 6.13-4.992 11.12-11.121 11.12zm6.098-8.328c-.334-.167-1.977-.976-2.283-1.087-.306-.111-.53-.167-.752.167-.222.333-.863 1.087-1.058 1.31-.195.223-.39.25-.724.083-.334-.167-1.41-.52-2.687-1.657-.994-.886-1.664-1.98-1.859-2.313-.195-.334-.021-.514.146-.681.15-.15.334-.39.501-.585.167-.195.222-.334.334-.557.111-.223.056-.418-.028-.585-.083-.167-.751-1.812-1.03-2.48-.271-.652-.547-.564-.751-.574-.194-.01-.417-.012-.64-.012-.222 0-.585.083-.891.418-.306.334-1.168 1.142-1.168 2.786 0 1.644 1.196 3.232 1.363 3.455.167.223 2.354 3.594 5.702 5.041.797.344 1.418.55 1.903.703.799.254 1.527.218 2.101.132.641-.096 1.977-.808 2.256-1.588.279-.78.279-1.449.195-1.588-.083-.14-.306-.223-.64-.39z"/>
       </svg>
     </a>
     <a href={INSTAGRAM_HREF} target="_blank" rel="noopener noreferrer" class="sr-icon" title="Instagram" aria-label="Instagram">

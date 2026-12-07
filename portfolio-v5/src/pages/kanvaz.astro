@@ -28,31 +28,30 @@ const breadcrumbJsonLd = {
   ],
 };
 ---
-<BaseLayout scene={project.scene} title="Kanvaz: Visual Reference Workspace · Atharva Patil" description="Free, open-source visual reference workspace for VFX and 3D artists: live 3D model preview, typed connections, Map View, Scratch Board, plugins. Windows, macOS, Linux. MIT, v9.8.3." keywords="Kanvaz, Kanvaz p4inz, Kanvaz painz, p4inz app dev, reference board app, VFX reference tool" extraJsonLd={[softwareJsonLd, breadcrumbJsonLd]}>
+<BaseLayout scene={project.scene} title="Kanvaz: Visual Reference Workspace · Atharva Patil" description="Free, open-source offline reference board for VFX and 3D artists: live 3D model preview, typed connections, Map View, drawing on the board, 21 templates, plugins. Windows, macOS, Linux. MIT, v9.9.7." keywords="Kanvaz, Kanvaz p4inz, Kanvaz painz, p4inz app dev, reference board app, VFX reference tool" extraJsonLd={[softwareJsonLd, breadcrumbJsonLd]}>
   <CaseHero project={project} />
 
-  <!-- Screenshots first, visual hook before the wall of text. All pulled
-       directly from the real v9.6.0 repo (2026-09-28), replacing a set that
-       had drifted as far back as v4.2.1 on one dialog. -->
+  <!-- Screenshots first, visual hook before the wall of text. All taken from the
+       Kanvaz repository's own current images (v9.9.2 and v9.9.3, checked 2026-12-07);
+       the loop is the 8-second promo clip published with the v9.9.3 release. -->
   <Section eyebrow="What Kanvaz looks like">
     <div class="shot-grid">
-      <!-- The README's own opening shot: a 14-second walkthrough, served as a small looping clip -->
       <Screenshot
-        src="/assets/kanvaz/kanvaz-walkthrough-poster.webp"
-        video="/assets/kanvaz/kanvaz-walkthrough.mp4"
-        alt="Kanvaz walkthrough: the Home Screen, a board filling with images, a note, colour swatches and a 3D model, live 3D orbit, the Properties panel, then a switch from dark to light theme for Map View as a node network, the Layers panel and the Command Palette."
-        caption="14-second walkthrough · half dark, half light"
-        aspect="1000 / 626"
+        src="/assets/kanvaz/kanvaz-loop-poster.webp"
+        video="/assets/kanvaz/kanvaz-loop.mp4"
+        alt="Kanvaz promo loop: pictures dropped onto a board one by one, then the right-click wheel opening around the pointer."
+        caption="8-second loop · drop in anything, right-click wheel"
+        aspect="16 / 9"
         span="full"
-        width={1000}
-        height={626}
+        width={1280}
+        height={720}
       />
 
-      <!-- README showcase pair: the same board in both themes. -->
+      <!-- The same board in both themes. -->
       <Screenshot
         src="/assets/kanvaz/kanvaz-showcase-dark.webp"
-        alt="Kanvaz reference board in the dark theme: image, note, color and URL cards with a Related To connection."
-        caption="Dark theme · v9.6.0"
+        alt="Kanvaz reference board in the dark theme: notes, colour cards and six pictures on the grid, with the floating island toolbar over the board."
+        caption="Dark theme · v9.9.2"
         aspect="16 / 10"
         span="half"
       />
@@ -64,52 +63,61 @@ const breadcrumbJsonLd = {
         span="half"
       />
 
-      <!-- Map View + Scratch Board: the two headline v9.x features -->
+      <!-- Map View + drawing on the board -->
       <Screenshot
         src="/assets/kanvaz/kanvaz-mapview.webp"
-        alt="Kanvaz Map View: node-editor-style graph of cards, color-coded by type, with connection ports."
+        alt="Kanvaz Map View: node-editor-style graph of cards, colour-coded by type, with connection ports."
         caption="Map View · every card as a node"
         aspect="16 / 10"
         span="half"
       />
       <Screenshot
-        src="/assets/kanvaz/kanvaz-scratchboard.webp"
-        alt="Kanvaz Scratch Board: an Illustrator-style drawing layer over the board, pen tool, custom toolbar."
-        caption="Scratch Board · draws over the whole board"
+        src="/assets/kanvaz/kanvaz-drawing.webp"
+        alt="Kanvaz with drawing tools armed: a shape bar under the island toolbar and hand-drawn strokes crossing six picture cards on the board."
+        caption="Drawing on the board · shapes, pen, highlighter"
         aspect="16 / 10"
         span="half"
       />
 
-      <!-- Task Tracker + Annotate: side-panel features -->
+      <!-- Layers + Task Tracker -->
+      <Screenshot
+        src="/assets/kanvaz/kanvaz-layers.webp"
+        alt="Kanvaz Layers panel open beside a UI and UX design reference board, listing every note and frame with favourite, lock and hide buttons."
+        caption="Layers · every card, frame and note in order"
+        aspect="16 / 10"
+        span="half"
+      />
       <Screenshot
         src="/assets/kanvaz/kanvaz-tasktracker.webp"
-        alt="Kanvaz Task Tracker side panel section: tasks with subtasks, progress, and a completion toast."
+        alt="Kanvaz Task Tracker side panel: tasks with subtasks, progress and a completion toast."
         caption="Task Tracker · a to-do list next to your board"
         aspect="16 / 10"
         span="half"
       />
+
+      <!-- Annotate + Export -->
       <Screenshot
         src="/assets/kanvaz/kanvaz-annotate.webp"
-        alt="Kanvaz side panel Properties section with the Annotate toolbar open on an image card."
-        caption="Annotate · per-card brush right from Properties"
-        aspect="16 / 10"
-        span="half"
-      />
-
-      <!-- Home screen + Export dialog -->
-      <Screenshot
-        src="/assets/kanvaz/kanvaz-home.webp"
-        alt="Kanvaz Home Screen: first-launch welcome overlay with Drop any file, Right-click, and shortcuts pointers."
-        caption="First-launch home screen"
+        alt="Kanvaz side panel Properties section with the Annotate tools open on an image card."
+        caption="Annotate · brush width and colour from Properties"
         aspect="16 / 10"
         span="half"
       />
       <Screenshot
         src="/assets/kanvaz/kanvaz-export.webp"
-        alt="Kanvaz Export as… dialog: format (PNG/JPEG/WEBP/BMP), quality, and size."
-        caption="Export as… · PNG, JPEG, WEBP, or BMP"
+        alt="Kanvaz Export as dialog with format (PNG, JPEG, WEBP, BMP), quality and size."
+        caption="Export as · PNG, JPEG, WEBP or BMP"
         aspect="16 / 10"
         span="half"
+      />
+
+      <!-- The new Home window -->
+      <Screenshot
+        src="/assets/kanvaz/kanvaz-home.webp"
+        alt="Kanvaz Home window over a board: a slideshow of the app, New board with Blank and starter templates beside Recent boards, then Open, Recover last session, What's new and Settings."
+        caption="Home window · new board, recent boards, templates (21)"
+        aspect="16 / 10"
+        span="full"
       />
     </div>
   </Section>
@@ -124,6 +132,18 @@ const breadcrumbJsonLd = {
   <Section eyebrow="What's inside" heading="3D preview, connections, plugins, and a lot of releases.">
     <div class="feature-grid">
       <article class="feature-card">
+        <h3 class="feature-name">The island toolbar + drawing on the board (v9.9.0)</h3>
+        <p class="feature-desc">One floating toolbar over the canvas holds Board and Map, zoom, fit and crop, and a tray that slides out every tool: select, hand, note, text, frame, picture, pen, highlighter, line, arrow, shapes and eraser. You can drag the island anywhere, hide tools you never use, and give any slot a command from the palette. Drawing is a tool on the board now, not a separate view.</p>
+      </article>
+      <article class="feature-card">
+        <h3 class="feature-name">Rich notes, rotate, a small Home window (v9.9.2)</h3>
+        <p class="feature-desc">Notes and text cards take rich text, with a formatting bar that appears over the words you select. Rotate a card by grabbing just outside its corner, as in Krita or Photoshop. Home is now a small window over your board with new boards, recent boards and a way back to your last session. There is also a high-contrast theme, a radial right-click menu, and zoom on a 250-card board that went from 17 to 60 frames a second.</p>
+      </article>
+      <article class="feature-card">
+        <h3 class="feature-name">Kanvaz Doctor + our own controls (v9.9.0)</h3>
+        <p class="feature-desc">Ctrl+K and type "doctor": it checks the install files, settings, boards folder, autosave, graphics and free disk space, says in plain words what it found, and only repairs when you press a button. Nothing is sent. Every drop-down, number box, check box, slider and message box is drawn by Kanvaz instead of Windows, and a check stops the system ones from coming back.</p>
+      </article>
+      <article class="feature-card">
         <h3 class="feature-name">MoodLock (v9.8.1-9.8.2)</h3>
         <p class="feature-desc">Ctrl+Shift+L isolates the selected cards (or the whole board), hides every piece of Kanvaz chrome, keeps the window on top and makes the board read-only. Flip through the references with the arrow keys; the locked window remembers where you parked it. A lock button now sits next to Minimize in the titlebar.</p>
       </article>
@@ -132,8 +152,8 @@ const breadcrumbJsonLd = {
         <p class="feature-desc">Saving over a board file someone else changed on a shared drive no longer silently erases their work. Presentation Mode steps through cards top-to-bottom, left-to-right instead of creation order, and the user guide is now live at p4inz-code.github.io/kanvaz.</p>
       </article>
       <article class="feature-card">
-        <h3 class="feature-name">Map View + Scratch Board (v9.1-9.5)</h3>
-        <p class="feature-desc">Map View turns every card into a node-editor-style graph, color-coded by type and wired with the same typed connections as the board itself. Scratch Board adds a real Illustrator-style drawing layer over the whole board, pen, highlighter, shapes, eraser, sharing one undo history with everything else.</p>
+        <h3 class="feature-name">Map View (v9.1) + drawing (v9.5, v9.9.0)</h3>
+        <p class="feature-desc">Map View turns every card into a node-editor-style graph, color-coded by type and wired with the same typed connections as the board itself. Drawing started in v9.5 as a separate Scratch Board view. Since v9.9.0 the pen, highlighter, shapes and eraser work straight on the board, over your cards, and share one undo history with everything else.</p>
       </article>
       <article class="feature-card">
         <h3 class="feature-name">Task Tracker + per-card Annotate (v9.1-9.6)</h3>
@@ -152,8 +172,8 @@ const breadcrumbJsonLd = {
         <p class="feature-desc">On-device fuzzy search that finds &quot;car&quot; when you type &quot;cars&quot;, plus saved searches that re-run themselves as new references land. Pure JS, off by default, no native dependencies.</p>
       </article>
       <article class="feature-card">
-        <h3 class="feature-name">14 templates + profiles (v7.8-v8.9)</h3>
-        <p class="feature-desc">Board templates for VFX, game dev, filmmaking, architecture and more, most of them shipping with real typed connections already wired. Offline multi-profile support, exportable as a portable file.</p>
+        <h3 class="feature-name">21 templates + profiles (v7.8-v9.9.2)</h3>
+        <p class="feature-desc">Board templates for VFX, game dev, filmmaking, architecture and more. In v9.9.2 all 21 were rebuilt with frames, a Start here note, a starter checklist that lands in your Tasks, and links showing how the board flows. Seven are new: 3D Asset, Storyboard, Illustration and Comics, Motion Graphics, Client Review, Study and Research, and Video and Content Creator. Profiles work offline, and each can have its own colour and an optional PIN.</p>
       </article>
       <article class="feature-card">
         <h3 class="feature-name">Plugin system (v4.2)</h3>
@@ -173,7 +193,7 @@ const breadcrumbJsonLd = {
       </article>
       <article class="feature-card">
         <h3 class="feature-name">MCP Bridge (v4.4-4.5)</h3>
-        <p class="feature-desc">A local-only MCP server exposes the active board to an AI agent through 30 tools: board management, undo/redo, view control, card editing, and settings. Off by default; every AI-driven change lands in undo history exactly like a manual edit.</p>
+        <p class="feature-desc">A local-only MCP server exposes the active board to an AI agent through 32 tools: board management, undo/redo, view control, card editing, and settings. Off by default; every AI-driven change lands in undo history exactly like a manual edit.</p>
       </article>
       <article class="feature-card">
         <h3 class="feature-name">Template gallery + text cards (v5.0-5.2)</h3>
@@ -182,10 +202,10 @@ const breadcrumbJsonLd = {
     </div>
   </Section>
 
-  <Section heading="Kanvaz is at v9.8.4, and still shipping.">
+  <Section heading="Kanvaz is at v9.9.7, and still shipping.">
     <div class="body-copy">
-      <p>Kanvaz went through a v5.3.0 bug-bounty pass that I once treated as the end of development. It wasn't. Since then there have been dozens of published releases across the v6, v7, v8 and v9 lines (77 on GitHub at the last check): Smart Search, shared cards, real 3D model preview, Map View, Scratch Board, a Task Tracker, an AI Export plugin, MoodLock, and a lot of templates.</p>
-      <p>The latest published release is v9.8.4 (10 November 2026), with a Windows installer, a Linux AppImage, and macOS builds for both Apple Silicon and Intel. There's no fixed roadmap; updates land most weeks depending on what people report.</p>
+      <p>Kanvaz went through a v5.3.0 bug-bounty pass that I once treated as the end of development. It wasn't. Since then there have been dozens of published releases across the v6, v7, v8 and v9 lines (91 on GitHub at the last check, on 7 December 2026): Smart Search, shared cards, real 3D model preview, Map View, drawing on the board, a Task Tracker, an AI Export plugin, MoodLock, 21 templates and the island toolbar.</p>
+      <p>The latest published release is v9.9.7 (7 December 2026), with a Windows installer and portable copy, a Linux AppImage, and macOS builds for both Apple Silicon and Intel. There's no fixed roadmap; updates land most weeks depending on what people report, and a public beta lab on GitHub gets test builds first.</p>
       <p>There is also <a href="https://github.com/p4inz-code/kanvaz-mini" target="_blank" rel="noopener noreferrer">Kanvaz Mini</a>, a separate smaller app: an always-on-top window for a handful of images and GIFs. It has its own repository and releases.</p>
       <p>No subscription, no feature paywall, no telemetry. The only network calls are buttons you click yourself, like Check for Updates. Your files stay on your machine, and it stays free.</p>
     </div>

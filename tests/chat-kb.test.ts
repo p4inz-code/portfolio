@@ -221,12 +221,20 @@ test('aggregate answers are computed from the data, not hardcoded', () => {
   }
 });
 
-test('contact answers carry the real channels', () => {
+// Owner decision 2026-12-07: contact is email, Discord and GitHub issues, with an Instagram DM only as a
+// last resort. No phone number and no WhatsApp anywhere.
+test('contact answers carry the real channels and no phone number', () => {
   const contact = byId.get('contact')!.answer;
   assert.ok(contact.includes(CONTACT.email));
-  assert.ok(contact.includes(CONTACT.linkedinHandle), 'LinkedIn missing from the contact answer');
+  assert.ok(contact.includes(CONTACT.discord), 'Discord missing from the contact answer');
+  assert.ok(/issue/i.test(contact), 'GitHub issues missing from the contact answer');
+  assert.ok(contact.includes(CONTACT.instagram) && /only if none/i.test(contact), 'Instagram must be the last resort');
   assert.ok(byId.get('profiles')!.answer.includes(CONTACT.linkedin));
   assert.equal(CONTACT.linkedin, 'https://www.linkedin.com/in/p4inz');
+  assert.ok(!('whatsapp' in CONTACT), 'CONTACT must not carry a WhatsApp link');
+  for (const e of byId.values()) {
+    assert.ok(!/wa\.me|\+?91\s?\d{5}\s?\d{5}|9321614988/.test(e.answer), `a phone number or WhatsApp link is in the "${e.id}" answer`);
+  }
 });
 
 test('AI grounding covers every project and every service-FAQ answer', () => {

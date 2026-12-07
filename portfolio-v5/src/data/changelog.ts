@@ -20,6 +20,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v5.61.0',
+    kind: 'released',
+    summary: "Kanvaz v9.9.7 and MINK v1.0.5 synced from GitHub, with new Kanvaz screenshots and clip. MINK is now described as Windows only. No phone number or WhatsApp on the site any more.",
+    body: [
+      "Contact is now email, Discord and GitHub issues, with an Instagram DM only if none of those work. The WhatsApp icon is gone from the side rail, the number is removed from the contact data, the chat answers, llms-full.txt, profile.json, the README and an old handoff note, and it is blanked out of the v5.14.0 changelog entry that quoted it. There is no phone number anywhere on the site or in the repository's current files (older commits in git history still contain it). The contact page, privacy page, llms.txt and the chat all say the same thing. LinkedIn stays as a profile link but is no longer listed as a way to contact me.",
+      "Checked every project against its GitHub repository on 7 December 2026. Only two had changed since the last sync: Kanvaz and MINK. The rest (Nexus v10.12.5, Kanvaz Mini v0.2.0, Veris v1.2.1, Obscura v1.0.0, Glint v1.1.0, CrossPort v1.1.2, DRAFT v0.1.0, Outlinedesk v1.6.0, Ropework v0.27.0, Project Ascent v0.18.0) are unchanged. Release history is regenerated for all of them.",
+      "Kanvaz went from v9.8.4 to v9.9.7 (91 published releases now). The island toolbar replaced the second toolbar row, drawing became a tool on the board and Scratch Board is no longer a separate view, the in-app Doctor and Kanvaz's own drop-downs and dialogs arrived, and v9.9.2 added rich-text notes, rotating cards by their corner, a high-contrast theme, a new Home window and 21 rebuilt templates. The case study page, the project data, llms.txt and the resume now say that. Nothing on the page still describes Scratch Board as a view or lists 14 templates.",
+      "All Kanvaz screenshots are replaced with the current ones from the repository (taken on v9.9.2 and v9.9.3), the old 14-second walkthrough is replaced by the 8-second loop published with the v9.9.3 release, and a Layers screenshot is new. The old Scratch Board image is gone.",
+      "MINK went from v1.0.4 to v1.0.5. Two older statements on this site were wrong and are fixed. MINK was described as building for Windows and Linux, but the repository says it supports Windows 10 and newer only and that the Linux backend is frozen. And the npm link pointed at the unscoped name mink, which now belongs to a different project; the package is @p4inz-code/mink. The \"next release is v1.3.0\" line is also gone: the changelog's next entry is v1.0.6 and the plan is v1.1.0. MINK now links to its own website, and its card uses the project's real logo instead of a generic GitHub card. The test count is 3,640 passing across 100 suites.",
+      "Audit: every project's version, licence and link was checked against GitHub and the live web. All 33 links respond, every version and licence matches. One number was wrong and is fixed: the Kanvaz MCP Bridge has 32 tools, not 30.",
+      "Not changed: Project Ascent still shows v0.18.0 because the v0.19.0 work in its repository is unreleased. The resume PDF still has older wording for Kanvaz and MINK and needs a re-render when the redesign work starts; the resume page and its Markdown file are current.",
+    ],
+  },
+  {
     version: 'v5.60.0',
     kind: 'released',
     summary: "Project Ascent page rewritten for the redesign: v0.18.0 test release, 40 levels, new screenshots and a new hero clip.",
@@ -809,7 +823,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     kind: 'released',
     summary: 'Sidebar upgrade (WhatsApp + Instagram + copy-URL button) · nav search cleaned · resume PDF fully rebuilt after 20-pass audit.',
     body: [
-      'SIDEBAR: WhatsApp added (business number +91 9321614988) + Instagram (@atharva.patil.cg) + copy-URL button replacing the rotated vertical text. Copy button is a pill that expands leftwards on hover to reveal "atharvapatil.tech/current-path" horizontally, clicks copy the current URL to clipboard with a green "copied" toast. Every icon theme-swappable via currentColor.',
+      'SIDEBAR: WhatsApp added (a business number, since removed) + Instagram (@atharva.patil.cg) + copy-URL button replacing the rotated vertical text. Copy button is a pill that expands leftwards on hover to reveal "atharvapatil.tech/current-path" horizontally, clicks copy the current URL to clipboard with a green "copied" toast. Every icon theme-swappable via currentColor.',
       'NAV SEARCH, killed the pill + border + "⌘K" label chrome around the search trigger. Now a clean 34×34 icon-only button (single magnifying-glass svg) that hover-tints purple. Reads as an intentional tool, not chrome-on-chrome. Keyboard shortcut still works everywhere via document listener.',
       'PDF RESUME: 20-pass audit + full template rebuild.',
       '2-approach findings that got fixed: (1) cream fill on the entire page read as a cardboard cutout, switched to white page with cream only in accent moments (rules, philosophy block, meta italic); (2) vertical rhythm too tight, rebuilt on a 6pt base, sections now breathe (h2 top-margin 14pt → 22pt, project blocks 10pt → 14pt gap); (3) Chrome print-to-PDF was inserting a "8/11/26, 8:07 AM | Atharva Patil, Resume" header, killed with @page{margin:0} + body padding pattern (Chrome can\'t inject a header where there\'s no margin to put it); (4) bullets tight, line-height 1.5 → 1.65 + 5pt bottom gap between items; (5) h3 project name to meta line too close, 3pt gap; (6) meta italic-purple to bullets too close, 6pt gap; (7) page-break-inside: avoid on every project block so nothing gets orphaned mid-project; (8) name h1 bigger (26pt → 30pt) + tracking (2px → 3px), dominates the page top like a real resume header.',

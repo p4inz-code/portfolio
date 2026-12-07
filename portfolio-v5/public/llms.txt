@@ -62,24 +62,22 @@ with the site.
   (`github.com/p4inz-code/nexus-desktop`) hosts releases and Discord
   discussion only; there is no public source repository. Do not describe
   Nexus as open source. Status: Active, development has reopened after a pause; latest public build v10.12.5.
-- [Kanvaz](https://atharvapatil.tech/kanvaz/): Visual reference workspace
-  for VFX/3D artists: drag/drop/paste images, GIFs, video onto an
-  infinite board, plus URL and File reference cards. Electron, vanilla JS,
-  **MIT-licensed**, open source at `github.com/p4inz-code/kanvaz`. Plugin
-  system with an MCP Bridge (30 tools, off by default, undo-reversible)
-  letting an AI agent read and edit the active board, a command palette,
-  a safer `.kanvaz` zip container with per-asset SHA-256 integrity hashes,
-  live 3D model preview (glTF, OBJ, FBX, STL, PLY, USD), shared cards
-  across boards, a Layers panel, 14 board templates, broader .pur
-  (PureRef) import, and a third board type (Scratch Board) with
-  board-wide annotations and Illustrator-style tools, and (v9.7.0) an
-  official AI Export plugin that writes a board out as JSON + Markdown any
-  AI agent can read, no MCP connection needed, and (v9.8.x) MoodLock, a
-  read-only always-on-top view for working from references, plus overwrite
-  protection for boards on shared drives. Windows installer, Linux
-  AppImage, macOS builds for Apple Silicon and Intel. Shipping most weeks
-  with no fixed roadmap.
-  This is the flagship free product. Status: **Flagship · Active · v9.8.4**.
+- [Kanvaz](https://atharvapatil.tech/kanvaz/): Free, open-source, offline
+  reference board for VFX and 3D artists. Drop in images, GIFs, video,
+  audio, PDFs, PureRef boards and live 3D models (glTF, OBJ, FBX, STL,
+  PLY, USD), link cards with typed connections and see them as a graph in
+  Map View, draw straight onto the board, share one card across boards,
+  and start from 21 templates. A floating island toolbar, rich-text notes
+  and text cards, a Layers panel, a Task Tracker, MoodLock (a read-only,
+  always-on-top view for working from references), a built-in Doctor, and
+  a plugin system with a local-only MCP Bridge (off by default,
+  undo-reversible) that lets an AI agent read and edit the active board.
+  Electron, vanilla JS, **MIT-licensed**, open source at
+  `github.com/p4inz-code/kanvaz`. Windows installer and portable copy,
+  Linux AppImage, macOS builds for Apple Silicon and Intel. No account, no
+  telemetry. 91 published releases as of 7 Dec 2026, shipping most weeks
+  with no fixed roadmap. This is the flagship free product. Latest:
+  v9.9.7 (7 Dec 2026). Status: **Flagship · Active · v9.9.7**.
 - [Pursue OS](https://atharvapatil.tech/pursue-os/): Investigation-focused
   Linux OS for OSINT, DFIR, secure research, intelligence gathering /
   evidence-driven workflows. Two flagship interfaces: Investigation
@@ -109,19 +107,23 @@ with the site.
 - [Obscura](https://github.com/p4inz-code/obscura): Luau AST toolkit for
   Roblox developers. **MIT** licensed, open source. Status: Released,
   v1.0.0, 340/340 tests passing.
-- [MINK](https://github.com/p4inz-code/mink): A compiled, general-purpose
-  programming language built from the ground up: own lexer, parser, type
-  system, HIR/MIR, optimizer, and native code generator. Compiles to a
-  standalone native executable with no external toolchain, on both
-  Windows (PE) and, as of this check, Linux too (ELF, x86_64,
-  execution-verified via WSL). Real OS threads, an async task loop with
-  genuine `async`/`await`, TLS-verified networking, a package manager
-  (manifest, resolver, lockfile), a test runner (`mink test`) and a REPL
-  (`mink repl`). **Apache 2.0**, open source. Rust, just under 3,000
-  native-execution regression tests (up from 1928 at v1.0.0). v1.0.4
-  (26 Sept 2026) fixes a build failure in v1.0.3; the npm package serves it.
-  A larger update (v1.3.0) is in progress, likely about a month away.
-  Status: **Released · v1.0.4**.
+- [MINK](https://p4inz-code.github.io/mink/): A programming language
+  that compiles to one native Windows .exe. Written from scratch in Rust
+  with no dependencies: own lexer, parser, type system, optimizer, x86-64
+  code generator and runtime. A program compiles to a standalone .exe that
+  imports only Windows system libraries, with no interpreter, virtual
+  machine or linker. Compiler-checked ownership, a 27-module standard
+  library (files, processes, networking, TLS, SQLite, ZIP, threads, async),
+  a package manager, a test runner (`mink test`), a REPL (`mink repl`), a
+  formatter (`mink fmt`) and a language server (`mink lsp`).
+  **Apache 2.0**, open source at `github.com/p4inz-code/mink`. **Windows
+  10 and newer only**: the Linux backend is frozen and unmaintained, and
+  macOS is not supported. 3,640 tests pass across 100 suites (10 long
+  soaks are ignored on purpose). v1.0.5 (22 Nov 2026) added Windows file
+  association, a setup program, `mink setup`, `mink upgrade`, the
+  formatter and the language server. npm package: `@p4inz-code/mink`.
+  Next: v1.0.6 (bug fixes) is in the changelog, and v1.1.0 is planned as
+  the release for building real Windows apps. Status: **Released · v1.0.5**.
 - [Project Ascent](https://atharvapatil.tech/ascent/): a hard, free 2D
   platformer built in Godot 4, with 40 levels in 8 acts and a boss every
   fifth level. From level 6 on, a level rebuilds itself every time you
@@ -200,8 +202,9 @@ name, P4inz Interactive Labs).
 - [Resume](https://atharvapatil.tech/resume/): Real resume, PDF/MD
   downloads pinned to the header. No placeholder or invented content.
 - [Contact](https://atharvapatil.tech/contact/): Email
-  `atharva.patil.cg@gmail.com`, Discord `p4inz`, LinkedIn
-  `linkedin.com/in/p4inz`.
+  `atharva.patil.cg@gmail.com`, Discord `p4inz`, or a GitHub issue on the
+  project repository. Instagram DM only if none of those work. There is
+  no phone number and no WhatsApp.
 - [Status](https://atharvapatil.tech/status/): Live per-product status
   page and full version history. See the live page for the current
   entry count and version; this file is not kept in sync with every
