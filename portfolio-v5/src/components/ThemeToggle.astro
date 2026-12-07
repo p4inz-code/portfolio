@@ -108,6 +108,8 @@
     function commitTheme(next: string) {
       const root = document.documentElement;
       root.setAttribute('data-theme', next);
+      const tc = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null;
+      if (tc) tc.setAttribute('content', next === 'dark' ? (tc.dataset.dark || '#0A0517') : '#F3EDDD');
       try { localStorage.setItem('nb-theme', next); } catch (e) {
         window.__nbDiag && window.__nbDiag.log('theme', 'Theme preference could not be saved (private browsing), applies for this page view only', { recovered: true });
       }

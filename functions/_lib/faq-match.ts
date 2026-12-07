@@ -11,6 +11,8 @@ export interface KbEntry {
   noProject?: boolean;
   maxWords?: number;
   contact?: boolean;
+  /** Terms that veto the entry when they appear in the question ("only" turns a platform list into a different question). */
+  none?: string[];
   followups?: string[];
   /** Other ways to open the same answer (replace its first line), picked by the question so replies don't all sound alike. */
   alts?: string[];
@@ -66,6 +68,7 @@ function termHits(padded: string, tokens: string[], term: string): boolean {
 
 function entryMatches(e: KbEntry, padded: string, tokens: string[]): boolean {
   if (e.maxWords && tokens.length > e.maxWords) return false;
+  if (e.none?.some((t) => termHits(padded, tokens, t))) return false;
   return e.all.every((group) => group.some((t) => termHits(padded, tokens, t)));
 }
 

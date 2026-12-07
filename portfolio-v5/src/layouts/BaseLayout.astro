@@ -177,8 +177,8 @@ const jsonLd = {
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <link rel="canonical" href={canonicalURL} />
 
-    <meta name="theme-color" content={themeColor} media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#F3EDDD" media="(prefers-color-scheme: light)" />
+    <!-- 2026-12-07: the site opens in the light theme for everyone. The script below swaps this to the dark colour for visitors who chose dark. -->
+    <meta name="theme-color" content="#F3EDDD" data-dark={themeColor} />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -302,12 +302,14 @@ const jsonLd = {
       (function () {
         try {
           const stored = localStorage.getItem('nb-theme');
-          const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
-          const theme = stored || (prefersLight ? 'light' : 'dark');
+          // Light is the default on a first visit. Only a theme the visitor chose with the toggle overrides it.
+          const theme = stored === 'dark' || stored === 'light' ? stored : 'light';
           document.documentElement.setAttribute('data-theme', theme);
+          const tc = document.querySelector('meta[name="theme-color"]');
+          if (tc && theme === 'dark' && tc.dataset.dark) tc.setAttribute('content', tc.dataset.dark);
         } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'dark');
-          window.__nbDiag.log('theme', 'Stored theme preference unreadable (private browsing), defaulted to dark', { recovered: true });
+          document.documentElement.setAttribute('data-theme', 'light');
+          window.__nbDiag.log('theme', 'Stored theme preference unreadable (private browsing), defaulted to light', { recovered: true });
         }
       })();
     </script>

@@ -4,8 +4,8 @@
  * Dual-theme system. Ultraviolet Cathedral stays as the default dark theme
  * (matching v4.x) and a complementary "Parchment" light mode inverts the
  * relationship (cream stays as the surface, ultraviolet becomes the accent).
- * Toggle stored in localStorage; `prefers-color-scheme` respected on first
- * visit only.
+ * Toggle stored in localStorage. Since 2026-12-07 the site opens in the light
+ * theme on a first visit, whatever the system theme is.
  * ========================================================================== */
 
 :root {

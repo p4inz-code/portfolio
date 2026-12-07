@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v5.63.0',
+    kind: 'released',
+    summary: "The site opens in the light theme, and the chat answers a lot more questions on its own.",
+    body: [
+      "Light is now the default theme on a first visit, even for people whose system is set to dark. The sun and moon button (or the T key) still switches, and the choice is remembered on that device. The browser's address-bar colour follows the theme, and the accessibility page says this instead of claiming the site follows the system setting.",
+      "The chat now answers questions that cut across projects, all generated from the site's own data so they stay current: which projects run on Linux, Windows, macOS or in the browser, which are on hold, active, released or in beta, the newest releases, and the newest project. It also explains the light and dark theme, and says what Kanvaz's MCP Bridge, AI Export, plugins, supported file formats and beta lab are. For Kanvaz it compares itself honestly with PureRef, Refern and the cloud tools.",
+      "Every project with a public GitHub repo now has a bug-report answer that points at that repo's issues page, then email, then Discord. Questions about donations, helping out on the open source projects, and whether games are a client service get real answers too. Calls and WhatsApp still get the contact answer: email, Discord, GitHub issues, and Instagram only as a last resort.",
+      "To keep it from answering the wrong thing, the matcher can now veto an answer when a word like \"only\" appears, and the new answers only fire on explicit questions. \"What is the latest version\" after talking about a project still means that project. The test suite grew by 27 questions and passes with zero wrong answers on all 4,531 corpus questions, 716 held-out questions and 1,166 conversations. Three older test rows now accept a more specific answer (logo and brand, 3D model, dark mode).",
+    ],
+  },
+  {
     version: 'v5.62.0',
     kind: 'released',
     summary: "Resume PDF, resume page and Markdown file brought up to date. The UPI id stays.",

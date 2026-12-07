@@ -14,6 +14,7 @@
 import { PROJECTS, PRODUCT_COUNT, FEATURED_PROJECTS, isOpenLicense, type Project } from './projects.ts';
 import { CHANGELOG } from './changelog.ts';
 import { SITE, CONTACT, SERVICES, SERVICE_FAQ, BILLING, SKILLS, NOT_LISTED_TECH, EDUCATION } from './site.ts';
+import releaseHistory from './release-history.json' with { type: 'json' };
 
 export interface KbEntry {
   id: string;
@@ -31,6 +32,8 @@ export interface KbEntry {
   maxWords?: number;
   /** Offer the contact-form link under this answer. */
   contact?: boolean;
+  /** Terms that veto the entry when they appear in the question. */
+  none?: string[];
   /** Questions to offer next; each must itself resolve to an entry. */
   followups?: string[];
   /** Other opening lines for the same answer; the function picks one by question. */
@@ -541,7 +544,7 @@ function globalEntries(): KbEntry[] {
     },
     {
       id: 'support-work',
-      all: [['donate', 'sponsor', 'buy you a coffee', 'buymeacoffee', 'tip jar', 'support your work', 'support you', 'support the work']],
+      all: [['donate', 'sponsor', 'buy you a coffee', 'buymeacoffee', 'tip jar', 'support your work', 'support you', 'support the work', 'donation', 'donations', 'chip in', 'coffee', 'fund you']],
       weight: 42,
       noProject: true,
       answer: bullets("Thanks. It is optional and nothing is paywalled:", [`Buy Me a Coffee: ${CONTACT.buyMeACoffee}`, `Donate page: ${CONTACT.donatePage}`]),
@@ -1184,8 +1187,260 @@ const FALLBACK: KbEntry = {
   ]),
 };
 
+// ---- smarter answers, all generated from site data (added 2026-12-07) ----------------------------
+// Questions that cross projects (newest release, what runs on Linux, what is on hold), site questions
+// (theme), per-project bug reports, and the service lines. Each one is computed, never typed by hand.
+
+const SHORT_DATE = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const cleanTag = (t: string) => t.replace(/^v\./i, 'v');
+
+function smartEntries(): KbEntry[] {
+  const out: KbEntry[] = [];
+  const products = PROJECTS.filter(isProduct).sort(byOrder);
+
+  // -- newest releases, from the GitHub release history the site already ships
+  const hist = (releaseHistory as { checkedAt: string; projects: Record<string, { releases: [string, string, string][] }> });
+  const recent = Object.entries(hist.projects)
+    .filter(([slug]) => find(slug))
+    .flatMap(([slug, v]) => v.releases.map(([d, tag]) => ({ slug, d, tag: cleanTag(tag) })))
+    .sort((a, b) => b.d.localeCompare(a.d) || b.tag.localeCompare(a.tag, undefined, { numeric: true }))
+    .slice(0, 6);
+  if (recent.length) {
+    out.push({
+      id: 'newest-releases',
+      all: [['newest', 'latest', 'most recent', 'recent', 'recently', 'this week', 'this month'], ['release*', 'releases', 'shipped', 'launched', 'published']],
+      weight: 48,
+      noProject: true,
+      followups: ['Which projects are on hold?', 'What are you working on right now?', 'Which of your projects are open source?'],
+      answer: bullets(`The newest releases, most recent first (checked ${SHORT_DATE(hist.checkedAt)}):`, [
+        ...recent.map((r) => `${nameOf(r.slug)} ${r.tag}, ${SHORT_DATE(r.d)}`),
+        'The /status page has every version',
+      ]),
+    });
+  }
+
+  // -- which projects run on which system
+  const onPlatform = (re: RegExp) => products.filter((p) => (p.platforms ?? []).some((x) => re.test(x)));
+  const PLATFORMS: { key: string; label: string; terms: string[]; re: RegExp }[] = [
+    { key: 'linux', label: 'Linux', terms: ['linux', 'ubuntu', 'debian'], re: /linux/i },
+    { key: 'windows', label: 'Windows', terms: ['windows', 'win11', 'windows 11', 'windows 10'], re: /windows/i },
+    { key: 'mac', label: 'macOS', terms: ['mac', 'macos', 'apple silicon', 'macbook'], re: /mac/i },
+    { key: 'browser', label: 'the browser', terms: ['browser', 'in the browser', 'web browser'], re: /browser/i },
+  ];
+  for (const pl of PLATFORMS) {
+    const ps = onPlatform(pl.re);
+    if (!ps.length) continue;
+    out.push({
+      id: `platform-${pl.key}`,
+      all: [['which', 'what', 'list', 'any', 'anything', 'everything'], ['project*', 'product*', 'app', 'apps', 'tool', 'tools', 'software', 'stuff', 'anything', 'everything'], pl.terms],
+      none: ['only', 'exclusively', 'build', 'make', 'develop', 'can you', 'could you', 'for me'],
+      weight: 47,
+      noProject: true,
+      followups: ['Which of your projects are open source?', 'Which project is right for me?'],
+      answer: bullets(`Projects that run on ${pl.label}:`, [...ps.map((p) => `${p.name}${p.platforms && p.platforms.length ? ` (${p.platforms.join(', ')})` : ''}`), 'Ask about any one for download links']),
+    });
+  }
+
+  // -- which projects are on hold, active, released, in beta
+  const STATUS_GROUPS: { key: string; lead: string; kinds: string[]; terms: string[] }[] = [
+    { key: 'hold', lead: 'On hold or in maintenance:', kinds: ['onHold'], terms: ['on hold', 'paused', 'pause', 'stalled', 'abandoned', 'dead', 'not active', 'inactive', 'stopped', 'maintenance mode'] },
+    { key: 'active', lead: 'In active development:', kinds: ['active'], terms: ['active', 'actively', 'in progress', 'in development', 'being developed', 'under development', 'still developed', 'under construction'] },
+    { key: 'released', lead: 'Released:', kinds: ['released', 'final'], terms: ['released', 'finished', 'done', 'complete', 'completed', 'stable', 'shipped'] },
+    { key: 'beta', lead: 'In beta or testing:', kinds: ['beta', 'testing', 'polish'], terms: ['beta', 'testing', 'release candidate', 'early access', 'in testing'] },
+  ];
+  for (const g of STATUS_GROUPS) {
+    const ps = products.filter((p) => g.kinds.includes(p.status.kind));
+    if (!ps.length) continue;
+    out.push({
+      id: `status-${g.key}`,
+      all: [['which'], ['project*', 'product*', 'app', 'apps', 'tool', 'tools'], g.terms],
+      weight: 47,
+      noProject: true,
+      followups: ['What are you working on right now?', 'What should I look at first?'],
+      answer: bullets(g.lead, [...ps.map((p) => `${p.name}: ${p.status.label}`), 'The /status page has the live list']),
+    });
+  }
+
+  // -- the site itself: theme
+  out.push({
+    id: 'site-theme',
+    all: [['dark mode', 'light mode', 'dark theme', 'light theme', 'night mode', 'theme', 'themes', 'colour scheme', 'color scheme', 'dark or light', 'light or dark']],
+    weight: 45,
+    noProject: true,
+    followups: ['Is this site accessible?', 'Does this site track me?'],
+    answer: bullets('The site opens in the light theme:', [
+      'Switch with the sun and moon button in the header, or press T',
+      'Your choice is remembered on this device only, nothing is sent anywhere',
+      'Both themes are on every page, and text meets WCAG AA contrast in each',
+    ]),
+  });
+
+  // -- reporting a problem, per project with a public GitHub repo
+  for (const p of products) {
+    const gh = p.links.map((l) => l.href).find((h) => /^https:\/\/github\.com\/p4inz-code\/[^/]+\/?$/.test(h));
+    if (!gh) continue;
+    const aliases = ALIASES[p.slug] ?? [p.name.toLowerCase()];
+    out.push({
+      id: `${p.slug}:issues`,
+      project: p.slug,
+      all: [aliases, ['bug', 'bugs', 'issue', 'issues', 'report', 'crash', 'crashes', 'crashing', 'broken', 'glitch', 'feature request', 'request a feature', 'not working', 'error', 'problem', 'problems']],
+      weight: 68,
+      followups: [`Where can I download ${p.name}?`, `What's the status of ${p.name}?`],
+      answer: bullets(`Report a problem with ${p.name} on GitHub:`, [`${gh.replace(/\/$/, '')}/issues`, `Or email ${CONTACT.email}`, `Or ask on Discord (${CONTACT.discord})`]),
+    });
+  }
+
+  // -- Kanvaz and AI: the MCP Bridge and the AI Export plugin
+  if (find('kanvaz')) {
+    out.push({
+      id: 'kanvaz:ai',
+      project: 'kanvaz',
+      all: [['mcp', 'mcp bridge', 'model context protocol', 'ai export', 'ai plugin', 'ai agent', 'agent']],
+      weight: 66,
+      followups: ['Is Kanvaz free?', 'Where can I download Kanvaz?'],
+      answer: bullets('Kanvaz has two ways to work with an AI, both optional:', [
+        'MCP Bridge: a local-only plugin that lets an AI agent read and edit the active board, off by default and undo-reversible',
+        'AI Export: writes a board out as JSON and Markdown any AI can read, no connection needed',
+        'Nothing leaves your computer unless you send it',
+      ]),
+    });
+    const kz = ALIASES.kanvaz ?? ['kanvaz'];
+    out.push({
+      id: 'kanvaz:ai-generic',
+      project: 'kanvaz',
+      all: [kz, ['ai', 'claude', 'chatgpt', 'llm', 'copilot']],
+      weight: 66,
+      followups: ['Is Kanvaz free?', 'Where can I download Kanvaz?'],
+      answer: bullets('Kanvaz works with AI only if you switch it on:', [
+        'MCP Bridge: a local-only plugin that lets an AI agent read and edit the active board, off by default and undo-reversible',
+        'AI Export: writes a board out as JSON and Markdown any AI can read, no connection needed',
+        'There is no cloud and no telemetry, so nothing leaves your computer unless you send it',
+      ]),
+    });
+    out.push({
+      id: 'kanvaz:formats',
+      project: 'kanvaz',
+      all: [kz, ['format', 'formats', 'file type', 'file types', 'pureref files', 'pureref file', 'pureref boards', 'pureref board', 'pur files', 'pur file', 'blender', 'blend', 'glb', 'gltf', 'fbx', 'obj', 'psd', 'krita', 'hdr', 'exr', 'svg', 'pdf', 'import', 'open files']],
+      weight: 66,
+      followups: ['Is Kanvaz free?', 'What does Kanvaz run on?'],
+      answer: bullets('What Kanvaz takes onto a board:', [
+        '3D models you can orbit live: glTF and GLB, OBJ, FBX, STL, PLY, VOX, USD and USDZ (.blend previews when Blender is installed)',
+        'Images, GIFs, video, audio and PDFs, plus PSD, EXR, HDR and Krita previews',
+        'PureRef boards import, including PureRef 2.x files, with every picture as its own card',
+        'Word, Excel, PowerPoint, SVG, TIFF, zip and similar files become file cards',
+      ]),
+    });
+    out.push({
+      id: 'kanvaz:plugins',
+      project: 'kanvaz',
+      all: [kz, ['plugin', 'plugins', 'extension', 'extensions', 'addon', 'addons', 'theme creator', 'official plugins']],
+      weight: 66,
+      followups: ['What is the MCP Bridge?', 'Is Kanvaz free?'],
+      answer: bullets('Kanvaz has a plugin system:', [
+        'Four official plugins: AI Export, MCP Bridge, Template Maker and Manager, and Theme Creator, each installed in one click from Browse Official Plugins',
+        'Plugins can add card types, commands or whole themes',
+        'You can write your own and sell it, and Kanvaz takes no cut',
+      ]),
+    });
+    out.push({
+      id: 'kanvaz:beta',
+      project: 'kanvaz',
+      all: [kz, ['beta lab', 'beta program', 'beta programme', 'beta tester', 'beta testers', 'test build', 'test builds', 'join the beta', 'beta testing', 'early access', 'is there a beta']],
+      weight: 66,
+      followups: ['How do I report a bug in Kanvaz?', 'Where can I download Kanvaz?'],
+      answer: bullets('Kanvaz has a public beta lab on GitHub:', [
+        'Test builds go up most Fridays, and you report what you find by Monday, before the weekend release',
+        'Open to everyone: https://github.com/p4inz-code/kanvaz-beta',
+        'You can also apply there to become a tester or a contributor',
+      ]),
+    });
+    out.push({
+      id: 'kanvaz:compare',
+      project: 'kanvaz',
+      all: [['pureref', 'pure ref', 'refern', 'miro', 'kosmik', 'milanote', 'eagle']],
+      weight: 66,
+      followups: ['Is Kanvaz free?', 'What file formats does Kanvaz support?'],
+      answer: bullets('How Kanvaz compares with other reference boards:', [
+        'PureRef is also free and offline; Kanvaz adds live 3D model preview, typed connections with a Map View, video, audio and PDF, shared cards and plugins',
+        'Refern is ahead on search depth (tags, colour search); Kanvaz does not match that yet',
+        'Miro and Kosmik are cloud tools; a Kanvaz board is a file on your disk, with no account and no telemetry',
+      ]),
+    });
+  }
+
+  // -- the newest project, by when its repository was created
+  const created = Object.entries(hist.projects)
+    .filter(([slug]) => find(slug) && isProduct(find(slug)!))
+    .map(([slug, v]) => ({ slug, created: (v as { created?: string }).created ?? '' }))
+    .filter((x) => x.created)
+    .sort((a, b) => b.created.localeCompare(a.created))
+    .slice(0, 3);
+  if (created.length) {
+    out.push({
+      id: 'newest-project',
+      all: [['which'], ['newest', 'latest', 'most recent', 'freshest', 'youngest'], ['project', 'projects', 'product', 'products', 'app', 'apps', 'tool', 'tools']],
+      weight: 48,
+      noProject: true,
+      followups: ['What are you working on right now?', 'What should I look at first?'],
+      answer: bullets('The newest projects, by when the repository was created:', [
+        ...created.map((c) => `${nameOf(c.slug)}, started ${SHORT_DATE(c.created)} ${c.created.slice(0, 4)}`),
+        'The /work page has all of them',
+      ]),
+    });
+  }
+
+  // -- what kind of client work: one answer per service, plus games (which are not a client service)
+  const SERVICE_TERMS: Record<string, string[]> = {
+    brand: ['logo', 'logos', 'branding', 'brand', 'visual identity', 'brand identity'],
+    '3d-vfx': ['3d', 'vfx', 'modeling', 'modelling', 'animation', 'visualization', 'visualisation', 'render', 'renders', 'rendering', 'product render'],
+  };
+  const OFFER = ['can you', 'could you', 'will you', 'would you', 'for me', 'hire', 'hiring', 'offer', 'take on', 'help with', 'i need', 'i want', 'looking for', 'build me', 'make me', 'design me'];
+  for (const s of SERVICES) {
+    const terms = SERVICE_TERMS[s.slug];
+    if (!terms) continue;
+    out.push({
+      id: `service-${s.slug}`,
+      all: [terms, OFFER],
+      weight: 47,
+      noProject: true,
+      contact: true,
+      followups: ['How does billing work?', 'Do you sign NDAs?', 'Are you available for freelance work?'],
+      answer: bullets(`Yes, ${s.name} is one of the four services:`, [s.short, ...s.bullets.slice(0, 2), 'Details on the /services page']),
+    });
+  }
+  out.push({
+    id: 'service-game',
+    all: [['make a game', 'build a game', 'create a game', 'develop a game', 'make games', 'build games', 'game for me', 'game for us', 'game developer', 'game dev']],
+    weight: 47,
+    noProject: true,
+    contact: true,
+    followups: ['What services do you offer?', 'How does billing work?'],
+    answer: bullets('Games are not on my client services list yet:', [
+      'Project Ascent is a free 2D platformer I make and release myself',
+      'For client work I take web and product builds, UI and UX design, branding, and 3D and VFX',
+      'If your idea is a game, send a short brief and you will get an honest answer',
+    ]),
+  });
+
+  // -- helping out
+  out.push({
+    id: 'contribute',
+    all: [['contribute', 'contributing', 'contribution', 'contributions', 'pull request', 'pull requests', 'good first issue', 'help out', 'volunteer', 'beta tester', 'beta testing', 'join the beta', 'become a tester']],
+    weight: 46,
+    noProject: true,
+    followups: ['Which of your projects are open source?', 'How can I support your work?'],
+    answer: bullets('Help is welcome on the open source projects:', [
+      'Open an issue or pull request on the project\'s GitHub repo, and read its CONTRIBUTING file first',
+      'Kanvaz has a public beta lab where testers get builds early: https://github.com/p4inz-code/kanvaz-beta',
+      `Or write to ${CONTACT.email}`,
+    ]),
+  });
+
+  return out;
+}
+
 export function buildKb(): KbBundle {
-  const entries = refine([...globalEntries(), ...extraEntries(), ...personalityEntries(), ...skillEntries(), ...[...PROJECTS].sort(byOrder).flatMap(projectEntries)]);
+  const entries = refine([...globalEntries(), ...extraEntries(), ...smartEntries(), ...personalityEntries(), ...skillEntries(), ...[...PROJECTS].sort(byOrder).flatMap(projectEntries)]);
   return { entries, grounding: buildGrounding(), fallback: FALLBACK };
 }
 
