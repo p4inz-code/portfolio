@@ -27,3 +27,10 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Redesign references: other people's work and large recordings stay on the owner's machine.
+# references/REFERENCES.md is the public index.
+references/images/
+references/sheets/
+references/sites/
+references/videos/

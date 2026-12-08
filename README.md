@@ -10,7 +10,7 @@ India.
 
 ## What this repo is
 
-An Astro 5 static site: 19 pages, a 404, and build-time endpoints for the
+An Astro 5 static site: 20 pages, a 404, and build-time endpoints for the
 sitemap and the RSS feed. Zero JavaScript by default, with small vanilla
 islands where interactivity earns it (theme toggle, command palette,
 Mission OS demo state machine, mobile nav drawer, the contact composer, the
@@ -44,7 +44,10 @@ portfolio/
     public/                        Served as-is: assets/, fonts/, resume/, og images,
                                    robots.txt, llms.txt, ai.txt, humans.txt,
                                    security.txt, manifest, opensearch
-  docs/                            Handoffs and plans (PLAN-showcase-scenes.md)
+  docs/                            Plans and notes. The index is docs/README.md. The
+                                   current plan is REDESIGN_PLAN_2026-12.md
+  references/                      REFERENCES.md, the index of redesign references
+                                   (the images and videos stay local, not in git)
   README.md                        You are here
   LICENSE                          All rights reserved
   .nvmrc                           Node 20
@@ -86,7 +89,7 @@ portfolio/
 - Tab icon: the favicon is the AP mark in a ring that fills as you
   scroll (static under reduced motion or when motion is paused).
 - Work deck: `/work/`. Featured projects are a stack of sticky cards.
-  Each picture arrives its own way (Nexus scan wipe, Kanvaz card dropped on
+  Each picture arrives its own way (Nexus scan line, Kanvaz card dropped on
   the board, Ascent pixel wipe) and never gets cropped; the backgrounds move
   with the scroll. Below the deck is an index of every project, including
   client and event sites (AniFX Fest, Kalasadhana Academy).
@@ -109,7 +112,8 @@ portfolio/
 - Scenes: Nexus, Kanvaz and Ascent each have their own look on their
   page and in the showcase (`scene` prop on `BaseLayout`):
   - *Nexus*: Technor titles, a floor grid flowing toward you, data
-    packets, a scan beam, a wireframe cube. The picture wipes in.
+    packets, a scan beam, a wireframe cube. The picture slides in as a scan
+    line crosses it.
   - *Kanvaz*: Kalam titles, a dotted board that pans as you scroll, faint
     reference cards joined by flowing cables. A card drops onto the board.
   - *Ascent*: Jersey 10 titles, a night sky with a nebula, star layers,
@@ -174,6 +178,12 @@ Cloudflare Pages, `main` branch.
 Every push to `main` rebuilds and deploys in about 90 seconds. `main` is
 production. `v5-astro` is a mirror kept in sync with fast-forward merges;
 larger work happens on a feature branch and merges to `main` once reviewed.
+
+## Redesign (planning)
+
+A redesign is being planned and is not built. The site you see at the live address is v5.65.0. The plan, the
+decisions the owner has made and the questions still open are in `docs/REDESIGN_PLAN_2026-12.md`, and the index of
+the reference material is `references/REFERENCES.md`. No design change goes live until the owner has approved it.
 
 ## Version history
 

@@ -85,6 +85,7 @@ Worth adding: a motion or video skill for the planned promo reel, chosen after t
 - [anthropics/skills](https://github.com/anthropics/skills): Anthropic's own skills.
 - [ComposioHQ/awesome-claude-skills](https://github.com/ComposioHQ/awesome-claude-skills): the largest list.
 - [hesreallyhim/awesome-claude-code](https://github.com/hesreallyhim/awesome-claude-code): a more selective list, with notes.
+- [Reference libraries](REFERENCE_LIBRARIES.md): ten animation, icon and font libraries with licences checked on 2026-12-08, for building the redesign.
 - [travisvn/awesome-claude-skills](https://github.com/travisvn/awesome-claude-skills): a smaller list focused on Claude Code.
 
 Before adding a skill from any list: read its `SKILL.md`, check what it can run, and try it on a

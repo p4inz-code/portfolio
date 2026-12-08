@@ -1,5 +1,7 @@
 # Plan: scroll choreography + per-project scenes
 
+> **Status, 2026-12-08:** historic. Written in September 2026 for the v5.24 work. The scenes shipped in later v5 releases. The scroll animations in them were changed to opacity and transform only in v5.65.0. The current direction is `docs/REDESIGN_PLAN_2026-12.md`.
+
 Branch: `feat/showcase-themes` (main stays clean until this is reviewed on a preview build).
 Target version when merged: v5.24.0.
 

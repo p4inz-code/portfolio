@@ -1,5 +1,7 @@
 # Redesign ideas
 
+> **Status, 2026-12-08:** an early research note. The current plan is `docs/REDESIGN_PLAN_2026-12.md`, which takes some of these ideas (floating physical objects, a 3D scene, performance rules) and sets the decisions. Nothing here is built.
+
 A research note for making atharvapatil.tech more creative. These are ideas to recreate in our own way, not designs to copy. Nothing here is built yet.
 
 ## What the research found
