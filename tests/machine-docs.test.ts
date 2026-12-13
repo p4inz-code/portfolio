@@ -13,18 +13,14 @@ const docs = {
 
 test('machine-readable files never name private or personal repositories', () => {
   for (const [name, text] of Object.entries(docs)) {
-    for (const bad of ['cairn', 'sequenceops', 'project-shu', 'strata', 'painfree-source', 'rfx-ae', 'northbyte-studio-tools', 'aetherion']) {
+    for (const bad of ['cairn', 'sequenceops', 'project-shu', 'strata', 'painfree-source', 'rfx-ae', 'aetherion']) {
       assert.ok(!text.toLowerCase().includes(bad), `${name} must not mention ${bad}`);
     }
   }
 });
 
-test('the retired studio name only appears as a former name', () => {
-  for (const [name, text] of Object.entries(docs)) {
-    for (const line of text.split('\n')) {
-      if (/northbyte/i.test(line)) assert.match(line, /retired|former|earlier|renamed|previous|formerName|Northbyte Studios \(2026\)/i, `${name}: ${line.slice(0, 120)}`);
-    }
-  }
+test('the retired studio name is not published', () => {
+  for (const [name, text] of Object.entries(docs)) assert.doesNotMatch(text, /north\s*byte/i, name);
 });
 
 test('every project appears with its current version, status and license', () => {

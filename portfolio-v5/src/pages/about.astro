@@ -43,7 +43,6 @@ const idCard = [
 
 const names = [
   { when: '2025', name: 'Obsidian Labs', note: 'the first studio' },
-  { when: 'mid 2026', name: 'Northbyte Studios', note: 'second name' },
   { when: 'Sept 2026', name: SITE.studio, note: 'current, and staying', current: true },
 ];
 
@@ -52,7 +51,7 @@ const chapters = [
     title: 'Software first',
     body: [
       'Software came first, and it started the usual way: taking apart things I owned until I understood them, then trying to fix or replace what annoyed me. Windows tools first, then small utilities, then products with actual users.',
-      'That became a studio in 2025. It has had three names since, and the current one is the same handle everything already ships under.',
+      'That became a studio in 2025. The name has changed since, and the current one is the same handle everything already ships under.',
     ],
   },
   {
@@ -128,7 +127,7 @@ const shipLog = [
   {
     when: 'Jul 2026',
     title: 'Four more begin',
-    text: "Nexus's public release repo opens on the 6th, Obscura on the 8th, Mission OS on the 21st and CrossPort on the 28th. Northbyte Studios becomes the studio's second name mid-year.",
+    text: "Nexus's public release repo opens on the 6th, Obscura on the 8th, Mission OS on the 21st and CrossPort on the 28th.",
     chips: [chip('nexus'), chip('obscura'), chip('mission-os'), chip('crossport')],
   },
   {
@@ -247,7 +246,7 @@ const stackReasons = [
   },
 ];
 ---
-<BaseLayout title="About | Atharva Patil" description="Atharva Patil, solo founder of P4inz Interactive Labs, Navi Mumbai. Software engineer and second-year VFX/3D animation student." keywords="who is p4inz, who is painz, p4inz real name, Atharva Patil p4inz, P4INZ developer, P4inz Interactive Labs, Northbyte Studios">
+<BaseLayout title="About | Atharva Patil" description="Atharva Patil, solo founder of P4inz Interactive Labs, Navi Mumbai. Software engineer and second-year VFX/3D animation student." keywords="who is p4inz, who is painz, p4inz real name, Atharva Patil p4inz, P4INZ developer, P4inz Interactive Labs">
 
   <div class="about-tight">
   <!-- HERO -->
@@ -327,7 +326,7 @@ const stackReasons = [
   </Section>
 
   <!-- NAMES -->
-  <Section id="studio" eyebrow="Studio names" heading="The studio has had three names.">
+  <Section id="studio" eyebrow="Studio names" heading="Where it started, and where it is now.">
     <ol class="names" role="list">
       {names.map((n) => (
         <li class:list={['name-node', n.current && 'is-current']}>
@@ -431,7 +430,7 @@ const stackReasons = [
       <div class="id-row"><span class="id-key">Current handle</span><span class="id-val">p4inz, everywhere (GitHub, Discord, this site's byline)</span></div>
       <div class="id-row"><span class="id-key">Retired handles</span><span class="id-val">PainZ, Grim: do not use, they don't map to me anymore</span></div>
       <div class="id-row"><span class="id-key">Current studio</span><span class="id-val">{SITE.studio} · founded {SITE.studioFounded}</span></div>
-      <div class="id-row"><span class="id-key">Previous studios</span><span class="id-val">Northbyte Studios (2026), Obsidian Labs (2025): both retired, both map to the same person and work</span></div>
+      <div class="id-row"><span class="id-key">Earlier studio</span><span class="id-val">Obsidian Labs (2025): retired, maps to the same person and work</span></div>
       <div class="id-row"><span class="id-key">Location</span><span class="id-val">{SITE.location}</span></div>
       <div class="id-row"><span class="id-key">Elsewhere</span><span class="id-val"><a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a href={CONTACT.github} target="_blank" rel="noopener noreferrer">GitHub</a> · <a href={CONTACT.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></span></div>
       <div class="id-row"><span class="id-key">Canonical source</span><span class="id-val">This site: <a href="https://atharvapatil.tech">atharvapatil.tech</a></span></div>
@@ -730,7 +729,7 @@ const stackReasons = [
       padding: 0;
       margin: 0;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 0;
       max-width: var(--wrap-narrow);
     }

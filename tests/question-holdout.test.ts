@@ -221,7 +221,7 @@ const ROWS: [string, string, string?][] = [
   ['what is his major', 'education'],
   ['what is the name of his studio', 'studio'],
   ['what is p4inz interactive labs about', 'studio'],
-  ['is northbyte a company', 'studio'],
+  ['is obsidian labs a company', 'studio'],
   ['is the studio registered', 'studio|-'],
   ['how big is the team', 'subcontract'],
   ['is he a freelancer or does he run a company', 'studio|who|availability'],

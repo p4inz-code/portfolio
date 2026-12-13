@@ -1,7 +1,6 @@
 # Atharva Patil
 
-> Solo founder of P4inz Interactive Labs (formerly Northbyte Studios,
-> renamed September 2026), based in Navi Mumbai, India. Also known online
+> Solo founder of P4inz Interactive Labs, based in Navi Mumbai, India. Also known online
 > as **p4inz** (`github.com/p4inz-code`, Discord `p4inz`).
 > Builds Windows desktop security/privacy/utility software, an
 > open-source privacy-first Linux OS, an investigation-focused Linux OS,
@@ -271,8 +270,8 @@ Parchment Manuscript, both WCAG-AA verified. Command palette
 - GitHub: `github.com/p4inz-code`
 - LinkedIn: `linkedin.com/in/p4inz`
 - Discord: `p4inz`. Nexus beta community invite: `discord.gg/8UKt8s5FbW`
-- Studio: **P4inz Interactive Labs** (Sept 2026-present). Previous studio
-  names: Northbyte Studios (2026), Obsidian Labs (2025), both retired.
+- Studio: **P4inz Interactive Labs** (Sept 2026-present). An earlier studio
+  name, Obsidian Labs (2025), is retired.
 - Location: Navi Mumbai, India
 - Email: `atharva.patil.cg@gmail.com`
 

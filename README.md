@@ -181,7 +181,7 @@ larger work happens on a feature branch and merges to `main` once reviewed.
 
 ## Redesign (planning)
 
-A redesign is being planned and is not built. The site you see at the live address is v5.65.0. The plan, the
+A redesign is being planned and is not built. The site you see at the live address is v5.65.1. The plan, the
 decisions the owner has made and the questions still open are in `docs/REDESIGN_PLAN_2026-12.md`, and the index of
 the reference material is `references/REFERENCES.md`. No design change goes live until the owner has approved it.
 

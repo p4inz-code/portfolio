@@ -13,21 +13,20 @@ export const SITE = {
   description:
     'Atharva Patil (p4inz), solo founder of P4inz Interactive Labs. Privacy-first software, two Linux OSes, encrypted vault, dev tools, 3D/VFX.',
   location: 'Navi Mumbai, India',
-  // v5.29.0: renamed from Northbyte Studios. Third studio name overall
-  // (Obsidian Labs 2025 -> Northbyte Studios mid-2026 -> this, Sept 2026)
+  // Named since Sept 2026. The first studio (2025) was Obsidian Labs.
   // see about.astro's timeline/identity sections for the full history.
   studio: 'P4inz Interactive Labs',
   studioFounded: '2026',
-  currentVersion: 'v5.65.0',
+  currentVersion: 'v5.65.1',
   domain: 'atharvapatil.tech',
   // Sitewide meta-keywords fallback, covers name/handle variants people
   // actually type (including the retired "painz" spelling and the
-  // previous studio name, since people may still search it) so search
+  // handles, since people may still search them) so search
   // engines have a baseline signal on every page even without a
   // per-page override. Individual pages pass a more specific list via
   // BaseLayout's `keywords` prop.
   keywords:
-    'Atharva Patil, p4inz, P4INZ, painz, P4inz Interactive Labs, Northbyte Studios, software engineer, web developer, app developer, CLI developer, game developer, 3D artist, VFX artist',
+    'Atharva Patil, p4inz, P4INZ, painz, P4inz Interactive Labs, software engineer, web developer, app developer, CLI developer, game developer, 3D artist, VFX artist',
 } as const;
 
 export const CONTACT = {

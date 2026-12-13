@@ -534,13 +534,13 @@ function globalEntries(): KbEntry[] {
     },
     {
       id: 'studio',
-      all: [['studio', 'interactive labs', 'northbyte']],
+      all: [['studio', 'interactive labs']],
       weight: 45,
       noProject: true,
       followups: ['Who are you?', 'What should I look at first?', 'How many products have you shipped?'],
       answer: bullets(`${SITE.studio}:`, [
         `A solo studio, founded ${SITE.studioFounded}`,
-        'Previously Northbyte Studios; renamed September 2026',
+        'Named P4inz Interactive Labs since September 2026',
       ]),
     },
     {
@@ -706,7 +706,7 @@ function extraEntries(): KbEntry[] {
         'Current handle: p4inz (GitHub: p4inz-code)',
         'Retired handles: PainZ and Grim',
         '"painz" (no 4) is also a common misspelling of p4inz',
-        'Studio names: Obsidian Labs (2025), Northbyte Studios (2026), P4inz Interactive Labs (now)',
+        'Studio names: Obsidian Labs (2025), P4inz Interactive Labs (now)',
       ]),
     },
     {

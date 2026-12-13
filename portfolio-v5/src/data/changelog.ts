@@ -20,6 +20,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v5.65.1',
+    kind: 'released',
+    summary: 'An earlier studio name that is no longer used has been removed from the site.',
+    body: [
+      'It is gone from the pages, the chat answers, the search data, the files written for machines and the older entries on this page.',
+      'The link preview picture now shows the P4inz badge. Three Nexus screenshots had the name painted out, so they differ there from the screens they were taken from, and five screenshots that no page showed were removed.',
+    ],
+  },
+  {
     version: 'v5.65.0',
     kind: 'released',
     summary: "Two fixes: the progress chip no longer sits on top of the navigation, and the pictures on the home page no longer judder while you scroll.",
@@ -420,11 +429,11 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: 'v5.29.0',
     kind: 'released',
-    summary: 'Studio renamed, permanently, to P4inz Interactive Labs (was Northbyte Studios) across every real mention on the site. Also ran a full audit against every p4inz-code repo on GitHub and caught real drift: Veris and MINK had both shipped multiple versions past what the site had recorded, and five real repos were missing from the site entirely.',
+    summary: 'Studio renamed, permanently, to P4inz Interactive Labs from the earlier studio name, across every real mention on the site. Also ran a full audit against every p4inz-code repo on GitHub and caught real drift: Veris and MINK had both shipped multiple versions past what the site had recorded, and five real repos were missing from the site entirely.',
     body: [
-      'Rebrand: swapped the studio name sitewide, not just the one SITE.studio value. Along the way, found and fixed a real bug it would have caused silently: about.astro used a `SITE.studio.replace(\'Northbyte Studios\', \'Obsidian Labs\')` trick to render the earlier studio name in a historical sentence, which would have just printed the new name in the wrong place the moment SITE.studio stopped literally equaling "Northbyte Studios". Replaced with a plain hardcoded string for that specific historical fact.',
-      'Also fixed the About page identity block, which only had room for one "previous studio", it now lists both (Northbyte Studios, Obsidian Labs) the same way the "retired handles" row already handled PainZ and Grim. Added a third timeline entry for the rename, and rewrote the studio-history paragraph to name all three names in order instead of assuming there\'d only ever be two.',
-      'Kept "Northbyte Studios" itself searchable on purpose: it\'s in the sitewide keywords list, ai.txt, humans.txt, and llms.txt\'s identity-resolution section alongside the new name, so anyone who still searches the old name lands here too. Two screenshots (Kanvaz\'s About dialog, Nexus\'s splash screen) still show "Northbyte Studios" in their alt text on purpose: that\'s literally what those specific screenshots show, and rewriting the alt text would misdescribe the image.',
+      'Rebrand: swapped the studio name sitewide, not just the one SITE.studio value. Along the way, found and fixed a real bug it would have caused silently: about.astro used a text replace on the studio name to render the earlier studio name in a historical sentence, which would have just printed the new name in the wrong place the moment SITE.studio stopped matching the earlier name. Replaced with a plain hardcoded string for that specific historical fact.',
+      'Also fixed the About page identity block, which only had room for one "previous studio", it now lists both earlier names the same way the "retired handles" row already handled PainZ and Grim. Added a third timeline entry for the rename, and rewrote the studio-history paragraph to name all three names in order instead of assuming there\'d only ever be two.',
+      'The earlier studio name was kept searchable at the time, and two screenshots kept it in their descriptions because the pictures showed it.',
       'Regenerated the resume PDF from the updated template; still fits on one page.',
       'Repo audit: Veris shipped v1.1.0 and v1.2.0 while this site had it pinned at v1.0.0: CI security gates, an AI-assisted rule authoring flow, a browser-based investigation dashboard, and a plugin marketplace foundation, published as `veris-cli` on npm. The repo\'s own README now calls it "production hold / maintenance only," which is a different claim than "on hold mid-development," so the status label changed to match.',
       'MINK was an even bigger gap: v1.0.1 to v1.0.3 quietly added a full Linux x86_64 backend (execution-verified via WSL), real OS threads with an async task loop and genuine async/await, a package manager (manifest, resolver, lockfile), a test runner, a REPL, TLS networking, and DEFLATE/zip compression: pushing the regression suite from 1,928 tests to just under 3,000. One caveat this site now states plainly: the published npm package still only serves the older v1.0.1 build, so the repo and the npm package are no longer the same version.',
@@ -701,7 +710,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Added BingSiteAuth.xml to the site root for Bing Webmaster Tools domain verification.',
       'Google Search Console: done, sitemap submitted.',
       'Cloudflare\'s AI Crawl Control dashboard confirmed the v5.17.7 finding exactly, ClaudeBot, GPTBot, CCBot, and Bytespider are all toggled to "Block" despite this site\'s own robots.txt explicitly welcoming them. Googlebot, PerplexityBot, ChatGPT-User, and OAI-SearchBot are correctly left unblocked. Fix is a dashboard toggle, not code, flagged which specific crawlers to flip.',
-      'Studio-name decision (Northbyte → possible "p4inz Interactives"): parked, planned for later, not part of this round.',
+      'Studio-name decision (a possible "p4inz Interactives"): parked, planned for later, not part of this round.',
     ],
   },
   {
@@ -829,7 +838,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     body: [
       'SEOmator audit had 1 fail + 20 warnings across 171 checks. This ship addresses every actionable item on our side. Cloudflare-side ones (HTTP/3 alt-svc, compression) stay dashboard-level.',
       'FAIL fixed, text-to-HTML ratio 5.8% (min 10%). Home hero intro paragraph expanded with real prose: "Ten products in flight or shipped, four thousand automated tests across them, zero telemetry across any of them. Every case study on this site links to a real repository or a real download, no design mockups pretending to be products, no fabricated screenshots. What you see below is what actually exists." Also dilutes the article-link-density (77.5%) and "os"/"open" keyword-stuffing warnings.',
-      'Title trimmed from 63 to 48 chars: "Atharva Patil: Software · 3D · VFX · Northbyte". Meta description trimmed from 148 to 124 chars.',
+      'Title trimmed from 63 to 48 chars: "Atharva Patil: Software · 3D · VFX" followed by the studio name of the time. Meta description trimmed from 148 to 124 chars.',
       'E-E-A-T section (74/100, 8 warnings). All addressed: new /privacy page (honest, "no telemetry, no cookies, no third-party analytics beyond Cloudflare\'s beacon"); new /terms page (All Rights Reserved on site content, per-product licenses noted); new /editorial page (content-accurate rule, no fabricated screenshots, version discipline, no AI-slop); trust strip added to footer with 5 real numbers (10 products | 4,100+ tests | 0 telemetry | 0 third-party analytics | privacy-first); YMYL disclaimer footer note on /nexus and /pursue-os case studies ("not security/investigation advice, verify against source repository"). Footer nav includes all three new pages.',
       'AI/GEO, added <link rel="alternate" type="text/plain" href="/llms.txt"> in BaseLayout head so AI crawlers discover the llms.txt via HTML link.',
       'OG image switched from /og.svg to /og.png. The real 1200x630 dark banner you sent. LinkedIn/X/Discord/iMessage/Slack all get proper social cards now.',
@@ -1127,10 +1136,10 @@ export const CHANGELOG: ChangelogEntry[] = [
     body: [
       'robots.txt: uncommented the sitemap directive (was blocked on "single-page-app" v4 assumption, v5 has 14 real crawlable URLs). Added explicit Allow blocks for the current generation of AI crawlers: OAI-SearchBot, ChatGPT-User, anthropic-ai, Claude-Web, GoogleOther, Perplexity-User, Applebot, Applebot-Extended, cohere-ai, Bytespider, Meta-ExternalAgent, on top of the existing GPTBot | ClaudeBot | Google-Extended | CCBot | PerplexityBot.',
       'sitemap.xml: added at /sitemap.xml as an Astro API endpoint. Emits all 14 real routes with priority + changefreq matched to how often each page updates (home + status = weekly, contact + accessibility = yearly, etc). lastmod is stamped at build time so every deploy refreshes it.',
-      'llms.txt: full rewrite. The v4 version referenced #-fragment routes ("visit /#/work") which are dead in the v5 build. Now points at real routes, adds Pursue OS (was missing entirely), updates every project status to reality, and adds a dedicated "Identity resolution" section mapping Atharva Patil ↔ p4inz ↔ p4inz-code ↔ Northbyte Studios so AI systems can resolve queries against any of those handles.',
+      'llms.txt: full rewrite. The v4 version referenced #-fragment routes ("visit /#/work") which are dead in the v5 build. Now points at real routes, adds Pursue OS (was missing entirely), updates every project status to reality, and adds a dedicated "Identity resolution" section mapping Atharva Patil ↔ p4inz ↔ p4inz-code ↔ the studio name so AI systems can resolve queries against any of those handles.',
       'security.txt: served at both /.well-known/security.txt (RFC 9116 preferred path) and /security.txt (legacy tooling). Both list Canonical for both paths per spec. Expires bumped to 2027-08-10.',
       '_headers: rewrote the comment block. The previous notes described the v4 single-HTML monolith which is no longer the case. CSP unchanged (still correctly allows Astro\'s inline theme-boot script + component-scoped styles + Fontshare + Google Fonts + Cloudflare Insights beacon). Added Content-Type overrides for /sitemap.xml (application/xml) and /.well-known/security.txt (text/plain). Added Cross-Origin-Opener-Policy: same-origin, Cross-Origin-Resource-Policy: same-site, and interest-cohort=() to Permissions-Policy as modern hardening.',
-      'JSON-LD entity graph in BaseLayout, one <script type="application/ld+json"> on every page with a schema.org @graph of Person (Atharva Patil, alternateName p4inz + p4inz-code) + Organization (Northbyte Studios) + WebSite. Person node has sameAs links to GitHub profile, Discord invite, and every open-source repo. This is the change that most directly helps Google + LLM search queries for "p4inz" resolve back to this site as the canonical source. Added <link rel="sitemap"> and <link rel="me"> pointing at the GitHub profile for good measure.',
+      'JSON-LD entity graph in BaseLayout, one <script type="application/ld+json"> on every page with a schema.org @graph of Person (Atharva Patil, alternateName p4inz + p4inz-code) + Organization (the studio) + WebSite. Person node has sameAs links to GitHub profile, Discord invite, and every open-source repo. This is the change that most directly helps Google + LLM search queries for "p4inz" resolve back to this site as the canonical source. Added <link rel="sitemap"> and <link rel="me"> pointing at the GitHub profile for good measure.',
       'Skills applied: writing-plans (audit scope), taste-skill (killed stale copy), verification-before-completion.',
     ],
   },
@@ -1285,7 +1294,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     body: [
       'Extend the resume/case-study editorial pattern to every remaining page in one CSS pass. Applies to /work, /3d, /services, /about, /status, /accessibility. Contact page excluded per user.',
       'h1.page-title upgraded from 500-weight roman at clamp(30-46px) to editorial-scale 400 at clamp(38-64px), tighter -0.025em tracking, wider 1000px max. The headlines on the six info pages now read as intentional editorial statements, not as tiny corporate subheads.',
-      '.header-accent, the emphasis phrase inside each h1 ("by one person", "other half", "Three disciplines"), swapped from 700-bold-purple at 0.85em to 400-italic-purple at full em-scale. Matches the resume treatment where "founder of Northbyte Studios" is italic-purple. Reads editorial instead of shouty-highlight.',
+      '.header-accent, the emphasis phrase inside each h1 ("by one person", "other half", "Three disciplines"), swapped from 700-bold-purple at 0.85em to 400-italic-purple at full em-scale. Matches the resume treatment where the founder line is italic-purple. Reads editorial instead of shouty-highlight.',
       'Deferred to v4.8 (final polish batch): footer refinement, /work project row card variety, /3d hero layout refresh, /services card treatment beyond the icon swap already shipped in v4.1. Contact page still excluded.',
     ],
   },
