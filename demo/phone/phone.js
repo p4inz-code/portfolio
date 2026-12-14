@@ -42,15 +42,16 @@
 
   /* the five featured projects, with the taglines and captures the live site already uses */
   const BASE = '../../portfolio-v5/public/assets/';
+  const ICONS = {"Kanvaz": "kanvaz.png", "BeamDrop": "beamdrop.png", "MINK": "mink.svg", "Project Ascent": "project-ascent.png", "Painz Browser": "painz-browser.png"};
   const WORK = [
-    ['Kanvaz', 'Your references, connected.', 'kanvaz/kanvaz-showcase-dark.webp', ''],
-    ['Pursue OS', 'One operating system for the investigation workflow.', 'banners/pursue-os.webp', 'Repository card.'],
-    ['Project Ascent', 'A climber, a rotten tower, and levels that re-roll every time you die.', 'ascent/ascent-01-title.webp', ''],
-    ['Painz Browser', 'A browser that keeps quiet.', 'painz-browser/painz-hero.webp', 'Prototype capture, not a built browser.'],
-    ['MINK', 'A programming language that compiles to one native Windows .exe.', 'banners/mink.webp', 'Project banner.'],
+    ['Kanvaz', 'Your references, connected.', 'kanvaz/kanvaz-showcase-dark.webp', '', 'https://atharvapatil.tech/kanvaz/'],
+    ['BeamDrop', 'Send files to your phone over your own Wi-Fi.', '../case/beamdrop/img/desktop.png', '', '../case/beamdrop/tube.html'],
+    ['MINK', 'A programming language that compiles to one native Windows .exe.', 'banners/mink.webp', 'Project banner.', 'https://atharvapatil.tech/mink/'],
+    ['Project Ascent', 'A climber, a rotten tower, and levels that re-roll every time you die.', 'ascent/ascent-01-title.webp', '', 'https://atharvapatil.tech/ascent/'],
+    ['Painz Browser', 'A browser that keeps quiet.', 'painz-browser/painz-hero.webp', 'Prototype capture, not a built browser.', 'https://atharvapatil.tech/painz-browser/'],
   ];
-  $('#list').innerHTML = WORK.map(([name, line, img, note], i) =>
-    `<li><a href="#content"><img src="${BASE + img}" alt="" loading="lazy"><h3><span>${String(i + 1).padStart(2, '0')}</span>${name}</h3><p>${line}</p>${note ? `<small>${note}</small>` : ''}</a></li>`).join('');
+  $('#list').innerHTML = WORK.map(([name, line, img, note, url], i) =>
+    `<li><a href="${url}"><img src="${img.startsWith('../') ? img : BASE + img}" alt="" loading="lazy"><h3><span>${String(i + 1).padStart(2, '0')}</span><img src="../pages/icons/${ICONS[name]}" alt="" width="22" height="22" style="display:inline;width:22px;height:22px;object-fit:contain;vertical-align:-3px;margin-right:6px">${name}</h3><p>${line}</p>${note ? `<small>${note}</small>` : ''}</a></li>`).join('');
 
   /* menu: our own panel above the taskbar */
   const menu = $('#menu'), sheet = $('#sheet'), live = $('#live');
@@ -63,9 +64,4 @@
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.hidden) open(false); });
   addEventListener('pointerdown', (e) => { if (!sheet.hidden && !sheet.contains(e.target) && !menu.contains(e.target)) open(false, false); });
 
-  let timer = 0;
-  document.querySelectorAll('[data-later]').forEach((b) => b.addEventListener('click', () => {
-    clearTimeout(timer); live.textContent = `${b.dataset.later} is not part of this preview.`;
-    timer = setTimeout(() => { live.textContent = ''; }, 2500);
-  }));
 })();

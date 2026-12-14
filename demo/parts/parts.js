@@ -1,5 +1,5 @@
 /* The parts that are not pages, shared by every preview page: live cells behind the page, a side rail,
-   Kany the pixel cat, and windows for chat, search, contact and the privacy counter. No libraries, no network. */
+   Kany the cat, and windows for chat, search, contact and the privacy counter. No libraries, no network. */
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -13,7 +13,7 @@
     ['photo', 'Instagram', 'https://instagram.com/atharva.patil.cg'],
   ];
   const store = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { /* private window */ } return null; };
-  const phone = matchMedia('(max-width: 700px)');
+  const phone = matchMedia('(max-width: 700px), (max-width: 900px) and (orientation: portrait)');   // upright tablets too
   const ownField = !!document.getElementById('gl');          // the main page draws its own cells
   const $ = (s, el = document) => el.querySelector(s);
   const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
@@ -39,21 +39,22 @@
   new MutationObserver(readColours).observe(root, { attributes: true, attributeFilter: ['style', 'data-theme'] });
   readColours();
 
-  /* ------------------------------------------------------------ pixel icons, 11 by 11 */
+  /* ------------------------------------------------------------ line icons, drawn for this site, one weight */
   const ICONS = {
-    chat: ['...........', '###########', '#.........#', '#.#..#..#.#', '#.........#', '###########', '..##.......', '..#........'],
-    search: ['..####.....', '.#....#....', '.#....#....', '.#....#....', '.#....#....', '..####.....', '......##...', '.......##..', '........##.'],
-    contact: ['....###....', '...#...#...', '...#...#...', '....###....', '...........', '..#######..', '.#.......#.', '.#.......#.'],
-    email: ['###########', '##.......##', '#.#.....#.#', '#..#...#..#', '#...###...#', '#.........#', '###########'],
-    code: ['...........', '...#...#...', '..#.....#..', '.#.......#.', '#.........#', '.#.......#.', '..#.....#..', '...#...#...'],
-    in: ['##.........', '##.........', '...........', '##.##.###..', '##.###...#.', '##.##....#.', '##.##....#.', '##.##....#.'],
-    voice: ['...#####...', '..#.....#..', '.#.......#.', '###.....###', '###.....###', '###.....###', '........#..', '.....###...'],
-    photo: ['###########', '#.......#.#', '#...###...#', '#..#...#..#', '#..#...#..#', '#...###...#', '#.........#', '###########'],
-    link: ['......####.', '.....#...#.', '........#.#', '....#..#..#', '...#..#..#.', '#..#..#....', '#.#........', '.#...#.....', '.####......'],
-    sound: ['.....#.....', '....##..#..', '..####...#.', '..####.#.#.', '..####...#.', '....##..#..', '.....#.....'],
+    chat: 'M4 5h16v11H11l-4 4v-4H4z',
+    search: 'M10.5 4.5a6 6 0 1 0 0 12a6 6 0 1 0 0-12M15 15l5 5',
+    contact: 'M12 4.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M5 20c1-4 4-6 7-6s6 2 7 6',
+    email: 'M3 6h18v12H3zM3 7l9 7 9-7',
+    code: 'M7 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4M7 16a2 2 0 1 0 0 4a2 2 0 1 0 0-4M17 6a2 2 0 1 0 0 4a2 2 0 1 0 0-4M7 8v8M17 10c0 4-5 3-10 6',
+    in: 'M6 10v9M6 5.5v1M11 19v-9M11 13c1.5-4 8-4 8 1v5',
+    voice: 'M5 14v-2a7 7 0 0 1 14 0v2M5 13h3v5H5zM16 13h3v5h-3zM17 18c0 2-2 2-4 2',
+    photo: 'M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7',
+    link: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
+    sound: 'M4 10h3l5-4v12l-5-4H4zM15 9c1.6 1.6 1.6 4.4 0 6M17.5 6.5c3.2 3 3.2 8 0 11',
   };
-  const icon = (name) => `<svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="${
-    ICONS[name].flatMap((row, y) => [...row].map((c, x) => c === '#' ? `M${x} ${y + Math.floor((11 - ICONS[name].length) / 2)}h1v1h-1z` : '')).join('')}"/></svg>`;
+  /* the apps the rail links to wear their own marks (Simple Icons, CC0); actions use the line icons */
+  const BRANDS = {"code": "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12", "in": "M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z", "voice": "M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z", "photo": "M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678c-3.405 0-6.162 2.76-6.162 6.162 0 3.405 2.76 6.162 6.162 6.162 3.405 0 6.162-2.76 6.162-6.162 0-3.405-2.76-6.162-6.162-6.162zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405c0 .795-.646 1.44-1.44 1.44-.795 0-1.44-.646-1.44-1.44 0-.794.646-1.439 1.44-1.439.793-.001 1.44.645 1.44 1.439z"};
+  const icon = (name) => (BRANDS[name] ? `<svg class="brand" viewBox="0 0 24 24" aria-hidden="true"><path d="${BRANDS[name]}"/></svg>` : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`);
 
   /* ------------------------------------------------------------ live cells: a sparse field that drifts, falls and leans from the cursor */
   const pointer = { x: -999, y: -999, t: performance.now() };
@@ -97,7 +98,7 @@
 
   /* cells fly from a button to where a window will be */
   function assemble(from, to) {
-    if (!motion || !from) return 0;
+    if (!motion || !from || phone.matches) return 0;   // phones: just appear
     const cv = h('<canvas class="cellfly" aria-hidden="true"></canvas>'); document.body.appendChild(cv);
     cv.width = innerWidth; cv.height = innerHeight;
     const g = cv.getContext('2d'), sx = from.left + from.width / 2, sy = from.top + from.height / 2, T = 460, t0 = performance.now();
@@ -182,7 +183,7 @@
   }
   function position(w) {
     const r = w.el.getBoundingClientRect(), top = railTop() + 16;
-    const right = innerWidth - 112 - r.width;              // leaves the rail and the cat's ledge clear
+    const right = innerWidth - (rail.offsetWidth + 84) - r.width;   // leaves the rail and the cat clear
     const at = { chat: [right, innerHeight - r.height - 20], search: [(innerWidth - r.width) / 2, top + 16], contact: [right, top], count: [right, innerHeight - r.height - 20] }[w.id];
     w.el.style.left = Math.max(8, at[0]) + 'px'; w.el.style.top = Math.max(top, at[1]) + 'px';
   }
@@ -336,33 +337,46 @@
     draw(); setInterval(() => { if (!w.el.hidden) draw(); }, 1500);
   });
 
-  /* ------------------------------------------------------------ rail, hints and the phone bar */
+  /* ------------------------------------------------------------ the side rail: a thread that bends to the cursor, or a word index */
+  const choose = (key, list) => {
+    const asked = new URLSearchParams(location.search).get(key);
+    const kept = (() => { try { return localStorage.getItem('p4inz-' + key); } catch (e) { return null; } })();
+    const v = list.includes(asked) ? asked : (list.includes(kept) ? kept : list[0]);
+    try { localStorage.setItem('p4inz-' + key, v); } catch (e) { /* private window */ }
+    return v;
+  };
+  const railStyle = choose('rail', ['thread', 'index']), catStyle = choose('cat', ['ink', 'void']);
+  root.dataset.rail = railStyle;
   const railTop = () => { const head = $('.top') || $('header.bar') || $('.bar'); return head ? Math.round(Math.max(0, head.getBoundingClientRect().bottom)) : 0; };
-  const opener = (id, name, ic) => `<button type="button" class="ri" data-open="${id}" data-name="${name}" aria-label="${name}" aria-expanded="false" data-hint="${name}">${icon(ic)}</button>`;
+  const item = (attrs, ic, word, name) => `class="ri" ${attrs} aria-label="${name}" data-hint="${name}">${icon(ic)}<span class="w" aria-hidden="true">${word}</span>`;
+  const opener = (id, name, ic, word) => `<button type="button" ${item(`data-open="${id}" data-name="${name}" aria-expanded="false"`, ic, word, name)}</button>`;
+  const WORDS = { email: 'mail', code: 'github', in: 'linkedin', voice: 'discord', photo: 'insta' };
   const rail = h(`<aside class="pdock" aria-label="Tools and links">
-    ${opener('chat', 'Ask about the work', 'chat')}${opener('search', 'Search, Ctrl K', 'search')}${opener('contact', 'Contact', 'contact')}<span class="gap" aria-hidden="true"></span>
-    ${LINKS.map(([ic, name, url]) => `<a class="ri" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${name}" data-hint="${name}">${icon(ic)}</a>`).join('')}
-    <button type="button" class="ri" id="copylink" aria-label="Copy this page's link" data-hint="Copy this page's link">${icon('link')}</button><span class="gap" aria-hidden="true"></span>
-    <button type="button" class="ri" id="sound" role="switch" aria-checked="true" aria-label="Sound" data-hint="">${icon('sound')}</button>
-    <button type="button" class="ri" data-open="count" data-name="Privacy counter" aria-label="Privacy counter" aria-expanded="false" data-hint="Privacy counter"><b><span id="outn">0</span><small>out</small></b></button>
+    <svg class="thread" aria-hidden="true"><path/></svg>
+    ${opener('chat', 'Ask about the work', 'chat', 'ask')}${opener('search', 'Search, Ctrl K', 'search', 'search')}${opener('contact', 'Contact', 'contact', 'contact')}<span class="gap" aria-hidden="true"></span>
+    ${LINKS.map(([ic, name, url]) => `<a ${item(`href="${url}" target="_blank" rel="noopener noreferrer"`, ic, WORDS[ic], name)}</a>`).join('')}
+    <button type="button" id="copylink" ${item('', 'link', 'copy link', "Copy this page's link")}</button><span class="gap" aria-hidden="true"></span>
+    <button type="button" id="sound" role="switch" aria-checked="true" ${item('', 'sound', 'sound', 'Sound')}</button>
+    <button type="button" class="ri count-b" data-open="count" data-name="Privacy counter" aria-label="Privacy counter" aria-expanded="false" data-hint="Privacy counter"><b><span id="outn">0</span><small>out</small></b></button>
   </aside>`);
   document.body.appendChild(rail);
   document.body.classList.toggle('has-dock', !ownField);
 
   const hint = h('<span class="hint" aria-hidden="true" hidden></span>'); document.body.appendChild(hint);
-  const showHint = (el) => { if (!el || !el.dataset.hint) return; const r = el.getBoundingClientRect(); hint.textContent = el.dataset.hint; hint.style.top = r.top + r.height / 2 + 'px'; hint.hidden = false; };
-  rail.addEventListener('pointerover', (e) => showHint(e.target.closest('.ri')));
-  rail.addEventListener('focusin', (e) => showHint(e.target.closest('.ri')));
+  const showHint = (el) => { if (!el || !el.dataset.hint || railStyle === 'index') return; const r = el.getBoundingClientRect(); hint.textContent = el.dataset.hint; hint.style.top = r.top + r.height / 2 + 'px'; hint.hidden = false; };
+  let follow = 0;
+  rail.addEventListener('pointerover', (e) => { const b = e.target.closest('.ri'); showHint(b); clearTimeout(follow); if (b) follow = setTimeout(() => cat.goTo(b), 140); });
+  rail.addEventListener('focusin', (e) => { const b = e.target.closest('.ri'); showHint(b); cat.goTo(b); });
   rail.addEventListener('pointerout', () => { hint.hidden = true; });
   rail.addEventListener('focusout', () => { hint.hidden = true; });
-  rail.addEventListener('click', (e) => { const b = e.target.closest('.ri'); if (b) cat.goTo(b); });
+  rail.addEventListener('click', (e) => { const b = e.target.closest('.ri'); if (b) cat.tap(b); });
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) toggle(b.dataset.open, b); });
   $('#copylink').addEventListener('click', () => { copy(location.href, "This page's link is copied."); $('#copylink').dataset.hint = 'Copied'; showHint($('#copylink')); setTimeout(() => { $('#copylink').dataset.hint = "Copy this page's link"; }, 1600); });
 
-  /* the sound switch is remembered; there are no sound files until the owner picks them */
   const soundBtn = $('#sound');
-  const setSound = (on) => { soundBtn.setAttribute('aria-checked', String(on)); soundBtn.dataset.hint = `Sound ${on ? 'on' : 'off'}. No sounds chosen yet`; store('p4inz-sound', on ? 'on' : 'off'); };
-  soundBtn.addEventListener('click', () => { setSound(soundBtn.getAttribute('aria-checked') !== 'true'); showHint(soundBtn); });
+  const soundOn = () => soundBtn.getAttribute('aria-checked') === 'true';
+  const setSound = (on) => { soundBtn.setAttribute('aria-checked', String(on)); soundBtn.dataset.hint = `Sound ${on ? 'on' : 'off'}`; store('p4inz-sound', on ? 'on' : 'off'); };
+  soundBtn.addEventListener('click', () => { setSound(!soundOn()); showHint(soundBtn); });
   setSound(store('p4inz-sound') !== 'off');
 
   const bar = $('.taskbar');
@@ -372,82 +386,219 @@
   }
   setTimeout(() => { $('#outn').textContent = measure().out; }, 1200);
 
-  /* ------------------------------------------------------------ Kany: a pixel cat that lives on the rail */
-  const CAT = {
-    sit: ['..#......#....', '..##....##....', '..#l#..#l#....', '..########....', '.##########...', '.#ee####ee#...', '.#ee####ee#...', '.####nn####...', '..########....', '...######.....', '..########....', '.##########...', '.##########.#.', '.##########.#.', '.###.##.###.#.', '.##..##..#####'],
-    climb: ['..#......#....', '..##....##....', '..########....', '.##########...', '##########....', '##.######.....', '...######.....', '...######.##..', '..########.##.', '..########....', '..########....', '..##....##....', '..##....##....', '......##......', '......##......', '.......##.....'],
-    sleep: ['..............', '..............', '..............', '..............', '..............', '..............', '..............', '..............', '..............', '....#...#.....', '...###.###....', '..########....', '.###########..', '##--####--###.', '#############.', '.###########..'],
-  };
-  const mirror = (rows) => rows.map((r) => [...r.slice(0, 12)].reverse().join('') + r.slice(12));
-  const climbB = mirror(CAT.climb);
+  /* the thread is a string: it leans toward a cursor that comes near and springs back */
+  const thread = $('.thread path', rail), items = [...rail.querySelectorAll('.ri, .gap')];
+  let amp = 0, ampV = 0, bendY = 300, drawnAt = '';
+  function bend(dt) {
+    if (railStyle !== 'thread' || phone.matches) return;
+    const r = rail.getBoundingClientRect(), mid = r.left + r.width / 2;
+    const near = motion ? Math.max(0, 1 - Math.abs(pointer.x - mid) / 170) : 0;
+    const want = near * 22 * (pointer.x > mid ? -1 : 1);
+    if (near > 0) bendY += (pointer.y - r.top - bendY) * Math.min(1, dt * 14);
+    ampV += ((-want - amp) * 90 - ampV * 11) * dt; amp += ampV * dt;
+    const at = (y) => amp * Math.exp(-(((y - bendY) / 90) ** 2));
+    const key = [Math.round(amp * 4), Math.round(bendY / 3), r.height].join();
+    if (key === drawnAt) return;
+    drawnAt = key;
+    let d = '';
+    const holes = items.filter((it) => it.classList.contains('ri')).map((it) => it.offsetTop + it.offsetHeight / 2);
+    let pen = false;                                        // the thread stops short of each icon, so no box is needed behind it
+    for (let y = 14; y <= r.height - 14; y += 3) {
+      if (holes.some((c) => Math.abs(y - c) < 17)) { pen = false; continue; }
+      d += `${pen ? 'L' : 'M'}${(30 + at(y)).toFixed(1)} ${y}`; pen = true;
+    }
+    thread.setAttribute('d', d);
+    for (const it of items) it.style.transform = `translateX(${at(it.offsetTop + it.offsetHeight / 2).toFixed(1)}px)`;
+  }
+
+  /* ------------------------------------------------------------ Kany: a cat that lives on the rail */
   const cat = (() => {
-    const el = h('<button type="button" class="cat" aria-label="Pet Kany, the cat"><canvas width="42" height="48" aria-hidden="true"></canvas></button>');
+    const el = h('<button type="button" class="cat" aria-label="Pet Kany, the cat"><canvas width="220" height="240" aria-hidden="true"></canvas><span class="hit"></span></button>');
     const ledge = h('<span class="ledge off" aria-hidden="true"></span>');
-    document.body.append(ledge, el);
+    const mew = h('<span class="mew" aria-hidden="true" hidden>mew</span>');
+    document.body.append(ledge, el, mew);
     const g = $('canvas', el).getContext('2d');
-    let y = innerHeight - 24, target = null, blinkAt = 2000, hop = 0, sparks = [], key = '';
-    const spot = () => {                                       // where Kany sits: beside a control, or at the foot of the rail
-      if (phone.matches) return innerHeight - 60;
-      if (target && target.isConnected && rail.contains(target)) return target.getBoundingClientRect().bottom - 2;
-      return innerHeight - 18;
+    const tag = new Image(); tag.src = HERE + '../phone/disc-cut.webp';              // the studio's broken disc, on the collar
+    const P2 = (d) => new Path2D(d);
+    const SHAPE = {                                                                // drawn in a 110 by 120 box
+      body: P2('M33 110C23 88 34 68 55 68C76 68 87 88 77 110C70 117 40 117 33 110Z'),
+      head: P2('M55 18C77 18 89 32 89 46C89 50 88 54 93 58C89 59 86 60 85 60C86 63 88 65 90 67C80 73 68 75 55 75C42 75 30 73 20 67C22 65 24 63 25 60C24 60 21 59 17 58C22 54 21 50 21 46C21 32 33 18 55 18Z'),
+      earL: P2('M25 39C20 24 21 10 25 6C29 3 44 13 51 22C40 25 31 31 25 39Z'),
+      earR: P2('M85 39C90 24 89 10 85 6C81 3 66 13 59 22C70 25 79 31 85 39Z'),
+      innerL: P2('M28 31C25 22 25 14 27 12C30 11 37 16 43 22C37 23 32 27 28 31Z'),
+      innerR: P2('M82 31C85 22 85 14 83 12C80 11 73 16 67 22C73 23 78 27 82 31Z'),
     };
-    const place = (x, top) => { el.style.transform = `translate(${Math.round(x)}px, ${Math.round(top)}px)`; };
+    const EYES = [[41, 46], [69, 46]];
+    const look = [0, 0], want = [0, 0];
+    let y = innerHeight - 30, target = null, blinkAt = 1800, happyUntil = 0, pawAt = -9999, twitchAt = 4000, velocity = 0, meows = 0, wokeAt = -9999, slept = false;
+    /* the site's own colours: ink violet or cream for the fur, saffron for the eyes and collar */
+    const palette = () => (lum(colours.bg) < .3
+      ? { fur: '#F2EBD5', chest: '#FFFFFF', inner: '#C19FE9', iris: '#FBCB2F', pupil: '#180D32', line: '#F2EBD5', mark: '#C19FE9', nose: '#9B6BE0', lid: '#3A276C' }
+      : { fur: '#241350', chest: '#F9F2D8', inner: '#A985E8', iris: '#FBCB2F', pupil: '#180D32', line: '#241350', mark: '#7444C6', nose: '#B79AEC', lid: '#F9F2D8' });
+
+    let dust = null;                                                               // the particle cat: the same shapes, filled with drifting points
+    const sow = () => {
+      const c = document.createElement('canvas').getContext('2d'), tail = P2('M74 108C100 112 106 88 92 74');
+      c.lineWidth = 11; c.lineCap = 'round';
+      dust = [];
+      while (dust.length < 1200) {
+        const x = 12 + Math.random() * 96, yy = 3 + Math.random() * 114;
+        const inTail = c.isPointInStroke(tail, x, yy);
+        if (inTail || [SHAPE.head, SHAPE.body, SHAPE.earL, SHAPE.earR].some((p) => c.isPointInPath(p, x, yy))) dust.push({ x, y: yy, p: Math.random() * 6.3, r: .5 + Math.random(), tail: inTail, lag: Math.random() });
+      }
+    };
+
+    function eyes(C, st) {
+      for (const [cx, cy] of EYES) {
+        if (st.closed) {
+          g.strokeStyle = catStyle === 'void' ? C.inner : C.chest; g.lineWidth = 2.6; g.lineCap = 'round'; g.beginPath();
+          if (st.happy) { g.moveTo(cx - 8, cy + 3); g.quadraticCurveTo(cx, cy - 7, cx + 8, cy + 3); } else { g.moveTo(cx - 8, cy); g.quadraticCurveTo(cx, cy + 6, cx + 8, cy); }
+          g.stroke(); continue;
+        }
+        const ry = 10.5 * (1 - st.blink);
+        if (ry < 2) { g.strokeStyle = C.chest; g.lineWidth = 2.2; g.beginPath(); g.moveTo(cx - 8, cy); g.quadraticCurveTo(cx, cy + 3, cx + 8, cy); g.stroke(); continue; }
+        g.fillStyle = C.iris; g.beginPath(); g.ellipse(cx, cy, 9.2, ry, 0, 0, 7); g.fill();
+        g.save(); g.beginPath(); g.ellipse(cx, cy, 9.2, ry, 0, 0, 7); g.clip();
+        g.fillStyle = C.pupil; g.beginPath(); g.ellipse(cx + look[0] * 3.2, cy + look[1] * 3, st.wide ? 6.2 : 3.4, st.wide ? 8 : 8.6, 0, 0, 7); g.fill();
+        g.fillStyle = '#FFFFFF';
+        g.beginPath(); g.arc(cx + look[0] * 2 - 3, cy - 3.8 + look[1] * 2, 2.7, 0, 7); g.fill();
+        g.beginPath(); g.arc(cx + look[0] * 2 + 3, cy + 3.6 + look[1] * 2, 1.2, 0, 7); g.fill();
+        g.restore();
+      }
+    }
+    function face(C) {
+      g.fillStyle = C.nose; g.beginPath(); g.moveTo(51.5, 57); g.quadraticCurveTo(55, 55.5, 58.5, 57); g.quadraticCurveTo(56.5, 61.5, 55, 61.5); g.quadraticCurveTo(53.5, 61.5, 51.5, 57); g.fill();
+      g.strokeStyle = C.chest; g.lineWidth = 1.4; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(55, 61.5); g.quadraticCurveTo(52, 67, 48, 63.5); g.moveTo(55, 61.5); g.quadraticCurveTo(58, 67, 62, 63.5); g.stroke();
+      g.fillStyle = C.inner; g.globalAlpha = .45;
+      for (const cx of [30, 80]) { g.beginPath(); g.ellipse(cx, 60, 5, 3, 0, 0, 7); g.fill(); }
+      g.globalAlpha = .7; g.strokeStyle = C.line; g.lineWidth = .9;
+      for (const [a, b, cx, cy] of [[27, 58, 3, 54], [27, 62, 4, 64], [83, 58, 107, 54], [83, 62, 106, 64]]) { g.beginPath(); g.moveTo(a, b); g.quadraticCurveTo((a + cx) / 2, (b + cy) / 2 - 2.5, cx, cy); g.stroke(); }
+      g.globalAlpha = 1;
+    }
+    function ear(shape, inner, C, px, angle) {
+      g.save(); g.translate(px, 30); g.rotate(angle); g.translate(-px, -30);
+      g.fillStyle = C.fur; g.fill(shape); g.fillStyle = C.inner; g.fill(inner); g.restore();
+    }
+    function collar(C) {
+      g.strokeStyle = C.iris; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(37, 73); g.quadraticCurveTo(55, 83, 73, 73); g.stroke();
+      g.fillStyle = C.iris; g.beginPath(); g.arc(55, 85, 8.2, 0, 7); g.fill();
+      if (tag.complete && tag.naturalWidth) { g.save(); g.beginPath(); g.arc(55, 85, 6.6, 0, 7); g.clip(); g.drawImage(tag, 48.4, 78.4, 13.2, 13.2); g.restore(); }
+    }
+    function paw(C, x, yy) {
+      g.fillStyle = C.chest; g.beginPath(); g.ellipse(x, yy, 9.5, 6.2, 0, 0, 7); g.fill();
+      g.strokeStyle = C.fur; g.lineWidth = 1; g.beginPath(); g.moveTo(x - 3, yy + 1); g.lineTo(x - 3, yy + 5); g.moveTo(x + 2.5, yy + 1); g.lineTo(x + 2.5, yy + 5); g.stroke();
+    }
+    function draw(now, st) {
+      const C = palette();
+      g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 110, 120);
+      const sway = motion ? Math.sin(now / (st.happy ? 120 : 640)) * (st.happy ? 9 : 5) : 0;
+      const tilt = st.closed ? 0 : look[0] * .1;
+      const breathe = motion ? Math.sin(now / 950) * .014 : 0;
+      if (catStyle === 'void') {
+        if (!dust) sow();
+        for (const p of dust) {
+          const d = motion ? 1.3 : 0;
+          let x = p.x + Math.sin(now / 700 + p.p) * d, yy = p.y + Math.cos(now / 900 + p.p * 1.7) * d;
+          if (p.tail) x += sway * Math.max(0, (108 - p.y) / 34);
+          yy += velocity * p.lag * .05;
+          if (st.burst > 0) { x += (p.x - 55) * st.burst * p.lag * .5; yy += (p.y - 60) * st.burst * p.lag * .5; }
+          const tw = motion && Math.sin(now / 240 + p.p * 9) > .93;
+          g.fillStyle = tw ? C.iris : (p.lag > .5 ? C.mark : C.fur);
+          g.globalAlpha = .5 + p.lag * .5; g.beginPath(); g.arc(x, yy, tw ? p.r * 1.5 : p.r, 0, 7); g.fill();
+        }
+        g.globalAlpha = 1; eyes(C, st); collar(C);
+        return;
+      }
+      g.lineCap = 'round';
+      const tip = [92 + sway * 1.4, st.happy ? 66 : 74];                            // the tail curls up beside them
+      g.strokeStyle = C.fur; g.lineWidth = 11; g.beginPath(); g.moveTo(72, 108); g.bezierCurveTo(100, 114, 105 + sway, 92, tip[0], tip[1]); g.stroke();
+      g.strokeStyle = C.chest; g.lineWidth = 8; g.beginPath(); g.moveTo(tip[0], tip[1]); g.lineTo(tip[0] - 2, tip[1] - 2); g.stroke();
+      g.save(); g.translate(55, 112); g.scale(1 - breathe, 1 + breathe); g.translate(-55, -112);
+      g.fillStyle = C.fur; g.fill(SHAPE.body);
+      g.fillStyle = C.chest; g.beginPath(); g.moveTo(55, 72); g.bezierCurveTo(70, 80, 66, 104, 55, 108); g.bezierCurveTo(44, 104, 40, 80, 55, 72); g.fill();
+      g.restore();
+      paw(C, 43, 112);
+      const tap = Math.sin(Math.min(1, Math.max(0, (now - pawAt) / 440)) * Math.PI);   // the paw reaches out to the control
+      if (tap > .05) { g.strokeStyle = C.fur; g.lineWidth = 9; g.beginPath(); g.moveTo(66, 96); g.quadraticCurveTo(72 + tap * 14, 98 - tap * 14, 67 + tap * 30, 112 - tap * 44); g.stroke(); }
+      paw(C, 67 + tap * 30, 112 - tap * 44);
+      g.save(); g.translate(55, 66); g.rotate(tilt); g.translate(-55, -66);
+      const flick = motion && now > twitchAt && now < twitchAt + 170 ? .17 : 0;
+      ear(SHAPE.earL, SHAPE.innerL, C, 34, -flick + (st.closed ? -.1 : 0));
+      ear(SHAPE.earR, SHAPE.innerR, C, 76, st.closed ? .1 : 0);
+      g.fillStyle = C.fur; g.fill(SHAPE.head);
+      g.strokeStyle = C.mark; g.lineWidth = 2; g.beginPath(); g.moveTo(55, 21); g.lineTo(54, 31); g.moveTo(47.5, 23); g.lineTo(49.5, 29.5); g.moveTo(62.5, 23); g.lineTo(60, 30); g.stroke();   // three cracks, like the disc
+      eyes(C, st); face(C);
+      g.restore();
+      collar(C);
+    }
+
+    const spot = () => {
+      if (phone.matches) return innerHeight - 56;
+      if (target && target.isConnected && rail.contains(target)) { const r = target.getBoundingClientRect(); return r.top + r.height / 2 + 28; }
+      return innerHeight - 10;
+    };
     function frame(now, dt) {
-      const goal = spot(), moving = !phone.matches && motion && Math.abs(goal - y) > 2;
-      y = moving ? y + Math.sign(goal - y) * Math.min(Math.abs(goal - y), 260 * dt) : goal;
-      const idle = now - pointer.t > 22000;
-      const pose = moving ? 'climb' : (idle && motion ? 'sleep' : 'sit');
-      const step = moving ? Math.floor(y / 14) % 2 : 0;
-      const blink = motion && now > blinkAt && pose === 'sit';
-      if (now > blinkAt + 130) blinkAt = now + 2400 + Math.random() * 3600;
       const small = phone.matches;
-      el.hidden = small && (order.length > 0 || $('#sheet')?.hidden === false);   // never in the way of an open sheet
-      const rx = small ? innerWidth - 36 : rail.getBoundingClientRect().left - (moving ? 26 : 40);
-      const lift = hop > now ? Math.sin((hop - now) / 260 * Math.PI) * 10 : 0;
-      place(rx, y - (small ? 32 : 48) - lift);
-      ledge.classList.toggle('off', moving || phone.matches);
-      ledge.style.left = rail.getBoundingClientRect().left - 40 + 'px'; ledge.style.top = Math.round(goal) + 'px';
-      const look = [Math.max(0, Math.min(1, Math.round((pointer.x - rx - 18) / 300 + .5))), Math.max(0, Math.min(1, Math.round((pointer.y - y + 30) / 300 + .5)))];
-      const tail = motion && pose === 'sit' && (now % 4200) < 600 ? 1 : 0;
-      const k = [pose, step, blink, look, tail, colours.text, Math.floor(now / 500) % 3, sparks.length].join();
-      if (k === key && !sparks.length) return;
-      key = k;
-      g.clearRect(0, 0, 42, 48);
-      const rows = pose === 'climb' ? (step ? climbB : CAT.climb) : CAT[pose];
-      rows.forEach((row, j) => [...row].forEach((c, i) => {
-        if (c === '.') return;
-        let x = i;
-        if (tail && j >= 12 && j < 15 && i === 12) x = 13;
-        g.fillStyle = c === 'e' ? (blink ? colours.text : colours.accent) : c === 'n' || c === 'l' || c === '-' ? colours.accent2 : colours.text;
-        g.fillRect(x * 3, j * 3, 3, 3);
-        if (blink && c === 'e' && j === 6) { g.fillStyle = colours.accent2; g.fillRect(x * 3, j * 3, 3, 1); }
-      }));
-      if (pose === 'sit' && !blink) { g.fillStyle = colours.bg; for (const eye of [2, 8]) g.fillRect((eye + look[0]) * 3, (5 + look[1]) * 3, 3, 3); }
-      if (pose === 'sleep') { g.fillStyle = colours.accent2; const z = Math.floor(now / 500) % 3; for (let i = 0; i <= z; i++) g.fillRect(30 + i * 4, 22 - i * 7, 3, 3); }
-      sparks = sparks.filter((s) => s.life > 0);
-      for (const s of sparks) { s.x += s.vx; s.y += s.vy; s.life--; g.fillStyle = colours.accent; g.fillRect(s.x, s.y, 3, 3); }
+      el.hidden = small && (order.length > 0 || $('#sheet')?.hidden === false);       // never in the way of an open sheet
+      const goal = spot(), gap = goal - y;
+      const moving = !small && motion && Math.abs(gap) > 1.5;
+      const before = y;
+      y = moving ? y + gap * Math.min(1, dt * 7) : goal;
+      velocity = dt ? (y - before) / dt / 4 : 0;
+      const idle = motion && now - pointer.t > 24000;
+      if (slept && !idle) wokeAt = now;                                              // a little stretch on waking
+      slept = idle;
+      const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .4;
+      want[0] = motion ? Math.max(-1, Math.min(1, (pointer.x - cx) / 220)) : 0;
+      want[1] = motion ? Math.max(-1, Math.min(1, (pointer.y - cy) / 220)) : 0;
+      look[0] += (want[0] - look[0]) * Math.min(1, dt * 12); look[1] += (want[1] - look[1]) * Math.min(1, dt * 12);
+      if (now > blinkAt + 200) blinkAt = now + 2200 + Math.random() * 3800;
+      if (now > twitchAt + 170) twitchAt = now + 3000 + Math.random() * 6000;
+      const blink = motion && now > blinkAt && now < blinkAt + 200 ? Math.sin((now - blinkAt) / 200 * Math.PI) : 0;
+      const happy = now < happyUntil;
+      const near = Math.hypot(pointer.x - cx, pointer.y - cy) < 100;
+      const w = el.offsetWidth || 100, hgt = el.offsetHeight || 109;
+      const x = small ? innerWidth - w - 4 : rail.getBoundingClientRect().left - w + (railStyle === 'thread' ? 10 : 2);
+      const hop = moving ? Math.min(16, Math.abs(gap) * .14) : 0;
+      const stretch = now - wokeAt < 700 ? Math.sin((now - wokeAt) / 700 * Math.PI) * .1 : 0;
+      el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y - hgt - hop)}px) scale(${1 - stretch / 2}, ${1 + stretch})`;
+      ledge.classList.toggle('off', moving || small || railStyle !== 'thread');
+      ledge.style.left = x + 16 + 'px'; ledge.style.top = Math.round(goal) + 'px';
+      draw(now, { blink, happy, closed: happy || idle, wide: near, burst: happy ? Math.max(0, (happyUntil - now - 900) / 500) : 0 });
+      if (idle) { g.fillStyle = palette().mark; g.font = "600 12px 'Fliege Mono', monospace"; const z = Math.floor(now / 600) % 3; for (let i = 0; i <= z; i++) g.fillText('z', 90 + i * 6, 24 - i * 9); }
     }
     el.addEventListener('click', () => {
-      pointer.t = performance.now();
-      if (motion) { hop = performance.now() + 260; sparks = Array.from({ length: 8 }, () => ({ x: 18, y: 14, vx: (Math.random() - .5) * 2.4, vy: -Math.random() * 1.6, life: 14 })); }
-      say('Kany purrs.'); key = '';
+      pointer.t = performance.now(); happyUntil = performance.now() + 1400;
+      const r = el.getBoundingClientRect();
+      mew.style.left = r.left + 4 + 'px'; mew.style.top = r.top - 4 + 'px'; mew.hidden = false;
+      mew.classList.remove('up'); void mew.offsetWidth; mew.classList.add('up');
+      setTimeout(() => { mew.hidden = true; }, 1200);
+      if (soundOn()) { const a = new Audio(HERE + 'sounds/' + (meows++ % 2 ? 'cat_mewpurr.wav' : 'cat_softmew.wav')); a.volume = .4; a.play().catch(() => {}); }
+      say('Kany meows.');
     });
-    return { frame, goTo: (control) => { if (control && rail.contains(control)) { target = control; pointer.t = performance.now(); } } };
+    return {
+      frame,
+      goTo: (control) => { if (control && rail.contains(control)) { target = control; pointer.t = performance.now(); } },
+      tap: (control) => { if (control && rail.contains(control)) { target = control; pointer.t = performance.now(); setTimeout(() => { pawAt = performance.now(); }, motion ? 260 : 0); } },
+    };
   })();
 
   /* ------------------------------------------------------------ one clock for everything, about 30 frames a second */
-  let last = 0, drawn = false;
+  let last = 0, drawn = false, odd = false;
   seedField();
   function tick(now) {
     requestAnimationFrame(tick);
-    if (now - last < 32 || document.hidden) return;
+    if (now - last < 30 || document.hidden) return;
     const dt = Math.min(.05, (now - last) / 1000); last = now;
-    root.style.setProperty('--dock-top', railTop() + 'px');
-    if (motion || !drawn) { drawField(motion ? dt : 0); drawn = true; }
-    cat.frame(now, dt);
+    const top = railTop() + 'px'; if (root.style.getPropertyValue('--dock-top') !== top) root.style.setProperty('--dock-top', top);
+    const lively = motion && !phone.matches;
+    if (lively || !drawn) { drawField(lively ? dt : 0); drawn = true; }
+    if (phone.matches) { odd = !odd; if (odd) return; }
+    cat.frame(now, phone.matches ? dt * 2 : dt); bend(dt);
   }
   root.style.setProperty('--dock-top', railTop() + 'px');
-  drawField(0); cat.frame(performance.now(), 0);
+  drawField(0); cat.frame(performance.now(), 0); bend(.016);
   requestAnimationFrame(tick);
   new MutationObserver(() => { drawn = false; }).observe(root, { attributes: true, attributeFilter: ['style', 'data-theme'] });
 })();

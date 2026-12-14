@@ -45,6 +45,7 @@ def release(repo):
     return tag.replace('v.', 'v'), date[:10]
 
 
+ICONS = json.load(open('demo/pages/icons/index.json'))   # each app's own icon, from its repository
 out = []
 for name, status in choices.items():
     if status == 'Hide':
@@ -61,7 +62,8 @@ for name, status in choices.items():
     if not version and s and s.get('version') and re.match(r'v\d', s['version']):
         version, date = s['version'], s.get('versionDate')
     url = s['pageUrl'] if s else f'https://github.com/{OWNER}/{repo}'
-    out.append({'name': name, 'shelf': shelf, 'status': status, 'version': version, 'date': date, 'line': line,
+    slug = re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')
+    out.append({'icon': 'icons/' + ICONS[slug] if slug in ICONS else None, 'name': name, 'shelf': shelf, 'status': status, 'version': version, 'date': date, 'line': line,
                 'url': url, 'repo': f'https://github.com/{OWNER}/{repo}' if repo else None, 'picture': picture,
                 'main': main.index(name) + 1 if name in main else 0,
                 'platforms': (s or {}).get('platforms') or [], 'license': (s or {}).get('license')})

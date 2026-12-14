@@ -78,3 +78,7 @@ main:focus { outline: none; }
   .taskbar button:not([aria-expanded='true']):hover, .sheet a:hover { background: var(--s2); }
   .work a:hover h3 { color: var(--accent); }
 }
+
+/* Owner, 14 December 2026: easier to read on phones and tablets, and at home on a wide screen. */
+@media (max-width: 900px) { html { font-size: 106.25%; } }
+@media (min-width: 1440px) { html { font-size: clamp(17px, 0.5vw + 10px, 21px); } }

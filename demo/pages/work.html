@@ -4,55 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
-  <title>Work preview (not deployed)</title>
+  <title>Work library preview (not deployed)</title>
   <link rel="stylesheet" href="pages.css">
+  <link rel="stylesheet" href="library.css">
 </head>
 <body data-page="work">
   <main id="content" tabindex="-1">
-    <div class="w-head">
-      <h1 class="big">Work</h1>
-      <div class="filters" role="group" aria-label="Show projects by state" id="filters"></div>
+    <div class="lib-head">
+      <h1>Library</h1>
+      <p>Everything I've made, on its shelves. Scroll through it, or pick from the list.</p>
+      <div class="filters" role="group" aria-label="Show by status" id="filters"></div>
     </div>
-    <div class="w-split">
-      <ol class="index" id="index"></ol>
-      <figure class="viewer" aria-hidden="true">
-        <div class="frame" id="frame"></div>
-        <figcaption id="cap"></figcaption>
-      </figure>
+    <div class="lib" id="lib">
+      <nav class="lib-index" aria-label="All projects" id="index"></nav>
+      <div class="lib-run" id="run">
+        <div class="lib-stage" id="stage">
+          <div class="screens" id="screens" aria-hidden="true"></div>
+          <div class="lib-cap" id="cap"></div>
+        </div>
+      </div>
     </div>
   </main>
   <script src="../palettes2.js"></script>
-  <script src="data.js"></script>
+  <script src="library.js"></script>
   <script src="shell.js"></script>
-  <script>
-    const list = window.SITE.projects;
-    const GROUPS = [['all', 'All'], ['active', 'In progress'], ['released', 'Released or live'], ['onHold', 'On hold'], ['other', 'Not out yet']];
-    const group = (k) => (['active', 'released', 'onHold'].includes(k) ? k : 'other');
-    const index = document.getElementById('index'), frame = document.getElementById('frame'), cap = document.getElementById('cap');
-    index.innerHTML = list.map((p, i) => `<li data-g="${group(p.kind)}"><a href="${p.pageUrl}" data-i="${i}">
-      <span>${window.PICTURES[p.slug] ? `<img src="${window.ASSETS + window.PICTURES[p.slug]}" alt="" loading="lazy">` : ''}<span class="name">${p.name}</span><span class="line">${p.tagline}</span></span>
-      <span class="state">${p.status.split(' · ').join(', ')}</span></a></li>`).join('');
-
-    function show(a) {
-      const p = list[+a.dataset.i];
-      index.querySelectorAll('a').forEach((x) => x.classList.toggle('on', x === a));
-      frame.innerHTML = window.PICTURES[p.slug] ? `<img src="${window.ASSETS + window.PICTURES[p.slug]}" alt="">` : `<span>No picture of ${p.name} yet.</span>`;
-      cap.textContent = `${p.name}. ${p.tagline}`;
-    }
-    index.addEventListener('pointerover', (e) => { const a = e.target.closest('a'); if (a) show(a); });
-    index.addEventListener('focusin', (e) => { const a = e.target.closest('a'); if (a) show(a); });
-
-    const filters = document.getElementById('filters');
-    const count = (id) => list.filter((p) => id === 'all' || group(p.kind) === id).length;
-    filters.innerHTML = GROUPS.map(([id, name]) => `<button type="button" data-f="${id}" aria-pressed="${id === 'all'}">${name} ${count(id)}</button>`).join('');
-    filters.addEventListener('click', (e) => {
-      const b = e.target.closest('button'); if (!b) return;
-      filters.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      index.querySelectorAll('li').forEach((li) => { li.hidden = b.dataset.f !== 'all' && li.dataset.g !== b.dataset.f; });
-      const first = index.querySelector('li:not([hidden]) a'); if (first) show(first);
-      window.say(`${count(b.dataset.f)} projects shown.`);
-    });
-    show(index.querySelector('a'));
-  </script>
+  <script src="work.js"></script>
 </body>
 </html>

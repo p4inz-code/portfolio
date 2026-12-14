@@ -4,27 +4,47 @@
 .cellfly { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 80; pointer-events: none; }
 
 /* ------------------------------------------------------------ rail */
-.pdock { position: fixed; z-index: 34; right: 0; top: var(--dock-top, 64px); bottom: 0; width: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.pdock::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 1px; background: var(--text); opacity: .35; }
-.pdock .gap { width: 3px; height: 3px; margin: 9px 0; background: var(--text); opacity: .45; }
-.ri { position: relative; width: 44px; height: clamp(34px, 6vh, 44px); display: grid; place-items: center; padding: 0; background: none; border: 0; color: var(--text); cursor: pointer; }
-.ri svg { width: 22px; height: 22px; fill: currentColor; }
-.ri b { font: 600 .875rem/1 'Fliege Mono', monospace; display: grid; justify-items: center; }
-.ri b small { font-size: .5625rem; font-weight: 400; color: var(--muted); }
-.ri::after { content: ''; position: absolute; left: 2px; top: 50%; width: 4px; height: 4px; margin-top: -2px; background: var(--accent); transform: scale(0); transition: transform 160ms; }
-.ri[data-state='open']::after { transform: scale(1.5); }
-.ri[data-state='min']::after { transform: scale(1); background: var(--text); }
+.pdock { position: fixed; z-index: 34; right: 0; top: var(--dock-top, 64px); bottom: 0; width: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.thread { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; pointer-events: none; }
+.thread path { stroke: var(--text); stroke-width: 1; opacity: .4; }
+.pdock .gap { width: 5px; height: 5px; margin: 8px 0; background: var(--accent2); transform: rotate(45deg); }
+.ri { position: relative; width: 46px; height: clamp(36px, 6vh, 46px); display: grid; place-items: center; padding: 0; background: none; border: 0; color: var(--text); cursor: pointer; }
+.ri svg.brand { fill: currentColor; stroke: none; width: 22px; height: 22px; }
+.ri svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ri .w { display: none; }
+.ri b { font: 600 .875rem/1 'Fliege Mono', monospace; display: grid; justify-items: center; padding: 3px 4px; }
+.ri b small { font-size: .625rem; font-weight: 400; color: var(--muted); }
+.ri::after { content: ''; position: absolute; left: 4px; top: 50%; width: 5px; height: 5px; margin-top: -2px; background: var(--accent2); transform: rotate(45deg) scale(0); transition: transform 160ms; }
+.ri[data-state='open']::after { transform: rotate(45deg) scale(1.3); }
+.ri[data-state='min']::after { transform: rotate(45deg) scale(.9); background: var(--text); }
+.ri[data-state='open'] svg { color: var(--accent2); }
 .ri[aria-checked='false'] svg { opacity: .35; }
 .ri:focus-visible, .wbtn:focus-visible, .cat:focus-visible, .win input:focus-visible, .opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.hint { position: fixed; z-index: 70; right: 60px; transform: translateY(-50%); padding: 5px 10px; background: var(--text); color: var(--bg); font: 400 .8125rem/1.4 'Fliege Mono', monospace; white-space: nowrap; pointer-events: none; }
+.hint { position: fixed; z-index: 70; right: 62px; transform: translateY(-50%); padding: 5px 10px; background: var(--text); color: var(--bg); font: 400 .8125rem/1.4 'Fliege Mono', monospace; white-space: nowrap; pointer-events: none; }
 .hint[hidden] { display: none; }
-@media (hover: hover) and (pointer: fine) { .ri:hover::after { transform: scale(1.5); } .wbtn:hover, .opt:hover { background: var(--s2); } }
+/* the second rail: a word index, as on the reference site */
+:root[data-rail='index'] .pdock { width: 104px; align-items: flex-end; padding-right: 12px; }
+:root[data-rail='index'] .thread, :root[data-rail='index'] .ri svg { display: none; }
+:root[data-rail='index'] .ri { width: auto; min-width: 72px; height: clamp(28px, 5vh, 34px); justify-content: end; padding-left: 16px; }
+:root[data-rail='index'] .ri .w { display: block; font: 400 .8125rem/1 'Fliege Mono', monospace; }
+:root[data-rail='index'] .ri b { grid-auto-flow: column; gap: 4px; background: none; padding: 0; }
+:root[data-rail='index'] .ri[data-state='open'] .w { color: var(--accent2); }
+:root[data-rail='index'] .ri[aria-checked='false'] .w { opacity: .45; text-decoration: line-through; }
+:root[data-rail='index'] .pdock .gap { margin: 10px 8px 10px 0; }
+@media (hover: hover) and (pointer: fine) { .ri:hover::after { transform: rotate(45deg) scale(1.3); } .ri:hover svg { color: var(--accent2); } .ri:hover .w { text-decoration: underline; text-underline-offset: 4px; } .wbtn:hover, .opt:hover { background: var(--s2); } }
 
 /* ------------------------------------------------------------ Kany */
-.cat { position: fixed; z-index: 35; left: 0; top: 0; width: 42px; height: 48px; padding: 0; background: none; border: 0; cursor: pointer; will-change: transform; }
-.cat canvas { display: block; width: 42px; height: 48px; image-rendering: pixelated; }
-.ledge { position: fixed; z-index: 34; height: 2px; width: 40px; background: var(--text); pointer-events: none; transform-origin: right; transition: transform 180ms ease-out; }
+.cat { position: fixed; z-index: 35; left: 0; top: 0; width: 100px; height: 109px; padding: 0; background: none; border: 0; pointer-events: none; will-change: transform; transform-origin: 50% 100%; }
+.cat canvas { display: block; width: 100%; height: 100%; }
+.cat .hit { position: absolute; left: 18%; right: 18%; top: 14%; bottom: 4%; pointer-events: auto; cursor: pointer; }
+.cat:focus-visible { outline: 2px solid var(--accent); }
+.ledge { position: fixed; z-index: 34; height: 1px; width: 56px; background: var(--text); opacity: .5; pointer-events: none; transition: transform 180ms ease-out; transform-origin: right; }
 .ledge.off { transform: scaleX(0); }
+.mew { position: fixed; z-index: 72; font: 600 .875rem 'Fliege Mono', monospace; color: var(--accent2); pointer-events: none; }
+.mew[hidden] { display: none; }
+.mew.up { animation: mew 1.2s ease-out forwards; }
+@keyframes mew { from { transform: translateY(10px); opacity: 0; } 25% { opacity: 1; } to { transform: translateY(-22px); opacity: 0; } }
+[data-motion='off'] .mew.up { animation: none; }
 
 /* ------------------------------------------------------------ windows */
 .win { position: fixed; z-index: 40; display: flex; flex-direction: column; width: min(380px, calc(100vw - 32px)); max-height: calc(100vh - var(--dock-top, 64px) - 32px);
@@ -82,9 +102,9 @@
 .motionsw[aria-checked='true'] i::after { left: 16px; background: var(--accent); }
 .motionsw b { font-weight: 400; min-width: 2.2ch; color: var(--muted); }
 
-@media (min-width: 701px) { body.has-dock { padding-right: 56px; } body.has-dock .top { right: 0; } }
+@media (min-width: 701px) { body.has-dock { padding-right: 112px; } body.has-dock .top { right: 0; } :root[data-rail='index'] body.has-dock { padding-right: 168px; } }
 @media (min-width: 701px) and (max-width: 900px) { .motionsw span, .top .themesw span { display: none; } .top { gap: 10px; } .top nav a { padding: 8px 6px; } }
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-width: 900px) and (orientation: portrait) {
   .pdock { display: none; }
   .hint, .ledge { display: none; }
   .taskbar { display: grid !important; grid-template-columns: repeat(4, 1fr); }
@@ -94,7 +114,7 @@
   .win.chat { height: calc(100dvh - 160px); }
   .win > header { cursor: default; touch-action: auto; }
   .win .min { display: none; }
-  .cat, .cat canvas { width: 28px; height: 32px; }
+  .cat { width: 62px; height: 68px; }
   .cat[hidden] { display: none; }
   .sheet .elsewhere { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 12px; }
   .sheet .elsewhere a, .sheet .elsewhere button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font: 400 .8125rem 'Fliege Mono', monospace; background: none; border: 1px solid var(--faint); color: inherit; border-bottom: 1px solid var(--faint); }

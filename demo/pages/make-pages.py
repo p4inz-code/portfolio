@@ -181,14 +181,14 @@ def resume():
 # ---------------------------------------------------------------- status
 def status():
     m = load('status/index.html')
-    data = json.load(open(DIST + 'projects.json', encoding='utf-8'))
+    lib = open(OUT + 'library.js', encoding='utf-8').read()          # the owner's statuses and today's releases
+    lib = json.loads(lib[lib.index('{'):lib.rindex('}') + 1])
     log = json.load(open(DIST + 'changelog.json', encoding='utf-8'))
     rows = ''
-    for p in data['projects']:
-        state = ', '.join(x for x in p['status'].split(' · ') if not re.match(r'v\d', x))
-        cells = [('State', state), ('Version', p.get('version') or 'None yet'), ('Released', p.get('versionDate') or 'Not listed'),
+    for p in lib['projects']:
+        cells = [('Status', p['status']), ('Version', p.get('version') or 'None yet'), ('Released', p.get('date') or 'Not listed'),
                  ('License', p.get('license') or 'Not listed')]
-        rows += (f'<tr><th scope="row"><a href="{escape(p["pageUrl"])}">{escape(p["name"])}</a></th>'
+        rows += (f'<tr><th scope="row"><a href="{escape(p["url"])}">{escape(p["name"])}</a></th>'
                  + ''.join(f'<td data-k="{k}">{escape(str(v))}</td>' for k, v in cells) + '</tr>')
     entries = ''
     for i, e in enumerate(log['entries']):
@@ -220,8 +220,8 @@ def status():
     page('status', 'Status', f'''    <div class="doc-head"><h1>{m.one("h1").text()}</h1><p>{m.one(cls="section-intro").text()}</p></div>
     <div class="pad"><p class="plate state"><b>{site}</b><br>{desc}</p></div>
     <section class="band"><h2>Every product</h2>
-      <table class="board-t"><thead><tr><th scope="col">Product</th><th scope="col">State</th><th scope="col">Version</th><th scope="col">Released</th><th scope="col">License</th></tr></thead><tbody>{rows}</tbody></table>
-      <p class="small">Checked against GitHub on {data["checkedAgainstGitHub"]}. Each repository can move faster than this page.</p></section>
+      <table class="board-t"><thead><tr><th scope="col">Product</th><th scope="col">Status</th><th scope="col">Version</th><th scope="col">Released</th><th scope="col">License</th></tr></thead><tbody>{rows}</tbody></table>
+      <p class="small">Checked against GitHub on 14 December 2026. Each repository can move faster than this page.</p></section>
     <section class="band"><h2>Changelog</h2><ol class="ledger" id="log">{entries}</ol>
       <button type="button" class="act" id="all" aria-expanded="false" aria-controls="log" data-more="{label}">{label}</button></section>''', script)
 
@@ -263,24 +263,37 @@ def document(name, title):
 # ---------------------------------------------------------------- support
 def support():
     m = load('support/index.html')
-    cards = ''
+    lib = open(OUT + 'library.js', encoding='utf-8').read()
+    lib = json.loads(lib[lib.index('{'):lib.rindex('}') + 1])
+    state = {p['name']: p for p in lib['projects']}
+    cards = {}
     for a in m.all('article', 'sup-card'):
-        body = ''
-        for k in (x for x in a.kids if isinstance(x, El)):
-            if k.tag == 'h2':
-                body += f'<h2>{k.text()}</h2>'
-            elif k.tag == 'p':
-                body += f'<p>{k.inline()}</p>'
-            elif k.tag == 'a':
-                body += f'<p><a class="act" href="{escape(link(k.attrs["href"]))}">{k.text()}</a></p>'
-            elif k.tag == 'img':
-                body += f'<img class="qr" src="{link(k.attrs["src"])}" alt="{escape(k.attrs["alt"])}" width="{k.attrs["width"]}" height="{k.attrs["height"]}">'
-        cards += f'<article class="plate">{body}</article>'
-    rows = ''.join(f'<li><a href="{escape(link(a.attrs["href"]))}"><b>{a.one("b").text()}</b><span>{a.one("span").text()}</span></a></li>'
-                   for a in m.one(cls='sup-list').all('a'))
-    page('support', 'Support', f'''    <div class="doc-head"><h1>{m.one("h1").text()}</h1><p>{m.one(cls="sup-lede").inline()}</p></div>
-    <div class="give pad">{cards}</div>
-    <section class="band"><h2>{m.one(cls="sup-h2").text()}</h2><ul class="backed">{rows}</ul><p class="small">{m.one(cls="sup-note").inline()}</p></section>''')
+        kids = [x for x in a.kids if isinstance(x, El)]
+        upi = 'sup-upi' in a.classes
+        head = next(k.text() for k in kids if k.tag == 'h2')
+        words = next(k.inline() for k in kids if k.tag == 'p' and not k.classes)
+        img = next(k for k in kids if k.tag == 'img')
+        qr = f'<img class="qr" src="{link(img.attrs["src"])}" alt="{escape(img.attrs["alt"])}" width="{img.attrs["width"]}" height="{img.attrs["height"]}">'
+        extra = ''
+        for k in kids:
+            if k.tag == 'a':
+                extra += f'<p><a class="act" href="{escape(link(k.attrs["href"]))}">{k.text()}</a></p>'
+            elif k.tag == 'p' and 'sup-small' in k.classes:
+                extra += f'<p class="small">{k.inline()}</p>'
+        cards['upi' if upi else 'bmc'] = (head, words, qr, extra)
+    rows = ''
+    for a in m.one(cls='sup-list').all('a'):
+        name, line = a.one('b').text(), a.one('span').text()
+        x = state.get(name, {})
+        meta = ', '.join(v for v in (x.get('status'), x.get('version')) if v)
+        rows += f'<li><a href="{escape(link(a.attrs["href"]))}"><b>{escape(name)}</b><span>{escape(line)}</span><small>{escape(meta)}</small></a></li>'
+    u, c = cards['upi'], cards['bmc']
+    page('support', 'Support', f'''    <div class="give2">
+      <div class="g-head"><h1>{m.one("h1").text()}</h1><p>{m.one(cls="sup-lede").inline()}</p></div>
+      <article class="g-way g-upi" aria-labelledby="upi-h"><h2 id="upi-h">{u[0]}</h2><p>{u[1]}</p>{u[2]}{u[3]}</article>
+      <article class="g-way g-bmc" aria-labelledby="bmc-h"><h2 id="bmc-h">{c[0]}</h2><p>{c[1]}</p>{c[3]}{c[2]}</article>
+    </div>
+    <section class="band"><h2>{m.one(cls="sup-h2").text()}</h2><ul class="funds">{rows}</ul><p class="small">{m.one(cls="sup-note").inline()}</p></section>''')
 
 
 # ---------------------------------------------------------------- not found
@@ -293,7 +306,7 @@ def not_found():
         cell = '<td id="route"></td>' if route else f'<td>{val.text()}</td>'
         rows += f'<tr><th scope="row">{key.text()}</th>{cell}</tr>'
     page('404', 'Page not found', f'''    <div class="nf">
-      <p class="nf-num" role="img" aria-label="404"><span aria-hidden="true">4</span><img src="../phone/disc-cut.png" alt=""><span aria-hidden="true">4</span></p>
+      <p class="nf-num" role="img" aria-label="404"><span aria-hidden="true">4</span><img src="../phone/disc-cut.webp" alt=""><span aria-hidden="true">4</span></p>
       <h1>{m.one("h1").text()}</h1>
       <p>{m.one(cls="nf-intro").inline()}</p>
       <table class="sheet-table"><tbody>{rows}</tbody></table>

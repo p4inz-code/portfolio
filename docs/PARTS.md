@@ -35,3 +35,12 @@ To approve: name the source and I pick and trim the files for you to hear.
 13 pages at 375, 768 and 1280 wide: nothing wider than the screen, all parts present, the whole rail visible at 760 tall. Chat answered from the engine, search filtered, Escape returned focus, the counter read zero, the game ran and ended, phone sheets opened. No console errors.
 
 Not checked: a real phone, a screen reader, very short screens (under 700 tall), sound.
+
+## Added after the owner's 14 December notes
+- Real icons: 18 apps use the icon from their own repository (`demo/pages/icons/`). The 11 without one show an empty square. DocFlow's only icon is the default one from its build tool, so it is left out. GitHub, LinkedIn, Discord and Instagram use their own marks from Simple Icons (CC0, `demo/parts/brands/`).
+- Kany is drawn in the site's colours: ink violet or cream fur, saffron eyes and collar, the broken disc as the tag, three cracks on the forehead. A particle version is the second choice.
+- On the main page, after the hero the camera waits while the disc fades and P4INZ gains depth and turns, drawn in steps like hand animation. A click on a project in the list still lands on it.
+- To use your own animation instead: export it from Maya or Blender as a GLB file with the animation baked in, keeping the letters as separate meshes. A short PNG sequence with transparency also works.
+- Phones: the background field stands still, windows appear without the flying cells, the cat updates half as often, and the main phone image went from 376 KB to 53 KB. The chat answers (317 KB) load only when the chat is first used.
+
+Not checked: a real phone, a screen reader, the 3D word on a slow computer. The meow has not been listened to.

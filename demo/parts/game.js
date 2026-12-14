@@ -14,7 +14,7 @@
   const START = 3.6, MAX = 14, ACCEL = .0034;
   const dpr = Math.min(devicePixelRatio || 1, 2);
   cv.width = W * dpr; cv.height = H * dpr; g.scale(dpr, dpr);
-  const disc = new Image(); disc.src = new URL('../phone/disc-cut.png', document.currentScript.src).href;
+  const disc = new Image(); disc.src = new URL('../phone/disc-cut.webp', document.currentScript.src).href;
   let col = {};
   const colours = () => { const cs = getComputedStyle(document.documentElement); for (const k of ['text', 'muted', 'accent', 'accent2', 'bg']) col[k] = cs.getPropertyValue('--' + k).trim(); draw(); };
   const read = () => { try { return +localStorage.getItem('nb-404-best') || 0; } catch (e) { return 0; } };

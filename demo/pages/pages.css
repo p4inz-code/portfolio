@@ -2,7 +2,7 @@
    no CSS gradients, no italics. The only texture is the shader metal behind the page. */
 @font-face { font-family: 'Commune'; src: url('../fonts-test/commune/Commune-Nuit_Debout_web.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Fliege Mono'; src: url('../fonts-test/fliege/FliegeMonoVF.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
-:root { --bg: #F9F2D8; --s1: #EDE7CD; --s2: #DFD9BF; --text: #180D32; --muted: #443E62; --faint: #5E577B; --accent: #552F9F; --accent2: #7A5200;
+:root { --bg: #F9F2D8; --s1: #EDE7CD; --s2: #DFD9BF; --text: #180D32; --muted: #443E62; --faint: #5E577B; --accent: #552F9F; --accent2: #7444C6;
   --cut: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); --top: 64px; --side: clamp(16px, 4vw, 56px); }
 * { box-sizing: border-box; }
 html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; scrollbar-width: thin; scrollbar-color: var(--faint) var(--bg); scroll-padding-top: calc(var(--top) + 8px); }
@@ -152,7 +152,7 @@ h2 { font: 400 clamp(2.4rem, 5vw, 4.4rem)/.95 'Commune', Impact, sans-serif; let
   .shot:nth-child(n) { grid-column: 1; margin-top: 0; }
   .ledger > li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-width: 900px) and (orientation: portrait) {
   :root { --top: 56px; }
   .top nav { display: none; }
   .top { justify-content: space-between; }
@@ -244,14 +244,25 @@ code { font-family: inherit; background: var(--s2); padding: 0 4px; }
 .more { min-height: 44px; padding: 0; margin-top: 4px; background: none; border: 0; border-bottom: 2px solid var(--accent); font-size: .875rem; }
 #all { margin-top: 24px; }
 
-/* support */
-.give { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
-.give h2 { font-size: 2.6rem; margin-bottom: 10px; }
-.give p { margin-bottom: 14px; }
-.qr { display: block; max-width: 100%; height: auto; background: #FFFFFF; padding: 10px; }
-.backed { margin: 28px 0 18px; border-top: 2px solid var(--text); }
-.backed a { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(0, 2fr); gap: 4px 24px; align-items: baseline; min-height: 56px; padding: 12px 0; border-bottom: 1px solid var(--faint); }
-.backed b { font: 400 2rem/1 'Commune', Impact, sans-serif; }
+/* support: the words, then the two ways side by side; UPI sits on the inverted half */
+.give2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); border-bottom: 1px solid var(--text); }
+.g-head { padding: clamp(40px, 6vw, 96px) clamp(16px, 3vw, 48px) 40px var(--side); align-self: end; }
+.g-head h1 { font: 400 clamp(3rem, 6vw, 6.6rem)/.92 'Commune', Impact, sans-serif; text-wrap: balance; margin-bottom: 20px; }
+.g-way { padding: clamp(32px, 4vw, 64px) clamp(16px, 3vw, 40px) 40px; border-left: 1px solid var(--text); display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.g-way h2 { font-size: clamp(2.2rem, 3.4vw, 3.4rem); }
+.g-upi { background: var(--text); color: var(--bg); }
+.g-upi .link { border-color: var(--bg); }
+.g-upi a:focus-visible { outline-color: var(--bg); }
+.g-upi .small { color: var(--bg); }
+.g-way .qr { width: min(100%, 260px); margin-top: auto; }
+.g-bmc .qr { width: min(100%, 170px); }
+.funds { margin: 28px 0 18px; border-top: 2px solid var(--text); }
+.funds a { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr) auto; gap: 4px 24px; align-items: baseline; min-height: 56px; padding: 14px 0; border-bottom: 1px solid var(--faint); }
+.funds b { font: 400 2.4rem/1 'Commune', Impact, sans-serif; }
+.funds small { color: var(--muted); font-size: .875rem; }
+@media (hover: hover) and (pointer: fine) { .funds a:hover { background: var(--s2); } }
+@media (max-width: 1100px) { .give2 { grid-template-columns: 1fr 1fr; } .g-head { grid-column: 1 / -1; } .g-way:first-of-type { border-left: 0; } .g-way { border-top: 1px solid var(--text); } }
+@media (max-width: 700px) { .give2 { grid-template-columns: 1fr; } .g-way { border-left: 0; } .funds a { grid-template-columns: minmax(0, 1fr); } }
 
 /* not found: the broken disc stands where the zero was */
 .nf { padding: clamp(24px, 5vw, 64px) var(--side) 80px; max-width: 900px; }
@@ -269,7 +280,7 @@ code { font-family: inherit; background: var(--s2); padding: 0 4px; }
   .toc, .cv aside { position: static; }
   .give { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-width: 900px) and (orientation: portrait) {
   .backed a { grid-template-columns: minmax(0, 1fr); }
   .board-t thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .board-t, .board-t tbody, .board-t tr, .board-t th, .board-t td { display: block; border: 0; padding: 0; }
@@ -293,3 +304,7 @@ code { font-family: inherit; background: var(--s2); padding: 0 4px; }
 .g-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .g-row button { min-height: 44px; min-width: 88px; text-align: center; user-select: none; }
 .g-row p { font-size: .8125rem; color: var(--muted); }
+
+/* Owner, 14 December 2026: easier to read on phones and tablets, and at home on a wide screen. */
+@media (max-width: 900px) { html { font-size: 106.25%; } }
+@media (min-width: 1440px) { html { font-size: clamp(17px, 0.5vw + 10px, 21px); } }

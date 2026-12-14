@@ -14,14 +14,19 @@
   const BASE = '../../portfolio-v5/public/assets/';
   // The five chapters. Each takes one of the five yellow and purple palettes as a stand-in mood. The real per project
   // palettes are chosen later. Captures are the real ones from the site, the Painz one is the prototype capture.
-  const CH = [
-    { name: 'Kanvaz',        sub: 'Real capture, dark theme',          pal: 'violetsaffron',    img: 'kanvaz/kanvaz-showcase-dark.webp' },
-    { name: 'Pursue OS',     sub: 'Repository card, placeholder capture', pal: 'plummustard',   img: 'banners/pursue-os.webp' },
-    { name: 'Project Ascent', sub: 'Real capture, title screen',          pal: 'lilacbutter', img: 'ascent/ascent-01-title.webp' },
-    { name: 'Painz Browser', sub: 'Prototype capture, not a built browser', pal: 'indigohoney',  img: 'painz-browser/painz-hero.webp' },
-    { name: 'MINK',          sub: 'Project banner, placeholder capture',  pal: 'aubergineciron', img: 'banners/mink.webp' },
+  const CH = [   // the owner's five, 14 December 2026
+    { name: 'Kanvaz',         sub: 'Real capture, dark theme',               pal: 'violetsaffron',  img: 'kanvaz/kanvaz-showcase-dark.webp', icon: 'kanvaz.png' },
+    { name: 'BeamDrop',       sub: 'Real capture, v4.0.0',                   pal: 'plummustard',    img: '../case/beamdrop/img/desktop.png', icon: 'beamdrop.png' },
+    { name: 'MINK',           sub: 'Project banner, placeholder capture',    pal: 'aubergineciron', img: 'banners/mink.webp', icon: 'mink.svg' },
+    { name: 'Project Ascent', sub: 'Real capture, title screen',             pal: 'lilacbutter',    img: 'ascent/ascent-01-title.webp', icon: 'project-ascent.png' },
+    { name: 'Painz Browser',  sub: 'Prototype capture, not a built browser', pal: 'indigohoney',    img: 'painz-browser/painz-hero.webp', icon: 'painz-browser.png' },
   ];
   const S0 = (n) => 0.36 + n * 0.125;   // scroll position where chapter n is centred
+  /* The page scroll has one extra act: between ACT0 and ACT1 the camera waits while the disc leaves and the word
+     turns into a solid object. camS maps page scroll to the camera's path; pageS maps back. */
+  const ACT0 = 0.07, ACT1 = 0.34;
+  const camS = (p) => (p < ACT0 ? p / ACT0 * 0.1 : p < ACT1 ? 0.1 : 0.1 + (p - ACT1) / (1 - ACT1) * 0.9);
+  const pageS = (s) => (s <= 0.1 ? s / 0.1 * ACT0 : ACT1 + (s - 0.1) / 0.9 * (1 - ACT1));
 
   /* ------------------------------------------------------------ colour helpers */
   const hexTo = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
@@ -44,7 +49,7 @@
   }
   $('#pal').innerHTML = P.map((p, i) => `<button type="button" class="pb" data-pal="${i}" aria-pressed="false"><i style="background:${p.dark.accent}"></i>${p.name}</button>`).join('');
   $('#hands').innerHTML = HANDS.map((h) => `<button type="button" class="pb" data-hand="${h.id}" aria-pressed="${h.id === state.hand}">${h.n}</button>`).join('');
-  $('#railList').innerHTML = CH.map((c, i) => `<li><button type="button" data-go="${i}"><span class="n">${String(i + 1).padStart(2, '0')}</span>${c.name}</button></li>`).join('');
+  $('#railList').innerHTML = CH.map((c, i) => `<li><button type="button" data-go="${i}"><span class="n">${String(i + 1).padStart(2, '0')}</span><img src="../pages/icons/${c.icon}" alt="" width="20" height="20" style="vertical-align:-4px;margin-right:6px;object-fit:contain">${c.name}</button></li>`).join('');
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.pal !== undefined) { state.pal = +b.dataset.pal; applyPalette(); }
@@ -53,7 +58,7 @@
     else if (b.id === 'replay') { scrollTo(0, 0); play(); }
     else if (b.id === 'slow') { state.slow = !state.slow; b.setAttribute('aria-pressed', String(state.slow)); play(); }
     else if (b.id === 'still') { state.still = !state.still; b.setAttribute('aria-pressed', String(state.still)); body.dataset.still = state.still ? '1' : ''; if (state.still) finish(false); }
-    else if (b.dataset.go !== undefined) { scrollTo({ top: (S0(+b.dataset.go) + 0.012) * scrollMax(), behavior: state.reduce ? 'auto' : 'smooth' }); }
+    else if (b.dataset.go !== undefined) { scrollTo({ top: pageS(S0(+b.dataset.go) + 0.012) * scrollMax(), behavior: state.reduce ? 'auto' : 'smooth' }); }
   });
 
   /* ------------------------------------------------------------ matrices */
@@ -75,7 +80,7 @@
     attribute vec3 a_pos; attribute vec3 a_col; attribute float a_rnd; attribute vec3 a_rgb;
     uniform mat4 u_mvp; uniform vec2 u_res; uniform vec2 u_mouse; uniform float u_mspeed; uniform float u_time;
     uniform float u_ps; uniform float u_oth; uniform float u_kind; uniform float u_front; uniform float u_pxu; uniform float u_cell; uniform float u_near;
-    uniform vec3 u_c0; uniform vec3 u_c1; uniform vec3 u_ac; uniform vec3 u_ac2; uniform vec3 u_flat; uniform vec3 u_shock; uniform vec4 u_shard[8]; uniform vec2 u_lean; uniform float u_zoff; uniform float u_dim; uniform float u_pass; uniform float u_cellw; uniform float u_wordfade;
+    uniform vec3 u_c0; uniform vec3 u_c1; uniform vec3 u_ac; uniform vec3 u_ac2; uniform vec3 u_flat; uniform vec3 u_shock; uniform vec4 u_shard[8]; uniform vec2 u_lean; uniform float u_zoff; uniform float u_dim; uniform float u_pass; uniform float u_cellw; uniform float u_wordfade; uniform float u_ex; uniform float u_turn; uniform float u_boil; uniform float u_boilamt;
     varying vec4 v_col; varying float v_shape;
     float hash1(float x) { return fract(sin(x * 127.1) * 43758.5453); }
     void main() {
@@ -90,7 +95,7 @@
           v_shape = r < 0.012 ? 1.0 : (r < 0.024 ? 2.0 : 0.0);          // a few plus marks and hollow cells, the tech grain
         }
         col *= 0.8 + 0.2 * sin(u_time * (1.2 + a_rnd * 3.0) + a_rnd * 30.0);   // slow twinkle
-        if (a_rnd > 0.996) col = u_ac2;
+        if (a_rnd > 0.996) col = mix(u_ac2, vec3(0.93, 0.86, 1.0), step(0.78, fract(a_rnd * 97.0 + u_time * 0.9)));   // a few cells sparkle
         if (a_rnd > 0.9993) col = u_ac;
         vec4 q0 = u_mvp * vec4(p, 1.0);
         float sx = (q0.x / q0.w * 0.5 + 0.5) * u_res.x;
@@ -117,7 +122,17 @@
       } else if (u_kind < 1.5) { alpha = 0.5; }
       else if (u_kind < 2.5) { alpha = 0.95; }
       else if (u_kind < 3.5) { alpha = 0.55 * (0.5 + 0.5 * sin(u_time * 0.6 + a_rnd * 40.0)); p.y += sin(u_time * 0.2 + a_rnd * 20.0) * 0.06; }
-      else { alpha = 0.97 * u_wordfade; col = u_flat * (0.93 + 0.07 * hash1(a_rnd * 31.0)); p.xy += u_lean * -0.3; v_shape = 0.0; }   // the word: solid cells in a plane behind the disc, moving against it
+      else {                                    // the word: a flat face of cells, which grows sides and turns as you scroll
+        float back = max(0.0, -1.3 - a_pos.z);
+        alpha = 0.97 * u_wordfade * (back > 0.001 ? step(0.01, u_ex) : 1.0);
+        col = u_flat * (0.93 + 0.07 * hash1(a_rnd * 31.0));
+        if (back > 0.001) col = mix(u_ac2, u_flat, clamp(back / 0.72, 0.0, 1.0) * 0.75) * (0.9 + 0.1 * hash1(a_rnd * 7.0));
+        p.z = -1.3 - back * u_ex;
+        float ct = cos(u_turn), st = sin(u_turn); vec3 mid = vec3(0.0, 0.0, -1.3 - 0.36 * u_ex), q = p - mid;
+        p = vec3(q.x * ct + q.z * st, q.y, -q.x * st + q.z * ct) + mid;
+        p.xy += (vec2(hash1(a_rnd * 31.0 + u_boil), hash1(a_rnd * 17.0 + u_boil)) - 0.5) * 0.014 * u_boilamt;   // redrawn by hand, ten times a second
+        p.xy += u_lean * -0.3; v_shape = 0.0;
+      }
       if (port) { float ax = u_lean.y * 0.1, ay = -u_lean.x * 0.15; float cx = cos(ax), sx2 = sin(ax), cy2 = cos(ay), sy2 = sin(ay);
         p = vec3(p.x * cy2 + p.z * sy2, p.y, -p.x * sy2 + p.z * cy2); p = vec3(p.x, p.y * cx - p.z * sx2, p.y * sx2 + p.z * cx); }   // the whole disc leans toward the cursor, so the depth gaps show
       if (port) { float ang = u_time * 0.06; float ca = cos(ang), sa = sin(ang); p.xy = vec2(ca * p.x - sa * p.y, sa * p.x + ca * p.y); }   // the disc turns, very slowly
@@ -130,10 +145,16 @@
       ndc.x += (fract(a_rnd * 91.7) - 0.5) * push * (0.015 + u_mspeed * 0.1);
       if (port) {
         col = mix(col, u_ac2, push * push * 0.5);
-        if (u_shock.z >= 0.0) {                                                                    // a click sends a ring through the portrait
-          vec2 ds = (ndc - u_shock.xy) * asp; float dd = length(ds);
-          float wv = exp(-pow((dd - u_shock.z * 1.5) / 0.06, 2.0)) * exp(-u_shock.z * 1.3);
-          ndc += ds / max(dd, 0.0001) / asp * wv * 0.12; col = mix(col, u_ac2, wv * 0.8); alpha = min(1.0, alpha + wv);
+        if (u_shock.z >= 0.0) {                                             // a click sends a violet ring through the portrait
+          vec2 ds = (ndc - u_shock.xy) * asp; float dd = length(ds), age = u_shock.z, ring = age * 1.5;
+          float wv = exp(-pow((dd - ring) / 0.07, 2.0)) * exp(-age * 1.2);
+          float wake = exp(-pow((dd - ring + 0.24) / 0.24, 2.0)) * exp(-age * 0.9);   // behind the ring the cells drift, as in empty space
+          ndc += ds / max(dd, 0.0001) / asp * wv * 0.12;
+          ndc += vec2(sin(a_rnd * 40.0 + age * 3.1), cos(a_rnd * 23.0 + age * 2.3)) / asp * wake * 0.05;
+          float spark = step(0.66, fract(a_rnd * 13.7 + u_time * 2.4)) * clamp(wv + wake, 0.0, 1.0);
+          col = mix(col, u_ac2, clamp(wv + wake * 0.85, 0.0, 1.0));
+          col = mix(col, vec3(0.93, 0.86, 1.0), clamp(spark * 1.5, 0.0, 1.0));
+          sz *= 1.0 + spark * 1.3; alpha = min(1.0, alpha + wv);
         }
       }
       clip.xy = ndc * clip.w; gl_Position = clip;
@@ -285,6 +306,7 @@
   // The word behind the disc, as in the Noomo reference: huge, solid, and the subject weaves in front of and behind it.
   // It is drawn as cells from the real Commune letters, so the tear and the walkthrough treat it like everything else.
   let WORD_CELL = 0.01;
+  const DEPTH = 0.72;                    // how far back the letters go when they become solid
   async function buildWord() {
     try { await document.fonts.load("400 200px Commune"); } catch (e) { /* the fallback face still gives a word */ }
     const cw = 1800, chh = 900, c = document.createElement('canvas'); c.width = cw; c.height = chh;
@@ -296,6 +318,14 @@
     const m2 = x.measureText('P4INZ');
     x.fillText('P4INZ', (cw - (m2.actualBoundingBoxRight + m2.actualBoundingBoxLeft)) / 2 + m2.actualBoundingBoxLeft, (chh + (m2.actualBoundingBoxAscent - m2.actualBoundingBoxDescent)) / 2 + chh * 0.06);
     const d = x.getImageData(0, 0, cw, chh).data, Hd = 4.3, Wd = Hd * cw / chh, STEP = 3, pos = [], rnd = [];
+    const solid = (i, j) => i >= 0 && j >= 0 && i < cw && j < chh && d[(j * cw + i) * 4 + 3] >= 128;
+    const edge = [];                                          // the outline of the letters
+    for (let j = 0; j < chh; j += 4) for (let i = 0; i < cw; i += 4) {
+      if (solid(i, j) && !(solid(i - 4, j) && solid(i + 4, j) && solid(i, j - 4) && solid(i, j + 4))) edge.push(i, j);
+    }
+    for (let k = 30; k >= 1; k--) for (let e = 0; e < edge.length; e += 2) {        // deepest first, so nearer layers cover them
+      pos.push((edge[e] / cw - 0.5) * Wd, (0.5 - edge[e + 1] / chh) * Hd, -1.3 - DEPTH * k / 30); rnd.push(Math.random());
+    }
     for (let j = 0; j < chh; j += STEP) for (let i = 0; i < cw; i += STEP) {
       if (d[(j * cw + i) * 4 + 3] < 128) continue;
       pos.push((i / cw - 0.5) * Wd, (0.5 - j / chh) * Hd, -1.3); rnd.push(Math.random());
@@ -344,7 +374,7 @@
 
   function initGL() {
     pp = link(VS, FS); sp = link(VS2, FS2);
-    U = uni(pp, ['u_mvp', 'u_res', 'u_mouse', 'u_mspeed', 'u_time', 'u_ps', 'u_oth', 'u_kind', 'u_front', 'u_pxu', 'u_cell', 'u_near', 'u_c0', 'u_c1', 'u_ac', 'u_ac2', 'u_flat', 'u_shock', 'u_shard', 'u_lean', 'u_zoff', 'u_dim', 'u_pass', 'u_cellw', 'u_wordfade']);
+    U = uni(pp, ['u_mvp', 'u_res', 'u_mouse', 'u_mspeed', 'u_time', 'u_ps', 'u_oth', 'u_kind', 'u_front', 'u_pxu', 'u_cell', 'u_near', 'u_c0', 'u_c1', 'u_ac', 'u_ac2', 'u_flat', 'u_shock', 'u_shard', 'u_lean', 'u_zoff', 'u_dim', 'u_pass', 'u_cellw', 'u_wordfade', 'u_ex', 'u_turn', 'u_boil', 'u_boilamt']);
     V = uni(sp, ['u_mvp', 'u_tex', 'u_reveal', 'u_tint', 'u_oth', 'u_mode', 'u_right', 'u_up', 'u_nrm', 'u_mid']);
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); initPost();
   }
@@ -609,7 +639,8 @@
     const nx = mouse.x, ny = mouse.y;
     mouse.x += (mouse.tx - mouse.x) * (1 - Math.pow(0.001, dt)); mouse.y += (mouse.ty - mouse.y) * (1 - Math.pow(0.001, dt));
     mouse.sp += (Math.min(1, Math.hypot(mouse.x - nx, mouse.y - ny) * 14) - mouse.sp) * 0.2;
-    const s = sCur, mood = HERO ? moodAt(s) : null;
+    const s = camS(sCur), mood = HERO ? moodAt(s) : null;
+    const act = clamp01((sCur - ACT0) / (ACT1 - ACT0));                       // 0 at the hero, 1 when the word has turned
     if (mood) { for (const k of ['bg', 's2', 'text', 'muted', 'faint', 'accent', 'accent2']) sv(root, '--' + k, css(mood[k])); if (!state.still) drawMetal(T, mood, s); }
     sv(giant, '--gs', (1 + Math.max(0, s - 0.06) * 14).toFixed(3)); sv(giant, '--go', Math.max(0, 1 - Math.max(0, s - 0.1) * 7).toFixed(3));
     sv(intro, '--io', Math.max(0, 1 - s * 14).toFixed(3));
@@ -664,7 +695,13 @@
     gl.uniform2f(U.u_lean, mouse.lx + (state.reduce ? 0 : Math.sin(now / 2600) * 0.1), mouse.ly + (state.reduce ? 0 : Math.cos(now / 3300) * 0.07));     // it breathes a little even when the cursor is still
 
     const aP = gl.getAttribLocation(pp, 'a_pos'), aC = gl.getAttribLocation(pp, 'a_col'), aR = gl.getAttribLocation(pp, 'a_rnd'), aG = gl.getAttribLocation(pp, 'a_rgb');
-    gl.uniform1f(U.u_cellw, WORD_CELL * 1.0); gl.uniform1f(U.u_wordfade, 1 - sm(clamp01((s - 0.1) / 0.16)));
+    gl.uniform1f(U.u_cellw, WORD_CELL * 1.0); gl.uniform1f(U.u_wordfade, 1 - sm(clamp01((s - 0.14) / 0.14)));
+    // the act: the disc leaves, the letters gain depth and turn, in steps like drawn animation
+    const stepped = (v) => (state.reduce ? v : Math.floor(v * 36) / 36);
+    const ex = stepped(sm(clamp01((act - 0.16) / 0.5))), turn = stepped(sm(clamp01((act - 0.26) / 0.62)));
+    gl.uniform1f(U.u_ex, ex); gl.uniform1f(U.u_turn, turn * 0.6 + (state.reduce ? 0 : mouse.lx * 0.16 * ex));
+    gl.uniform1f(U.u_boil, Math.floor(T / 100) % 64); gl.uniform1f(U.u_boilamt, state.reduce ? 0 : ex * (act < 0.99 ? 1 : 0.5));
+    const discDim = 1 - sm(clamp01(act / 0.34));
     const drawSet = (st, pass) => {
       gl.bindBuffer(gl.ARRAY_BUFFER, st.buf);
       gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 40, 0);
@@ -675,7 +712,7 @@
       const flat = st.kind === 1 ? mood.accent2 : st.kind === 5 ? mood.text : mood.muted;
       gl.uniform3fv(U.u_flat, flat);
       gl.uniform1f(U.u_ps, (st.kind === 0 ? 4.6 : st.kind === 1 ? 7 : 7) * unit);
-      gl.uniform1f(U.u_zoff, 0); gl.uniform1f(U.u_dim, 1);
+      gl.uniform1f(U.u_zoff, 0); gl.uniform1f(U.u_dim, st.kind === 0 || st.kind === 4 ? discDim : 1);
       // only the loose grain (0) and dust (3) thin out: they are in random order. The word, disc and floor always draw whole.
       gl.drawArrays(gl.POINTS, 0, st.kind === 0 || st.kind === 3 ? Math.floor(st.n * q) : st.n);
     };
@@ -725,7 +762,7 @@
     requestAnimationFrame(loop);
     try {
       const disc = await load('disc.png'); buildWorld(); await buildWord(); buildHero(disc);
-      const imgs = await Promise.all(CH.map((c) => load(BASE + c.img)));
+      const imgs = await Promise.all(CH.map((c) => load(c.img.startsWith('../') ? c.img : BASE + c.img)));
       imgs.forEach((im, n) => buildScreen(n, im));
       buildKeys(); ready = true;
       if (state.reduce) { body.dataset.curtain = 'done'; front = 5000; } else play();

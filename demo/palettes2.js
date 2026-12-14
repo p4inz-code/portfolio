@@ -292,3 +292,6 @@ window.PALETTES = [
     }
   }
 ];
+/* Owner, 14 December 2026: no orange or brown in the palette. Every light second accent is a violet from the
+   family (contrast 4.5:1 or better on its page colour). Kept here so re-running palettes2.py does not undo it. */
+Object.entries({"violetsaffron": "#7444C6", "plummustard": "#8A35A8", "lilacbutter": "#7040C4", "indigohoney": "#5F45C0", "aubergineciron": "#8838AE"}).forEach(([id, c]) => { const p = window.PALETTES.find((x) => x.id === id); if (p) p.light.accent2 = c; });

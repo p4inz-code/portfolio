@@ -74,7 +74,7 @@ html[data-theme='light'] .label span { color: var(--text); }   /* the accent mea
 .label strong { font: 400 clamp(2.4rem, 7vw, 6.5rem)/.9 var(--cond); letter-spacing: 0; }
 .label em { font: 13px var(--sans); font-style: normal; color: var(--muted); }
 
-.spacer { height: 760vh; }
+.spacer { height: 980vh; }
 
 #curtain { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 50; touch-action: none; display: block; }
 #hand { position: fixed; left: 0; top: 0; z-index: 55; pointer-events: none; will-change: transform; }
@@ -100,3 +100,7 @@ body[data-still='1'] #gl { display: none; }
 .mswitch b { font-weight: 400; min-width: 2ch; color: var(--muted); }
 .mswitch:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .mswitch i::after { transition: none; } }
+
+/* Owner, 14 December 2026: easier to read on phones and tablets, and at home on a wide screen. */
+@media (max-width: 900px) { html { font-size: 106.25%; } }
+@media (min-width: 1440px) { html { font-size: clamp(17px, 0.5vw + 10px, 21px); } }

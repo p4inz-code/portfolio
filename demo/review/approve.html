@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Your approvals (not deployed)</title>
+  <link rel="stylesheet" href="../pages/pages.css">
+  <style>
+    :root { --top: 0px; }
+    body { padding-bottom: 96px; }
+    .head { padding: 24px var(--side) 8px; }
+    .head h1 { font: 400 clamp(2.6rem, 6vw, 4.6rem)/.95 'Commune', Impact, sans-serif; margin-bottom: 8px; }
+    .head p { max-width: 70ch; }
+    h2 { font-size: 2.2rem; margin: 28px var(--side) 0; border-bottom: 2px solid var(--text); padding-bottom: 6px; }
+    .row { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 1.6fr); gap: 8px 24px; align-items: center; margin: 0 var(--side); padding: 14px 0; border-bottom: 1px solid var(--faint); }
+    .row b { display: block; font-weight: 700; }
+    .see { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .875rem; margin-top: 4px; }
+    .set { display: flex; flex-wrap: wrap; gap: 4px; }
+    .set button, #copy { min-height: 44px; padding: 0 12px; background: var(--bg); border: 1px solid var(--faint); font-size: .875rem; }
+    button[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .say { grid-column: 2; min-height: 44px; padding: 0 12px; background: var(--bg); border: 1px solid var(--text); font: inherit; font-size: .875rem; }
+    .say[hidden] { display: none; }
+    .notes, #out { display: block; width: calc(100% - 2 * var(--side)); margin: 8px var(--side); min-height: 100px; resize: vertical; padding: 12px; background: var(--bg); border: 1px solid var(--text); font: inherit; }
+    #out { background: var(--s1); font-size: .8125rem; }
+    .lab { display: block; margin: 24px var(--side) 0; }
+    .foot2 { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 12px var(--side); background: var(--bg); border-top: 2px solid var(--text); }
+    #copy { background: var(--text); color: var(--bg); }
+    @media (max-width: 800px) { .row { grid-template-columns: minmax(0, 1fr); } .say { grid-column: 1; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="head">
+      <h1>Your approvals</h1>
+      <p>Open each preview, then choose. My suggestion is already selected. Press Custom to say it your way. When you finish, press Copy and paste it to me. Nothing here changes the live site by itself.</p>
+    </div>
+    <div id="list"></div>
+    <label class="lab" for="notes">Anything else</label>
+    <textarea class="notes" id="notes"></textarea>
+    <textarea id="out" readonly aria-label="Your answers as text"></textarea>
+  </main>
+  <div class="foot2"><button type="button" id="copy">Copy my answers</button><span id="count" role="status"></span></div>
+  <script>
+    /* [group, question, preview links, options (first is my suggestion)] */
+    const P = '../pages/';
+    const ITEMS = [
+      ['New this round', 'Violet sparkle wave on the disc (click the disc)', [['Main page', '../03/?desk']], ['Keep', 'Softer', 'Stronger']],
+      ['New this round', 'Side rail', [['Thread', P + 'about.html?rail=thread'], ['Word index', P + 'about.html?rail=index']], ['Thread', 'Word index']],
+      ['New this round', 'Kany, the cat (tap the cat to meow)', [['Drawn cat', P + 'about.html?cat=ink'], ['Particle cat', P + 'about.html?cat=void']], ['Drawn cat', 'Particle cat', 'No cat']],
+      ['New this round', 'Meow sound', [['Hear it', P + 'about.html']], ['Keep', 'Quieter', 'No sound']],
+      ['New this round', 'Work page as a library', [['Library', P + 'work.html'], ['Earlier list', P + 'work-list.html']], ['Library', 'Earlier list']],
+      ['New this round', 'Main page five: Kanvaz, BeamDrop, MINK, Project Ascent, Painz Browser', [['Main page', '../03/?desk']], ['Keep', 'Change']],
+      ['New this round', 'Phone and tablet main page', [['Phone layout', '../phone/screen.html?v=c']], ['Pass', 'Change']],
+      ['New this round', 'Support page', [['Support', P + 'support.html']], ['Pass', 'Change']],
+      ['Pages waiting since before', 'About', [['Open', P + 'about.html']], ['Pass', 'Change']],
+      ['Pages waiting since before', '3D and VFX', [['Open', P + '3d.html']], ['Pass', 'Change']],
+      ['Pages waiting since before', 'Contact', [['Open', P + 'contact.html']], ['Pass', 'Change']],
+      ['Pages waiting since before', 'Services', [['Open', P + 'services.html']], ['Pass', 'Change']],
+      ['Pages waiting since before', 'Resume', [['Open', P + 'resume.html']], ['Pass', 'Change']],
+      ['Pages waiting since before', 'Status', [['Open', P + 'status.html']], ['Pass', 'Change']],
+      ['Pages waiting since before', 'Privacy, Terms, Accessibility, Editorial policy', [['Privacy', P + 'privacy.html'], ['Terms', P + 'terms.html'], ['Accessibility', P + 'accessibility.html'], ['Editorial', P + 'editorial.html']], ['Pass', 'Change']],
+      ['Pages waiting since before', 'Page not found and its game', [['Open', P + '404.html']], ['Pass', 'Change']],
+      ['Pages waiting since before', 'BeamDrop case study, the tube', [['Open', '../case/beamdrop/tube.html']], ['Pass', 'Change']],
+      ['Before anything goes live', 'Put the old studio name fix (v5.65.1) on the live site', [], ['Yes, push it', 'Not yet']],
+      ['Before anything goes live', 'Next case study to design', [], ['Kanvaz', 'Painz Browser', 'MINK', 'None yet']],
+      /* added later: kept at the end so answers already given stay where they are */
+      ['Added just now', 'Real app icons in the library and the rail', [['Library', P + 'work.html']], ['Pass', 'Change']],
+      ['Added just now', 'Kany redrawn in your colours, with your disc on the collar', [['See Kany', P + 'about.html?cat=ink']], ['Keep', 'Change']],
+      ['Added just now', 'P4INZ becomes a 3D object as you scroll', [['Main page', '../03/?desk']], ['Keep', 'Stronger turn', 'Gentler', 'Change']],
+      ['Added just now', 'Your own animation for P4INZ later', [], ['Use mine for now', 'I will send a file']],
+    ];
+    const pick = ITEMS.map((x) => x[3][0]), said = ITEMS.map(() => ''), notes = document.getElementById('notes');
+    try {
+      const kept = JSON.parse(localStorage.getItem('p4inz-approvals') || 'null');
+      if (kept && kept.pick.length <= ITEMS.length) { kept.pick.forEach((v, i) => { pick[i] = v; }); kept.said.forEach((v, i) => { said[i] = v; }); notes.value = kept.notes; }
+    } catch (e) { /* storage not available */ }
+    const list = document.getElementById('list');
+    let group = '';
+    list.innerHTML = ITEMS.map(([g, q, links, options], i) => `${g === group ? '' : `<h2>${group = g}</h2>`}<div class="row" role="group" aria-label="${q}">
+      <div><b>${q}</b><span class="see">${links.map(([name, url]) => `<a class="link" href="${url}" target="_blank" rel="noopener">${name}</a>`).join('')}</span></div>
+      <div class="set">${[...options, 'Custom'].map((o) => `<button type="button" data-i="${i}" data-o="${o}">${o}</button>`).join('')}</div>
+      <input class="say" data-say="${i}" aria-label="${q}, in your own words" placeholder="Your words" hidden></div>`).join('');
+    function draw() {
+      list.querySelectorAll('[data-o]').forEach((b) => b.setAttribute('aria-pressed', String(pick[+b.dataset.i] === b.dataset.o)));
+      list.querySelectorAll('[data-say]').forEach((f) => { const i = +f.dataset.say; f.hidden = pick[i] !== 'Custom'; if (f.value !== said[i]) f.value = said[i]; });
+      document.getElementById('out').value = 'MY APPROVALS\n' + ITEMS.map((x, i) => `${x[1]}: ${pick[i] === 'Custom' ? 'Custom, "' + said[i] + '"' : pick[i]}`).join('\n') + (notes.value.trim() ? '\nNotes: ' + notes.value.trim() : '');
+      try { localStorage.setItem('p4inz-approvals', JSON.stringify({ pick, said, notes: notes.value })); } catch (e) { /* storage not available */ }
+    }
+    list.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-o]'); if (!b) return;
+      pick[+b.dataset.i] = b.dataset.o; draw();
+      if (b.dataset.o === 'Custom') list.querySelector(`[data-say="${b.dataset.i}"]`).focus();
+    });
+    list.addEventListener('input', (e) => { const f = e.target.closest('[data-say]'); if (f) { said[+f.dataset.say] = f.value; draw(); } });
+    notes.addEventListener('input', draw);
+    document.getElementById('copy').addEventListener('click', () => {
+      const out = document.getElementById('out');
+      navigator.clipboard.writeText(out.value).then(() => { document.getElementById('count').textContent = 'Copied. Paste it into the chat.'; }, () => { out.select(); document.getElementById('count').textContent = 'Select the text above and copy it.'; });
+    });
+    draw();
+  </script>
+</body>
+</html>

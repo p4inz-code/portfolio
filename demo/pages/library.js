@@ -27,7 +27,8 @@ window.LIBRARY = {
     "macOS",
     "Linux"
    ],
-   "license": "MIT"
+   "license": "MIT",
+   "icon": "icons/kanvaz.png"
   },
   {
    "name": "BeamDrop",
@@ -41,7 +42,8 @@ window.LIBRARY = {
    "picture": "../case/beamdrop/img/desktop.png",
    "main": 2,
    "platforms": [],
-   "license": null
+   "license": null,
+   "icon": "icons/beamdrop.png"
   },
   {
    "name": "Kinoz",
@@ -55,7 +57,8 @@ window.LIBRARY = {
    "picture": null,
    "main": 0,
    "platforms": [],
-   "license": null
+   "license": null,
+   "icon": "icons/kinoz.png"
   },
   {
    "name": "Repose Vault",
@@ -69,7 +72,8 @@ window.LIBRARY = {
    "picture": null,
    "main": 0,
    "platforms": [],
-   "license": null
+   "license": null,
+   "icon": "icons/repose-vault.png"
   },
   {
    "name": "TextRepairo",
@@ -83,7 +87,8 @@ window.LIBRARY = {
    "picture": null,
    "main": 0,
    "platforms": [],
-   "license": null
+   "license": null,
+   "icon": "icons/textrepairo.png"
   },
   {
    "name": "Nexus",
@@ -99,7 +104,8 @@ window.LIBRARY = {
    "platforms": [
     "Windows"
    ],
-   "license": "Proprietary"
+   "license": "Proprietary",
+   "icon": "icons/nexus.svg"
   },
   {
    "name": "Glint",
@@ -115,7 +121,8 @@ window.LIBRARY = {
    "platforms": [
     "Windows"
    ],
-   "license": "MIT"
+   "license": "MIT",
+   "icon": "icons/glint.png"
   },
   {
    "name": "CrossPort",
@@ -131,7 +138,8 @@ window.LIBRARY = {
    "platforms": [
     "Windows"
    ],
-   "license": "Apache 2.0"
+   "license": "Apache 2.0",
+   "icon": "icons/crossport.png"
   },
   {
    "name": "Kanvaz Mini",
@@ -148,7 +156,8 @@ window.LIBRARY = {
     "Windows",
     "Linux"
    ],
-   "license": "MIT"
+   "license": "MIT",
+   "icon": "icons/kanvaz-mini.png"
   },
   {
    "name": "DRAFT",
@@ -162,7 +171,8 @@ window.LIBRARY = {
    "picture": null,
    "main": 0,
    "platforms": [],
-   "license": "Source-available"
+   "license": "Source-available",
+   "icon": "icons/draft.png"
   },
   {
    "name": "Outlinedesk",
@@ -179,7 +189,8 @@ window.LIBRARY = {
     "Windows",
     "Linux"
    ],
-   "license": "Proprietary"
+   "license": "Proprietary",
+   "icon": "icons/outlinedesk.svg"
   },
   {
    "name": "Ropework",
@@ -195,7 +206,8 @@ window.LIBRARY = {
    "platforms": [
     "Windows"
    ],
-   "license": "Proprietary"
+   "license": "Proprietary",
+   "icon": "icons/ropework.svg"
   },
   {
    "name": "Painfree Vault",
@@ -211,7 +223,8 @@ window.LIBRARY = {
    "platforms": [
     "Android"
    ],
-   "license": "Proprietary"
+   "license": "Proprietary",
+   "icon": null
   },
   {
    "name": "DocFlow",
@@ -225,7 +238,8 @@ window.LIBRARY = {
    "picture": null,
    "main": 0,
    "platforms": [],
-   "license": null
+   "license": null,
+   "icon": null
   },
   {
    "name": "MINK",
@@ -241,7 +255,8 @@ window.LIBRARY = {
    "platforms": [
     "Windows 10+ (x64)"
    ],
-   "license": "Apache 2.0"
+   "license": "Apache 2.0",
+   "icon": "icons/mink.svg"
   },
   {
    "name": "Veris",
@@ -255,7 +270,8 @@ window.LIBRARY = {
    "picture": "../../portfolio-v5/public/assets/banners/veris.webp",
    "main": 0,
    "platforms": [],
-   "license": "Proprietary"
+   "license": "Proprietary",
+   "icon": null
   },
   {
    "name": "Obscura",
@@ -269,7 +285,8 @@ window.LIBRARY = {
    "picture": "../../portfolio-v5/public/assets/banners/obscura.webp",
    "main": 0,
    "platforms": [],
-   "license": "MIT"
+   "license": "MIT",
+   "icon": null
   },
   {
    "name": "repo-map",
@@ -283,7 +300,8 @@ window.LIBRARY = {
    "picture": null,
    "main": 0,
    "platforms": [],
-   "license": null
+   "license": null,
+   "icon": null
   },
   {
    "name": "Pursue OS",
@@ -297,7 +315,8 @@ window.LIBRARY = {
    "picture": null,
    "main": 0,
    "platforms": [],
-   "license": "Apache 2.0"
+   "license": "Apache 2.0",
+   "icon": null
   },
   {
    "name": "Mission OS",
@@ -311,7 +330,8 @@ window.LIBRARY = {
    "picture": null,
    "main": 0,
    "platforms": [],
-   "license": "GPLv3"
+   "license": "GPLv3",
+   "icon": "icons/mission-os.svg"
   },
   {
    "name": "Painz Browser",
@@ -329,7 +349,8 @@ window.LIBRARY = {
     "Linux",
     "macOS (planned)"
    ],
-   "license": "GPL-3.0"
+   "license": "GPL-3.0",
+   "icon": "icons/painz-browser.png"
   },
   {
    "name": "DownloadForge Pro",
@@ -343,7 +364,8 @@ window.LIBRARY = {
    "picture": null,
    "main": 0,
    "platforms": [],
-   "license": null
+   "license": null,
+   "icon": "icons/downloadforge-pro.png"
   },
   {
    "name": "VelvetGlass",
@@ -357,7 +379,8 @@ window.LIBRARY = {
    "picture": null,
    "main": 0,
    "platforms": [],
-   "license": null
+   "license": null,
+   "icon": "icons/velvetglass.png"
   },
   {
    "name": "Project Ascent",
@@ -376,7 +399,8 @@ window.LIBRARY = {
     "Linux",
     "Browser (itch.io)"
    ],
-   "license": "GPL-3.0"
+   "license": "GPL-3.0",
+   "icon": "icons/project-ascent.png"
   },
   {
    "name": "Skyprism",
@@ -390,7 +414,8 @@ window.LIBRARY = {
    "picture": null,
    "main": 0,
    "platforms": [],
-   "license": null
+   "license": null,
+   "icon": null
   },
   {
    "name": "3D Ref Skills",
@@ -404,7 +429,8 @@ window.LIBRARY = {
    "picture": null,
    "main": 0,
    "platforms": [],
-   "license": "MIT"
+   "license": "MIT",
+   "icon": null
   },
   {
    "name": "Reference Engineering",
@@ -418,7 +444,8 @@ window.LIBRARY = {
    "picture": null,
    "main": 0,
    "platforms": [],
-   "license": "MIT"
+   "license": "MIT",
+   "icon": null
   },
   {
    "name": "AniFX Fest 2026",
@@ -432,7 +459,8 @@ window.LIBRARY = {
    "picture": null,
    "main": 0,
    "platforms": [],
-   "license": null
+   "license": null,
+   "icon": null
   },
   {
    "name": "Kalasadhana Academy",
@@ -446,7 +474,8 @@ window.LIBRARY = {
    "picture": null,
    "main": 0,
    "platforms": [],
-   "license": null
+   "license": null,
+   "icon": null
   }
  ]
 };

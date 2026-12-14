@@ -2,6 +2,9 @@
 
 Previews only. Nothing here is on the live site.
 
+## Start here
+Open http://127.0.0.1:4340/demo/review/approve.html after starting the server below. Every pending decision is on that one page, with a preview link for each. The status picker is at `/demo/review/status.html`.
+
 ## Open it
 From the repository root:
 
