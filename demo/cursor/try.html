@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Pick a cursor (not deployed)</title>
+  <link rel="stylesheet" href="../pages/pages.css">
+  <style>
+    :root { --top: 0px; }
+    :root[data-theme='dark'] { --bg: #281155; --s1: #32195F; --s2: #3C226B; --text: #F2EBD5; --muted: #D6CCE8; --faint: #B7A6DC; --accent: #FBCB2F; --accent2: #C19FE9; }
+    body { padding-bottom: 96px; }
+    .head, .ground, .ask { padding: 0 var(--side); }
+    .head { padding-top: 24px; }
+    h1 { font: 400 clamp(2.6rem, 6vw, 4.6rem)/.95 'Commune', Impact, sans-serif; margin: 0 0 8px; }
+    h2 { font-size: 2rem; margin: 32px 0 0; border-bottom: 2px solid var(--text); padding-bottom: 6px; }
+    p { max-width: 70ch; }
+    .row { display: grid; grid-template-columns: minmax(200px, 1fr) auto auto; gap: 12px 24px; align-items: center; margin: 0 var(--side); padding: 14px 0; border-bottom: 1px solid var(--faint); }
+    .row b { display: block; }
+    .row small { font-size: .875rem; }
+    .art { display: flex; gap: 6px; margin: 0; }
+    .art figure { margin: 0; text-align: center; font-size: .75rem; }
+    .art img { display: block; width: 64px; height: 64px; border: 1px solid var(--faint); }
+    button, .btn { min-height: 44px; padding: 0 14px; background: var(--bg); color: var(--text); border: 1px solid var(--text); font: inherit; font-size: .875rem; }
+    button[aria-pressed='true'] { background: var(--text); color: var(--bg); }
+    .try { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+    .try input, .try textarea, .notes, #out, .say { display: block; width: 100%; box-sizing: border-box; min-height: 44px; margin: 8px 0; padding: 10px 12px; background: var(--bg); color: var(--text); border: 1px solid var(--text); font: inherit; font-size: .875rem; resize: vertical; }
+    #out { background: var(--s1); min-height: 90px; }
+    .say[hidden] { display: none; }
+    .strip { display: flex; gap: 10px; overflow: hidden; padding: 16px; border: 1px solid var(--text); touch-action: none; user-select: none; }
+    .strip span { flex: 0 0 140px; height: 80px; background: var(--s2); display: grid; place-items: center; }
+    .dark { background: var(--text); color: var(--bg); padding: 16px; margin-top: 8px; }
+    .dark a { color: inherit; }
+    .busy { display: grid; grid-template-columns: repeat(12, 1fr); margin-top: 8px; }
+    .busy i { height: 26px; }
+    .busy i:nth-child(5n+1) { background: #552F9F; } .busy i:nth-child(5n+2) { background: #FBCB2F; } .busy i:nth-child(5n+3) { background: #F9F2D8; } .busy i:nth-child(5n+4) { background: #180D32; } .busy i:nth-child(5n) { background: #C19FE9; }
+    .foot2 { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px var(--side); background: var(--bg); border-top: 2px solid var(--text); }
+    @media (max-width: 800px) { .row { grid-template-columns: minmax(0, 1fr); } .try { grid-template-columns: minmax(0, 1fr); } .art { flex-wrap: wrap; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="head">
+      <h1>Pick a cursor</h1>
+      <p>Press Use this, then move your mouse around the page. The practice area below has links, buttons, text boxes, something to drag, a reversed panel and a busy patch. Click anywhere for the spark. A cursor needs a mouse, so this does nothing on a phone.</p>
+    </div>
+    <div id="list"></div>
+
+    <section class="ground" aria-labelledby="pg">
+      <h2 id="pg">Practice area</h2>
+      <div class="try">
+        <div>
+          <p>Point at this <a class="link" href="#pg">link</a>, then this <a class="link" href="#pg">second link</a>, and select a few of these words to see how reading feels.</p>
+          <button type="button">A button</button>
+          <input aria-label="Practice text box" placeholder="Type here">
+          <textarea aria-label="Practice long text box" placeholder="Or here"></textarea>
+        </div>
+        <div>
+          <div class="strip" data-grab id="strip" tabindex="0" aria-label="Drag sideways"><span>Kanvaz</span><span>BeamDrop</span><span>MINK</span><span>Ascent</span><span>Browser</span><span>Nexus</span></div>
+          <div class="dark">A panel in the opposite colours, with a <a class="link" href="#pg">link</a> on it.</div>
+          <div class="busy" id="busy" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ask">
+      <h2>Your choice</h2>
+      <p><b>Cursor</b></p>
+      <div id="q-cursor" role="group" aria-label="Cursor"></div>
+      <p><b>Spark on click</b></p>
+      <div id="q-spark" role="group" aria-label="Spark on click"></div>
+      <label for="notes">Anything else</label>
+      <textarea class="notes" id="notes"></textarea>
+      <textarea id="out" readonly aria-label="Your answers as text"></textarea>
+    </section>
+  </main>
+  <div class="foot2">
+    <button type="button" data-theme-set="light" aria-pressed="true">Light</button>
+    <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+    <button type="button" id="copy">Copy my answers</button>
+    <span id="count" role="status"></span>
+  </div>
+  <script src="cursor.js"></script>
+  <script>
+    const root = document.documentElement, $ = (id) => document.getElementById(id), C = window.siteCursor;
+    const ROWS = [
+      ['shard', 'Shard', 'A piece broken off your disc. Over a link a second chip breaks away. My suggestion.'],
+      ['needle', 'Needle', 'Matches the thread on the side rail. Over a link it pulls a saffron thread.'],
+      ['paw', 'Paw', 'Kany\'s paw. The cutest, and the least exact for small targets.'],
+      ['system', 'Keep the normal pointer', 'No change to the pointer. Only the click spark, if you want it.'],
+    ];
+    const STATES = [['point', 'Point'], ['link', 'Link'], ['text', 'Text'], ['grab', 'Drag'], ['held', 'Held']];
+    const QUESTIONS = { cursor: ['Shard', 'Needle', 'Paw', 'Keep the normal one', 'Custom'], spark: ['Keep', 'No spark', 'Custom'] };
+    const NAMES = { shard: 'Shard', needle: 'Needle', paw: 'Paw', system: 'Keep the normal one' };
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('p4inz-cursor') || 'null'); } catch (e) { /* storage not available */ }
+    const s = saved || { using: 'shard', theme: 'light', cursor: 'Shard', spark: 'Keep', said: { cursor: '', spark: '' }, notes: '' };
+
+    $('list').innerHTML = ROWS.map(([id, name, text]) => `<div class="row"><div><b>${name}</b><small>${text}</small></div>
+      <div class="art">${id === 'system' ? '' : STATES.map(([st, label]) => `<figure><img data-set="${id}" data-state="${st}" alt="${name}, ${label.toLowerCase()} shape">${label}</figure>`).join('')}</div>
+      <button type="button" data-use="${id}" aria-label="Use this: ${name}">Use this</button></div>`).join('');
+    for (const key of Object.keys(QUESTIONS)) {
+      $('q-' + key).innerHTML = QUESTIONS[key].map((o) => `<button type="button" data-q="${key}" data-o="${o}">${o}</button>`).join(' ') +
+        `<input class="say" data-say="${key}" aria-label="${key}, in your own words" placeholder="Your words" hidden>`;
+    }
+    $('busy').innerHTML = '<i></i>'.repeat(48);
+    $('notes').value = s.notes;
+
+    function draw() {
+      root.dataset.theme = s.theme;
+      C.apply(s.using, s.theme);
+      document.querySelectorAll('[data-set]').forEach((img) => { img.src = 'data:image/svg+xml,' + encodeURIComponent(C.svg(img.dataset.set, img.dataset.state, s.theme, 64)); });
+      document.querySelectorAll('[data-use]').forEach((b) => b.setAttribute('aria-pressed', String(s.using === b.dataset.use)));
+      document.querySelectorAll('[data-theme-set]').forEach((b) => b.setAttribute('aria-pressed', String(s.theme === b.dataset.themeSet)));
+      document.querySelectorAll('[data-q]').forEach((b) => b.setAttribute('aria-pressed', String(s[b.dataset.q] === b.dataset.o)));
+      document.querySelectorAll('[data-say]').forEach((f) => { const k = f.dataset.say; f.hidden = s[k] !== 'Custom'; if (f.value !== s.said[k]) f.value = s.said[k]; });
+      const answer = (k) => (s[k] === 'Custom' ? `Custom, "${s.said[k]}"` : s[k]);
+      $('out').value = `MY CURSOR\nCursor: ${answer('cursor')}\nSpark on click: ${answer('spark')}` + (s.notes.trim() ? `\nNotes: ${s.notes.trim()}` : '');
+      try { localStorage.setItem('p4inz-cursor', JSON.stringify(s)); } catch (e) { /* storage not available */ }
+    }
+
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.use) { s.using = b.dataset.use; s.cursor = NAMES[b.dataset.use]; draw(); }
+      else if (b.dataset.themeSet) { s.theme = b.dataset.themeSet; draw(); }
+      else if (b.dataset.q) {
+        s[b.dataset.q] = b.dataset.o; draw();
+        if (b.dataset.o === 'Custom') document.querySelector(`[data-say="${b.dataset.q}"]`).focus();
+      } else if (b.id === 'copy') {
+        navigator.clipboard.writeText($('out').value).then(() => { $('count').textContent = 'Copied. Paste it into the chat.'; }, () => { $('out').select(); $('count').textContent = 'Select the text above and copy it.'; });
+      }
+    });
+    document.addEventListener('input', (e) => {
+      if (e.target.dataset.say) { s.said[e.target.dataset.say] = e.target.value; draw(); }
+      if (e.target.id === 'notes') { s.notes = e.target.value; draw(); }
+    });
+    addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && s.spark !== 'No spark') C.spark(e.clientX, e.clientY, s.theme); });
+
+    const strip = $('strip'); let from = null;
+    strip.addEventListener('pointerdown', (e) => { from = e.clientX + strip.scrollLeft; strip.setPointerCapture(e.pointerId); });
+    strip.addEventListener('pointermove', (e) => { if (from !== null) strip.scrollLeft = from - e.clientX; });
+    ['pointerup', 'pointercancel'].forEach((t) => strip.addEventListener(t, () => { from = null; }));
+    strip.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') strip.scrollLeft += 80; if (e.key === 'ArrowLeft') strip.scrollLeft -= 80; });
+    draw();
+  </script>
+</body>
+</html>

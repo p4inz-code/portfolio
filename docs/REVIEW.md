@@ -18,7 +18,9 @@ Then open http://127.0.0.1:4340/demo/03/ (main page). Its menu reaches the other
 3. Sound: approve a source in `docs/PARTS.md`, or say no sound.
 
 ## Waiting for your word
-- **v5.65.1** (the old studio name removed from the live site) is on the branch `fix/retired-studio-name`. It is not on `main`, so the live site still shows the name.
+- The cursor: try it at `/demo/cursor/try.html` and paste your answers.
+
+v5.65.1 (the old studio name removed) is live since 14 December 2026.
 
 ## Your old design
 Branch `backup/site-design-v5.65.0` on GitHub, and `Desktop/portfolio-zip/backups/site-design-v5.65.0/` with the built site, source, fonts and a screenshot of each page.

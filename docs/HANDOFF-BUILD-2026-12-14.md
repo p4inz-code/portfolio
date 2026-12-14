@@ -2,6 +2,13 @@
 
 Written 2026-12-14. Planning and design are done. This is the build. The owner wants it finished tonight.
 
+## Start here: where things stand (2026-12-14, about 11:45pm IST)
+1. **v5.65.1 is live** and `main` is at 3047449.
+2. **The build has not produced any code yet.** It stopped at the usage limit. Its worktree is `.claude/worktrees/redesign-build`, branch `redesign-build`, still clean at 3047449. Keep building there, never by switching branches in the main folder.
+3. **Waiting on the owner:** the cursor pick. They try it at `/demo/cursor/try.html` and paste a text headed `MY CURSOR`. Plan: `docs/CURSOR_PLAN.md`. Build everything else meanwhile.
+4. **Preview server:** `redesign-demo` in `.claude/launch.json`, port 4340. It does not survive a restart.
+5. **If you are a new chat:** read this file, then the list under "Read first". Ask the owner nothing that is already answered here.
+
 ## The job
 Build the approved previews in `demo/` into the real Astro site (`portfolio-v5/`) on a new branch made from `origin/main`. **Do not push to `main`.** Show the owner the built version first; it goes live on their word. Case study pages keep their current design.
 
@@ -23,6 +30,7 @@ Build the approved previews in `demo/` into the real Astro site (`portfolio-v5/`
 | Support | "Something which convinces and makes the visitor at least donate a dollar ... convincing and worth paying". Only true facts: no invented numbers, goals or supporters. Keep the UPI and Buy Me a Coffee codes exactly |
 | Work library | "Same to same" as the reference, see below |
 | Cat | Keep as it is. A deeper pass comes after everything else |
+| Custom cursor | New. See `docs/CURSOR_PLAN.md`. Build only the set the owner picks |
 | BeamDrop case study | Idea and design are liked, the look can be better. It is a case study, so it is not part of tonight |
 
 ## The library reference, as seen in the recording
