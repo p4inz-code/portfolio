@@ -6,7 +6,7 @@ Written 2026-12-14. Planning and design are done. This is the build. The owner w
 1. **v5.65.1 is live** and `main` is at 3047449.
 2. **The redesign is built as v6.0.0** on the local branch `redesign-build` (7 commits, tip 1626fa3, worktree `.claude/worktrees/redesign-build`). Not pushed, not live, and it exists only on this PC. 45 tests pass.
 3. **To look at it:** `node .claude/worktrees/redesign-build/portfolio-v5/tools/preview-built.mjs`, then http://127.0.0.1:4350.
-4. **Waiting on the owner:** (a) checking the built site and the questions in `demo/review/build-review.html` (answers come back headed `MY BUILD CHECK`), (b) the cursor pick (`MY CURSOR`, see `docs/CURSOR_PLAN.md`). `main` moves only when they say so.
+4. **Waiting on the owner:** (a) checking the built site and the questions in `demo/review/build-review.html` (answers come back headed `MY BUILD CHECK`), (b) the cursor: the owner asked for a lighter Shard (done 15 December, see `docs/CURSOR_PLAN.md`); add it to the build once they say it is right. `main` moves only when they say so.
 5. **Not checked:** a real phone, iPhone Safari, a screen reader, speed on a slow computer, the live contact form, how the meow sounds.
 6. **Left for later:** the cat, case study designs (they still have the old header and fonts).
 7. **If you are a new chat:** read this block, then the list under "Read first". The build chat is "Build the approved redesign"; send it changes rather than starting over.

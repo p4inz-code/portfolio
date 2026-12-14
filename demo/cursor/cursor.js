@@ -10,7 +10,7 @@
   const line = (d, colour, w) => `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${w}"/>`;
   const dot = (x, y, r, fill, edge) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${edge}" stroke-width="3" paint-order="stroke"/>`;
 
-  const shardBody = (c) => p('M3 3L26 13L18.5 15.5L21.5 20.5L17.5 18.5L12 27Z', c) + line('M6 6L12 11L11 14L14.5 17.5', c.edge, 1.2);
+  const sliver = (c) => p('M3 3L21 10L12.5 12L9 22Z', c, c.fill, c.edge, 2);
   const needleBody = (c) => p('M3 3L20 15L26 23L23 26L15 20Z', c) + line('M20.5 20.5L23.5 23', c.edge, 1.6);
   const toes = (c, y = 0) => dot(7.5, 13 + y, 3.4, c.fill, c.edge) + dot(16, 7 + y, 3.8, c.fill, c.edge) + dot(24.5, 13 + y, 3.4, c.fill, c.edge);
   const pad = (c) => p('M9 23C9 14 23 14 23 23C23 29 18.5 26 16 28C13.5 26 9 29 9 23Z', c);
@@ -20,11 +20,11 @@
   const sets = {
     shard: {
       label: 'Shard',
-      point: (c) => [shardBody(c), 3, 3, 'auto'],
-      link: (c) => [shardBody(c) + p('M21 22.5L29 20.5L27 29Z', c, c.chip, c.ink, 1.5), 3, 3, 'pointer'],
-      text: (c) => [beam(c), 16, 16, 'text'],
-      grab: (c) => [p('M3 16L12 8L10.5 24Z', c) + p('M29 16L20 8L22 24Z', c), 16, 16, 'grab'],
-      held: (c) => [p('M9 16L15 10L14 22Z', c) + p('M23 16L17 10L18 22Z', c), 16, 16, 'grabbing'],
+      point: (c) => [sliver(c), 3, 3, 'auto'],
+      link: (c) => [sliver(c) + p('M15 15L22 14L18 21Z', c, c.chip, c.ink, 1), 3, 3, 'pointer'],
+      text: (c) => [p('M12 6L16 7.5L20 6V8L17 9V23L20 24V26L16 24.5L12 26V24L15 23V9L12 8Z', c, c.fill, c.edge, 2), 16, 16, 'text'],
+      grab: (c) => [p('M5 16L12 11L11 21Z', c, c.fill, c.edge, 2) + p('M27 16L20 11L21 21Z', c, c.fill, c.edge, 2), 16, 16, 'grab'],
+      held: (c) => [p('M10 16L15 12L14.5 20Z', c, c.fill, c.edge, 2) + p('M22 16L17 12L17.5 20Z', c, c.fill, c.edge, 2), 16, 16, 'grabbing'],
     },
     needle: {
       label: 'Needle',
@@ -65,17 +65,17 @@
     @media (forced-colors: active) { :root, :root * { cursor: revert !important; } }`;
   }
 
-  /* six chips fly out from a mouse click; nothing runs while you are not clicking */
+  /* four small chips fly out from a mouse click; nothing runs while you are not clicking */
   function spark(x, y, theme) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off') return;
     const c = themes[theme];
-    for (let i = 0; i < 6; i++) {
-      const bit = document.createElement('i'), a = i * 1.047 + .5, far = 18 + (i % 3) * 7;
+    for (let i = 0; i < 4; i++) {
+      const bit = document.createElement('i'), a = i * 1.571 + .8, far = 14 + (i % 2) * 6;
       bit.setAttribute('aria-hidden', 'true');
-      bit.style.cssText = `position:fixed;left:${x - 3}px;top:${y - 3}px;width:6px;height:6px;background:${i % 2 ? c.chip : c.fill};pointer-events:none;z-index:999;`;
+      bit.style.cssText = `position:fixed;left:${x - 2}px;top:${y - 2}px;width:4px;height:4px;background:${i % 2 ? c.chip : c.fill};pointer-events:none;z-index:999;`;
       document.body.append(bit);
       bit.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * far}px, ${Math.sin(a) * far}px) rotate(90deg) scale(.2)`, opacity: 0 }],
-        { duration: 380, easing: 'steps(8, end)' }).onfinish = () => bit.remove();
+        { duration: 260, easing: 'steps(8, end)' }).onfinish = () => bit.remove();
     }
   }
 

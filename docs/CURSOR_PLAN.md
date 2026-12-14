@@ -12,12 +12,12 @@ The browser draws our own images as the pointer, so it sits exactly where the mo
 
 | Choice | What it is |
 |---|---|
-| Shard (suggested) | A piece broken off the disc. A second chip breaks away over links |
+| Shard (suggested) | One thin sliver, no inner lines, 2 px outline. A small saffron chip over links. Redrawn lighter on 15 December |
 | Needle | A needle that matches the rail's thread. Pulls a thread over links |
 | Paw | Kany's paw. Cutest, least exact |
 | Normal | The system pointer stays |
 
-Separate choice: six small chips fly out on a mouse click.
+Separate choice: four small chips fly out on a mouse click.
 
 ## Build steps, after the pick
 1. Move `demo/cursor/cursor.js` into the site as one script, keeping only the chosen set.
