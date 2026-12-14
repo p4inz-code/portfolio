@@ -1,83 +1,84 @@
-/* The site's own cursor. The browser draws these images itself, so the pointer never lags
-   behind the mouse. Only the small spark on click is animated by us. */
+/* The site's own pointer: the Shard. The browser draws these images itself, so it never lags.
+   Proportions follow the Windows pointers (straight left edge, 45 degree right edge, tip is
+   the hot spot). The bevel is flat cut faces lit from the top left, no gradients. */
 (() => {
+  /* shades run from the face that catches the light to the face turned away */
   const themes = {
-    light: { fill: '#552F9F', edge: '#F9F2D8', chip: '#FBCB2F', ink: '#180D32' },
-    dark: { fill: '#FBCB2F', edge: '#180D32', chip: '#C19FE9', ink: '#F2EBD5' },
-  };
-  const p = (d, c, fill = c.fill, edge = c.edge, w = 3) =>
-    `<path d="${d}" fill="${fill}" stroke="${edge}" stroke-width="${w}" stroke-linejoin="miter" paint-order="stroke"/>`;
-  const line = (d, colour, w) => `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${w}"/>`;
-  const dot = (x, y, r, fill, edge) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${edge}" stroke-width="3" paint-order="stroke"/>`;
-
-  const sliver = (c) => p('M3 3L21 10L12.5 12L9 22Z', c, c.fill, c.edge, 2);
-  const needleBody = (c) => p('M3 3L20 15L26 23L23 26L15 20Z', c) + line('M20.5 20.5L23.5 23', c.edge, 1.6);
-  const toes = (c, y = 0) => dot(7.5, 13 + y, 3.4, c.fill, c.edge) + dot(16, 7 + y, 3.8, c.fill, c.edge) + dot(24.5, 13 + y, 3.4, c.fill, c.edge);
-  const pad = (c) => p('M9 23C9 14 23 14 23 23C23 29 18.5 26 16 28C13.5 26 9 29 9 23Z', c);
-  const beam = (c) => p('M10 4H14L16 7L18 4H22V8L18 9V23L22 24V28H18L16 25L14 28H10V24L14 23V9L10 8Z', c);
-
-  /* each state: [drawing, hot spot x, hot spot y, system fallback] */
-  const sets = {
-    shard: {
-      label: 'Shard',
-      point: (c) => [sliver(c), 3, 3, 'auto'],
-      link: (c) => [sliver(c) + p('M15 15L22 14L18 21Z', c, c.chip, c.ink, 1), 3, 3, 'pointer'],
-      text: (c) => [p('M12 6L16 7.5L20 6V8L17 9V23L20 24V26L16 24.5L12 26V24L15 23V9L12 8Z', c, c.fill, c.edge, 2), 16, 16, 'text'],
-      grab: (c) => [p('M5 16L12 11L11 21Z', c, c.fill, c.edge, 2) + p('M27 16L20 11L21 21Z', c, c.fill, c.edge, 2), 16, 16, 'grab'],
-      held: (c) => [p('M10 16L15 12L14.5 20Z', c, c.fill, c.edge, 2) + p('M22 16L17 12L17.5 20Z', c, c.fill, c.edge, 2), 16, 16, 'grabbing'],
+    light: {
+      main: { face: '#6B42C1', shades: ['#B99AF5', '#8A63DA', '#46258F', '#2A1360'], rim: '#FFF8E6' },
+      chip: { face: '#FBCB2F', shades: ['#FFEFAE', '#FFDB62', '#D59A0C', '#9C6D05'], rim: '#180D32' },
     },
-    needle: {
-      label: 'Needle',
-      point: (c) => [needleBody(c), 3, 3, 'auto'],
-      link: (c) => [line('M22 22C31 20 31 31 22 29C15 27 12 23 4 28', c.ink, 4) + line('M22 22C31 20 31 31 22 29C15 27 12 23 4 28', c.chip, 2) + needleBody(c), 3, 3, 'pointer'],
-      text: (c) => [p('M11 4H21V7H18V25H21V28H11V25H14V7H11Z', c) + dot(16, 16, 2.6, c.chip, c.ink), 16, 16, 'text'],
-      grab: (c) => [p('M4 14L13 9V12L8 16L13 20V23L4 18Z', c) + p('M28 14L19 9V12L24 16L19 20V23L28 18Z', c), 16, 16, 'grab'],
-      held: (c) => [p('M8 14L15 10V13L12 16L15 19V22L8 18Z', c) + p('M24 14L17 10V13L20 16L17 19V22L24 18Z', c), 16, 16, 'grabbing'],
-    },
-    paw: {
-      label: 'Paw',
-      point: (c) => [toes(c) + pad(c), 16, 3, 'auto'],
-      link: (c) => [toes(c) + pad(c) + [[7.5, 13], [16, 7], [24.5, 13]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="${c.chip}"/>`).join('') + `<ellipse cx="16" cy="22" rx="4" ry="3" fill="${c.chip}"/>`, 16, 3, 'pointer'],
-      text: (c) => [beam(c), 16, 16, 'text'],
-      grab: (c) => [toes(c) + pad(c) + line('M7.5 9V4M16 3V0M24.5 9V4', c.ink, 2), 16, 16, 'grab'],
-      held: (c) => [toes(c, 4) + pad(c), 16, 16, 'grabbing'],
+    dark: {
+      main: { face: '#FBCB2F', shades: ['#FFF4C6', '#FFE07A', '#D2990F', '#946705'], rim: '#140A2B' },
+      chip: { face: '#A27BE6', shades: ['#E3D2FF', '#C19FE9', '#6E48BC', '#482A8A'], rim: '#140A2B' },
     },
   };
+  const at = (pts) => 'M' + pts.map(([x, y]) => `${+x.toFixed(2)} ${+y.toFixed(2)}`).join('L') + 'Z';
 
-  const svg = (name, state, theme, size = 32) => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 32 32">${sets[name][state](themes[theme])[0]}</svg>`;
-  const value = (name, state, theme) => {
-    const [, x, y, fallback] = sets[name][state](themes[theme]);
-    return `url("data:image/svg+xml,${encodeURIComponent(svg(name, state, theme))}") ${x} ${y}, ${fallback}`;
+  /* for a shape drawn clockwise: each edge's inward direction */
+  const inward = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy); return [-dy / n, dx / n]; };
+  /* the same shape pulled in by d on every side */
+  const inset = (pts, d) => pts.map((p, i) => {
+    const a = pts[(i + pts.length - 1) % pts.length], b = pts[(i + 1) % pts.length];
+    const u = inward(a, p), v = inward(p, b);
+    const k = d / Math.max(.25, 1 + u[0] * v[0] + u[1] * v[1]);
+    return [p[0] + (u[0] + v[0]) * k, p[1] + (u[1] + v[1]) * k];
+  });
+
+  /* one blurred copy of the outline, down and to the right: a plain drop shadow */
+  const shadow = (d) => `<path transform="translate(1.6 2)" d="${d}" fill="#08020F" opacity=".36" filter="url(#b)"/>`;
+  const BLUR = '<filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".9"/></filter>';
+
+  function cut(pts, c, depth) {
+    const outer = at(pts), inner = inset(pts, depth);
+    const faces = pts.map((p, i) => {
+      const j = (i + 1) % pts.length, n = inward(p, pts[j]);
+      const light = (n[0] + n[1]) * .707;                 // how squarely the face looks at the top left
+      const shade = c.shades[light > .5 ? 0 : light > -.2 ? 1 : light > -.8 ? 2 : 3];
+      return `<path d="${at([p, pts[j], inner[j], inner[i]])}" fill="${shade}"/>`;
+    }).join('');
+    return `<path d="${outer}" fill="${c.rim}" stroke="${c.rim}" stroke-width="1.8" stroke-miterlimit="6"/>${faces}<path d="${at(inner)}" fill="${c.face}"/>`;
+  }
+  /* shadows first, then every piece, so one piece never shades over another's face */
+  const draw = (pieces) => pieces.map((p) => shadow(at(p.pts))).join('') + pieces.map((p) => cut(p.pts, p.colour, p.depth)).join('');
+
+  const ARROW = [[5, 3], [21, 19], [12, 19], [5, 26]];
+  const CHIP = [[16.5, 21.5], [25.5, 23], [19.5, 29]];
+  const BEAM = [[10.5, 4.5], [16, 6], [21.5, 4.5], [21.5, 8.5], [18.2, 9.4], [18.2, 22.6], [21.5, 23.5], [21.5, 27.5], [16, 26], [10.5, 27.5], [10.5, 23.5], [13.8, 22.6], [13.8, 9.4], [10.5, 8.5]];
+  const LEFT = (x) => [[x, 16], [x + 8, 9.5], [x + 6.5, 16], [x + 8, 22.5]];
+  const RIGHT = (x) => [[x, 16], [x - 8, 22.5], [x - 6.5, 16], [x - 8, 9.5]];
+
+  /* each state: [pieces, hot spot x, hot spot y, system fallback] */
+  const states = {
+    point: (t) => [[{ pts: ARROW, colour: t.main, depth: 2.2 }], 5, 3, 'auto'],
+    link: (t) => [[{ pts: ARROW, colour: t.main, depth: 2.2 }, { pts: CHIP, colour: t.chip, depth: 1.3 }], 5, 3, 'pointer'],
+    text: (t) => [[{ pts: BEAM, colour: t.main, depth: 1.2 }], 16, 16, 'text'],
+    grab: (t) => [[{ pts: LEFT(3), colour: t.main, depth: 1.4 }, { pts: RIGHT(29), colour: t.main, depth: 1.4 }], 16, 16, 'grab'],
+    held: (t) => [[{ pts: LEFT(7), colour: t.main, depth: 1.4 }, { pts: RIGHT(25), colour: t.main, depth: 1.4 }], 16, 16, 'grabbing'],
   };
+
+  const svg = (state, theme, size = 32) => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 32 32">${BLUR}${draw(states[state](themes[theme])[0])}</svg>`;
+  const url = (state, theme, size) => `url("data:image/svg+xml,${encodeURIComponent(svg(state, theme, size))}")`;
 
   let style;
-  function apply(name, theme) {
+  function apply(theme) {
     if (!style) { style = document.createElement('style'); document.head.append(style); }
-    if (!sets[name]) { style.textContent = ''; return; }                 // the system pointer
-    const c = (s) => value(name, s, theme);
+    if (!themes[theme]) { style.textContent = ''; return; }          // the system pointer
+    const rule = (selector, state) => {
+      const [, x, y, fallback] = states[state](themes[theme]);
+      const tail = `${x} ${y}, ${fallback}`;
+      /* the second line swaps in a double size drawing on sharp screens, where it is supported */
+      return `${selector} { cursor: ${url(state, theme, 32)} ${tail}; cursor: image-set(${url(state, theme, 32)} 1x, ${url(state, theme, 64)} 2x) ${tail}; }`;
+    };
     style.textContent = `@media (hover: hover) and (pointer: fine) {
-      :root, :root body { cursor: ${c('point')}; }
-      :root a[href], :root button, :root [role="button"], :root summary, :root label { cursor: ${c('link')}; }
-      :root input, :root textarea, :root [contenteditable="true"] { cursor: ${c('text')}; }
-      :root [data-grab] { cursor: ${c('grab')}; }
-      :root [data-grab]:active { cursor: ${c('held')}; }
+      ${rule(':root, :root body', 'point')}
+      ${rule(':root a[href], :root button, :root [role="button"], :root summary, :root label', 'link')}
+      ${rule(':root input, :root textarea, :root [contenteditable="true"]', 'text')}
+      ${rule(':root [data-grab]', 'grab')}
+      ${rule(':root [data-grab]:active', 'held')}
     }
     @media (forced-colors: active) { :root, :root * { cursor: revert !important; } }`;
   }
 
-  /* four small chips fly out from a mouse click; nothing runs while you are not clicking */
-  function spark(x, y, theme) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off') return;
-    const c = themes[theme];
-    for (let i = 0; i < 4; i++) {
-      const bit = document.createElement('i'), a = i * 1.571 + .8, far = 14 + (i % 2) * 6;
-      bit.setAttribute('aria-hidden', 'true');
-      bit.style.cssText = `position:fixed;left:${x - 2}px;top:${y - 2}px;width:4px;height:4px;background:${i % 2 ? c.chip : c.fill};pointer-events:none;z-index:999;`;
-      document.body.append(bit);
-      bit.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * far}px, ${Math.sin(a) * far}px) rotate(90deg) scale(.2)`, opacity: 0 }],
-        { duration: 260, easing: 'steps(8, end)' }).onfinish = () => bit.remove();
-    }
-  }
-
-  window.siteCursor = { sets, svg, value, apply, spark };
+  window.siteCursor = { states, svg, apply };
 })();

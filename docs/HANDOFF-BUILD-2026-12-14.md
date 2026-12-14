@@ -6,9 +6,9 @@ Written 2026-12-14. Planning and design are done. This is the build. The owner w
 1. **v5.65.1 is live** and `main` is at 3047449.
 2. **The redesign is built as v6.0.0** on the local branch `redesign-build` (7 commits, tip 1626fa3, worktree `.claude/worktrees/redesign-build`). Not pushed, not live, and it exists only on this PC. 45 tests pass.
 3. **To look at it:** `node .claude/worktrees/redesign-build/portfolio-v5/tools/preview-built.mjs`, then http://127.0.0.1:4350.
-4. **Waiting on the owner:** (a) checking the built site and the questions in `demo/review/build-review.html` (answers come back headed `MY BUILD CHECK`), (b) the cursor: the owner asked for a lighter Shard (done 15 December, see `docs/CURSOR_PLAN.md`); add it to the build once they say it is right. `main` moves only when they say so.
-5. **Not checked:** a real phone, iPhone Safari, a screen reader, speed on a slow computer, the live contact form, how the meow sounds.
-6. **Left for later:** the cat, case study designs (they still have the old header and fonts).
+4. **Waiting on the owner:** (a) they are reviewing the build in the build chat (main page word is now solid 3D that you fly through, no turn), (b) OK on the refined Shard cursor (`MY SHARD`, see `docs/CURSOR_PLAN.md`; they picked Shard, no spark). `main` moves only when they say so.
+5. **Not checked:** a real phone, iPhone Safari, a screen reader, speed on a slow computer, the live contact form.
+6. **Changed during the build:** the build chat reports that Kany, the meow and the sound switch are removed. This replaces the "keep the cat" line below. Case study designs are still left for later.
 7. **If you are a new chat:** read this block, then the list under "Read first". The build chat is "Build the approved redesign"; send it changes rather than starting over.
 
 ## The job
@@ -24,14 +24,14 @@ Build the approved previews in `demo/` into the real Astro site (`portfolio-v5/`
 | Item | Change |
 |---|---|
 | Wave on the disc | Softer (`demo/03/03.js`, the ring and wake in the vertex shader) |
-| Meow | Quieter (volume in `demo/parts/parts.js`, now 0.4) |
+| Meow | Removed during the build, with the cat and the sound switch |
 | Page not found | The broken disc in the big 404 turns slowly. Stop it when Motion is off |
 | Phone and tablet main page | Better spacing (`demo/phone/`). "It's all good to go" otherwise |
 | Resume | Small improvements. They like the style |
 | About | "Make it more unique". The preview is a headline, a fact table and lists |
 | Support | "Something which convinces and makes the visitor at least donate a dollar ... convincing and worth paying". Only true facts: no invented numbers, goals or supporters. Keep the UPI and Buy Me a Coffee codes exactly |
 | Work library | "Same to same" as the reference, see below |
-| Cat | Keep as it is. A deeper pass comes after everything else |
+| Cat | Removed during the build |
 | Custom cursor | New. See `docs/CURSOR_PLAN.md`. Build only the set the owner picks |
 | BeamDrop case study | Idea and design are liked, the look can be better. It is a case study, so it is not part of tonight |
 
