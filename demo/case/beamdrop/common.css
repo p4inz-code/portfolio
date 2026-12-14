@@ -1,0 +1,29 @@
+/* Shared by the three BeamDrop prototypes: reset, the prototype bar, focus and scrollbars. Each page brings its own look. */
+* { box-sizing: border-box; }
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; scrollbar-width: thin; scrollbar-color: var(--faint) var(--bg); scroll-padding-top: 76px; }
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--faint); }
+body { margin: 0; background: var(--bg); color: var(--text); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+button { font: inherit; color: inherit; border-radius: 0; cursor: pointer; touch-action: manipulation; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; left: 8px; top: -80px; z-index: 60; background: var(--text); color: var(--bg); padding: 10px 14px; }
+.skip:focus { top: 8px; }
+
+.pbar { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 6px clamp(12px, 3vw, 32px); background: var(--bg); border-bottom: 1px solid var(--text); font: 400 .875rem/1.4 'Cascadia Mono', Consolas, monospace; }
+.pbar .home { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: none; }
+.pbar nav { display: flex; gap: 2px; margin-right: auto; }
+.pbar nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; text-decoration: none; }
+.pbar nav a[aria-current] { background: var(--text); color: var(--bg); }
+.pbar button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; background: none; border: 0; }
+.pbar button i { position: relative; width: 28px; height: 14px; border: 1px solid var(--text); }
+.pbar button i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 8px; background: var(--text); }
+.pbar button[aria-checked='true'] i::after { left: 14px; }
+.pbar button b { font-weight: 400; min-width: 3ch; }
+
+@media (max-width: 560px) { .pbar nav a .long { display: none; } }

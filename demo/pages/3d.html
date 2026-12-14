@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>3D and VFX preview (not deployed)</title>
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="3d">
+  <main id="content" tabindex="-1">
+    <div class="d-head">
+      <div class="d-num" aria-hidden="true">3D</div>
+      <div>
+        <h1>The 3D work from the same person building the software.</h1>
+        <p>I'm a second year VFX and 3D animation student at D. Y. Patil University. The software side of my work is public. The 3D side is still being put together, and each piece is added as it is finished.</p>
+        <table class="sheet-table">
+          <caption class="sr">3D at a glance</caption>
+          <tbody>
+            <tr><th scope="row">Program</th><td>B.Sc. Animation, D. Y. Patil University, 2025 to 2028</td></tr>
+            <tr><th scope="row">Tools</th><td>Maya, ZBrush, Substance 3D, Premiere Pro, After Effects, Photoshop, Lightroom, Blender (backup, basic level), Kanvaz for reference</td></tr>
+            <tr><th scope="row">Focus</th><td>Lighting studies, product renders, short motion</td></tr>
+            <tr><th scope="row">Hire</th><td>Freelance 3D and VFX, shot by shot</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <section class="band" aria-labelledby="next-h">
+      <h2 id="next-h">What is coming</h2>
+      <ol class="board" id="board"></ol>
+      <p style="margin-top:36px">If you have a specific shot in mind, <a class="link" href="contact.html">get in touch</a>. Shot by shot work is happening even without a gallery.</p>
+    </section>
+  </main>
+  <script src="../palettes2.js"></script>
+  <script src="shell.js"></script>
+  <script>
+    const SHOTS = [
+      ['R1', 'Product renders: Nexus and Mission OS marketing frames', 'Cycles and lit studio setups.'],
+      ['R2', 'Lighting study series: cathedral, cinematic, product', 'Three scenes, the same asset lit again for each brief.'],
+      ['R3', 'Short motion: a 6 second brand mark reveal', 'Motion identity work for P4inz Interactive Labs.'],
+      ['R4', 'Turntables: 3 to 4 assets with breakdown captions', 'Modelling and shading breakdown for each asset.'],
+    ];
+    document.getElementById('board').innerHTML = SHOTS.map(([code, title, note]) =>
+      `<li class="shot"><div class="frame"><b aria-hidden="true">${code}</b><span>Not made yet</span></div><h3><span class="sr">${code}. </span>${title}</h3><p>${note}</p></li>`).join('');
+  </script>
+</body>
+</html>

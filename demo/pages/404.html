@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Page not found preview (not deployed)</title>
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="404">
+  <main id="content" tabindex="-1">
+    <div class="nf">
+      <p class="nf-num" role="img" aria-label="404"><span aria-hidden="true">4</span><img src="../phone/disc-cut.png" alt=""><span aria-hidden="true">4</span></p>
+      <h1>This page doesn't exist.</h1>
+      <p>No content is served at this address. Nothing broke silently: here's exactly what was checked.</p>
+      <table class="sheet-table"><tbody><tr><th scope="row">route requested</th><td id="route"></td></tr><tr><th scope="row">status</th><td>404 not found</td></tr><tr><th scope="row">checked against</th><td>/sitemap.xml · 19 known routes</td></tr><tr><th scope="row">likely cause</th><td>typo, stale link, or removed page</td></tr></tbody></table>
+      <p class="nf-go"><a class="act" href="../03/">Back to home</a> <a class="act" href="work.html">See the work</a></p>
+      <div id="game"></div>
+    </div>
+  </main>
+  <script src="../palettes2.js"></script>
+  <script src="shell.js"></script>
+  <script>document.getElementById('route').textContent = location.pathname;</script>
+  <script src="../parts/game.js"></script>
+</body>
+</html>

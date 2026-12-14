@@ -1,0 +1,102 @@
+/* Prototype 03. Local only, never deployed. Square edges, no shadows, no italics. */
+@font-face { font-family: 'Commune'; src: url('../fonts-test/commune/Commune-Nuit_Debout_web.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Fliege Mono'; src: url('../fonts-test/fliege/FliegeMonoVF.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+:root {
+  --bg: #111; --s1: #181818; --s2: #222; --text: #eee; --muted: #aaa; --faint: #888; --accent: #c9a24b; --accent2: #5fa89a;
+  /* Two faces, chosen by the owner on 2026-12-08: Commune Nuit Debout for the big letters, Fliege Mono for everything else. */
+  --sans: 'Fliege Mono', ui-monospace, Consolas, monospace;
+  --mono: 'Fliege Mono', ui-monospace, Consolas, monospace;
+  --cond: 'Commune', 'Arial Narrow', Impact, sans-serif;
+}
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+html[data-theme='light'] { color-scheme: light; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 1rem/1.55 var(--mono); -webkit-font-smoothing: antialiased; font-synthesis-weight: none; }
+h1, h2, p, ol { margin: 0; padding: 0; }
+ol { list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; left: 8px; top: -60px; z-index: 100; background: var(--text); color: var(--bg); padding: 8px 12px; }
+.skip:focus { top: 8px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.stage { position: fixed; inset: 0; z-index: 1; overflow: hidden; background: var(--bg); }
+#metal { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* a fine engineering grid above the metal, one pixel lines, kept faint */
+.stage::after { content: ''; position: absolute; inset: 0; opacity: .22; pointer-events: none; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96'><path d='M96 0V96M0 96H96' fill='none' stroke='%23808080' stroke-width='1'/></svg>"); background-size: 96px 96px; }
+.giant { display: none; }
+.giant-old { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -52%) scale(var(--gs, 1)); transform-origin: 50% 50%;
+  font: 400 112vh/.8 var(--cond); letter-spacing: -.01em; color: color-mix(in srgb, var(--text) 13%, transparent); opacity: var(--go, 1); white-space: nowrap; user-select: none; will-change: transform, opacity; }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.proto { position: fixed; left: 0; right: 0; top: 0; z-index: 60; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; padding: 6px 14px;
+  background: var(--text); color: var(--bg); font: 11px/1.3 var(--mono); }
+.proto .tag { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.proto .grp { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.pb { color: var(--bg); background: transparent; border: 1px solid color-mix(in srgb, var(--bg) 45%, transparent); padding: 3px 8px; cursor: pointer; border-radius: 0; font-size: 11px; }
+.pb[aria-pressed='true'] { background: var(--bg); color: var(--text); border-color: var(--bg); }
+.pb i { display: inline-block; width: 7px; height: 7px; margin-right: 4px; }
+.proto :focus-visible { outline-color: var(--bg); }
+
+.bar { position: fixed; left: 0; right: 0; top: var(--proto-h, 34px); z-index: 20; display: flex; align-items: center; gap: 6px; padding: 8px 18px; }
+.mark { font: 400 1.5rem/1 var(--cond); letter-spacing: .02em; }
+.bar nav { margin-right: auto; display: flex; gap: 22px; font: 400 .875rem/1.4 var(--mono); color: var(--muted); }
+.bar nav a:hover { color: var(--text); }
+/* over the project screens the header gets flat plates, because a light screen can pass behind it. The hero stays bare. */
+.bar > *, .bar > .mswitch { padding: 7px 10px; }
+body[data-walk] .bar > * { background: var(--bg); }
+.sw { font: 12px var(--sans); border-bottom: 1px solid var(--faint); color: var(--faint); padding: 2px 2px; }
+
+.bc { left: 50%; bottom: 26px; transform: translateX(-50%); }
+.meter { font-variant-numeric: tabular-nums; position: fixed; right: 28px; bottom: 22px; z-index: 10; font: 11px/1.4 var(--mono); color: var(--faint); text-align: right; }
+
+/* project index on the right, like an instrument list */
+.rail { position: fixed; right: 16px; top: 50%; transform: translateY(-50%); z-index: 15; width: 204px; opacity: var(--ro, 0); pointer-events: auto; background: var(--bg); padding: 12px 14px; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); }
+.rail:focus-within { opacity: 1; }                                                /* never focus something invisible */
+main:focus { outline: none; }                                                     /* only the skip link's landing spot */
+.rail-h { font: 12px var(--sans); color: var(--faint); margin-bottom: 10px; }
+.rail li + li { border-top: 1px solid var(--s2); }
+.rail button { width: 100%; display: flex; gap: 12px; align-items: baseline; text-align: left; background: none; border: 0; color: var(--faint); padding: 9px 0; cursor: pointer; font: 400 1rem/1.2 var(--sans); border-radius: 0; }
+.rail button .n { font: 11px var(--mono); min-width: 22px; }
+.rail button:hover { color: var(--text); }
+.rail button[aria-current='true'] { color: var(--text); }
+.rail button[aria-current='true'] .n { color: var(--accent2); }
+.rail button[aria-current='true']::after { content: ''; width: 9px; height: 9px; margin-left: auto; align-self: center; background: var(--accent2); clip-path: polygon(0 0, 70% 0, 100% 30%, 100% 100%, 0 100%); }
+
+.intro { position: fixed; left: 28px; bottom: 54px; z-index: 10; width: min(520px, 80vw); background: var(--bg); padding: 14px 20px 16px; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); opacity: var(--io, 1); transform: translateY(calc((1 - var(--io, 1)) * 24px)); pointer-events: none; }
+.intro h1 { font: 400 clamp(1.375rem, 2.3vw, 2.1rem)/1.2 var(--mono); letter-spacing: -.03em; text-wrap: balance; }
+
+.label { position: fixed; left: 28px; bottom: 54px; z-index: 10; display: grid; gap: 4px; opacity: var(--lo, 0); transform: translateY(calc((1 - var(--lo, 0)) * 18px)); pointer-events: none; }
+.label span { font: 13px var(--mono); color: var(--accent); }
+html[data-theme='light'] .label span { color: var(--text); }   /* the accent measured 4.2 on the light metal, short of 4.5 */
+.label strong { font: 400 clamp(2.4rem, 7vw, 6.5rem)/.9 var(--cond); letter-spacing: 0; }
+.label em { font: 13px var(--sans); font-style: normal; color: var(--muted); }
+
+.spacer { height: 760vh; }
+
+#curtain { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 50; touch-action: none; display: block; }
+#hand { position: fixed; left: 0; top: 0; z-index: 55; pointer-events: none; will-change: transform; }
+#hand svg { display: block; overflow: visible; }
+body[data-curtain='done'] #curtain, body[data-curtain='done'] #hand { display: none; }
+body[data-curtain='fade'] #curtain { opacity: 0; transition: opacity .25s linear; }
+body[data-curtain='fade'] #hand { opacity: 0; transition: opacity .2s linear; }
+body[data-still='1'] #gl { display: none; }
+@media (prefers-reduced-motion: reduce) { #curtain, #hand { display: none; } }
+@media (max-width: 900px) {
+  .bar nav, .tr { display: none; }
+  .bar > *, .bar > .mswitch { background: var(--bg); }   /* on narrow screens the letters run under the header */
+  /* out of sight but still there for the keyboard and screen readers, until it takes focus */
+  .rail:not(:focus-within) { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+
+/* our own switch: a square track, a block with one cut corner, and a word for each state (state is never colour alone) */
+.mswitch { display: inline-flex; align-items: center; gap: 10px; background: none; border: 0; padding: 4px 0; color: var(--text); cursor: pointer; font: 400 .8125rem/1 var(--mono); border-radius: 0; }
+.mswitch i { position: relative; width: 30px; height: 14px; border: 1px solid var(--text); }
+.mswitch i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 8px; background: var(--text); clip-path: polygon(0 0, 70% 0, 100% 30%, 100% 100%, 0 100%); transition: left .12s linear; }
+.mswitch[aria-checked='true'] i::after { left: 16px; background: var(--accent); }
+.mswitch b { font-weight: 400; min-width: 2ch; color: var(--muted); }
+.mswitch:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .mswitch i::after { transition: none; } }

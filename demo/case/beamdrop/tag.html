@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>BeamDrop, direction C, the bag tag (prototype)</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    :root { --bg: #F1F1EC; --card: #FFFFFF; --text: #0C0C0B; --muted: #38382F; --faint: #56564C; --accent: #6E5200; --accent2: #0B4A8F; --band: #FFD400; }
+    :root[data-theme='dark'] { --bg: #0F0F0E; --card: #191917; --text: #F1F1EC; --muted: #C2C2B8; --faint: #98988D; --accent: #FFD400; --accent2: #FF7A66; --band: #FFD400; }
+    body { font: 400 1rem/1.6 'Cascadia Mono', Consolas, monospace; }
+    .layout { display: grid; grid-template-columns: minmax(0, 800px) minmax(0, 1fr); gap: clamp(16px, 4vw, 64px); padding: 0 clamp(12px, 5vw, 80px) 80px; align-items: start; }
+    .tag { position: relative; margin-top: 56px; background: var(--card); border: 2px solid var(--text); clip-path: polygon(64px 0, calc(100% - 64px) 0, 100% 64px, 100% 100%, 0 100%, 0 64px); }
+    /* the clip cuts the border on the two corners, so the corners are drawn back in */
+    .tag::before, .tag::after { content: ''; position: absolute; top: 31px; width: 93px; height: 2px; background: var(--text); z-index: 2; }
+    .tag::before { left: -14px; transform: rotate(-45deg); }
+    .tag::after { right: -14px; transform: rotate(45deg); }
+    .hole { display: block; margin: 22px auto 6px; width: 56px; height: 56px; fill: var(--bg); stroke: var(--text); }
+    .band { background: var(--band); color: #0C0C0B; padding: 10px 28px; font-weight: 700; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .part { padding: 28px clamp(18px, 4vw, 40px); border-top: 2px dashed var(--text); }
+    .route h1 { font: 700 clamp(4.6rem, 17vw, 12rem)/.86 Bahnschrift, sans-serif; font-stretch: 75%; letter-spacing: -.005em; }
+    .route h1 span { display: block; }
+    .route svg { display: block; width: 46px; height: 62px; margin: 10px 0; fill: var(--text); }
+    .route p { max-width: 46ch; margin-top: 18px; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; }
+    .fields div { padding: 12px 0; border-bottom: 1px solid var(--faint); }
+    .fields div:nth-child(odd) { padding-right: 16px; }
+    .fields dt { font-size: .8125rem; color: var(--faint); }
+    .fields dd { font: 600 1.6rem/1.15 Bahnschrift, sans-serif; }
+    h2 { font: 700 clamp(2rem, 4.4vw, 3rem)/1 Bahnschrift, sans-serif; font-stretch: 75%; margin-bottom: 14px; }
+    .how li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 16px 0; border-top: 1px solid var(--faint); }
+    .how b { font: 700 3rem/1 Bahnschrift, sans-serif; }
+    .how strong { display: block; font: 700 1.5rem/1.2 Bahnschrift, sans-serif; }
+    .approve { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 24px; min-height: 120px; margin-top: 12px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 22px; border: 2px solid var(--text); background: none; text-decoration: none; font-weight: 700; }
+    .btn.main { background: var(--text); color: var(--bg); }
+    .stamp { visibility: hidden; border: 5px solid var(--accent2); color: var(--accent2); padding: 6px 18px; font: 700 2.8rem/1.1 Bahnschrift, sans-serif; transform: rotate(-9deg); }
+    .stamp.on { visibility: visible; animation: hit 260ms cubic-bezier(.2, .8, .2, 1); }
+    @keyframes hit { from { transform: rotate(-9deg) scale(1.7); opacity: 0; } }
+    .photo { border: 2px solid var(--text); margin-top: 16px; }
+    .photo.phone { max-width: 260px; }
+    figcaption { font-size: .8125rem; color: var(--faint); margin-top: 8px; }
+    .limits li { padding: 12px 0; border-top: 1px solid var(--faint); }
+    .stub { transition: transform 500ms cubic-bezier(.3, 0, .2, 1); background: var(--card); display: flex; flex-wrap: wrap; gap: 24px; align-items: center; border: 2px solid var(--text); margin-top: -2px; padding: 24px clamp(18px, 4vw, 40px); border-top-style: dashed; }
+    .stub.off { transform: translate(18px, 34px) rotate(2.5deg); border-top-style: solid; }
+    .stub img { width: 168px; height: 168px; }
+    .stub .btn { margin: 8px 8px 0 0; }
+    .note { position: sticky; top: 100px; margin-top: 120px; max-width: 30ch; color: var(--faint); border-left: 2px solid var(--text); padding-left: 16px; }
+    @media (max-width: 1000px) { .layout { grid-template-columns: minmax(0, 1fr); } .note { display: none; } }
+    @media (max-width: 560px) { .fields { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { .stamp.on { animation: none; } .stub { transition: none; } }
+  </style>
+</head>
+<body data-proto="c">
+  <main id="content" tabindex="-1">
+    <div class="layout">
+      <div>
+        <article class="tag">
+          <svg class="hole" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" stroke-width="2"/><circle cx="28" cy="28" r="12" stroke-width="2"/></svg>
+          <p class="band"><span>BeamDrop 4.0.1</span><span>Free, GPL-3.0</span></p>
+
+          <div class="part route">
+            <h1><span class="sr">BeamDrop: send files from your </span><span>PC</span>
+              <svg viewBox="0 0 46 62" aria-hidden="true"><path d="M15 0H31V36H46L23 62L0 36H15Z"/></svg>
+              <span class="sr"> to your </span><span>PHONE</span></h1>
+            <p>Send files to your phone over your own Wi-Fi. The phone installs nothing.</p>
+          </div>
+
+          <div class="part">
+            <dl class="fields">
+              <div><dt>From</dt><dd>Your PC</dd></div>
+              <div><dt>To</dt><dd>A phone's browser</dd></div>
+              <div><dt>Carried over</dt><dd>Your own Wi-Fi or USB</dd></div>
+              <div><dt>Largest file</dt><dd>1 TB</dd></div>
+              <div><dt>Devices at once</dt><dd>128</dd></div>
+              <div><dt>Released</dt><dd>13 December 2026</dd></div>
+            </dl>
+          </div>
+
+          <div class="part">
+            <h2>Handling instructions</h2>
+            <ol class="how">
+              <li><b>1</b><div><strong>Add</strong>Drop files or folders on the window, even before a phone is connected.
+                <figure><img class="photo" src="img/desktop.png" alt="BeamDrop desktop window with two shared items" width="1280" height="720"><figcaption>Desktop app, capture from v4.0.0</figcaption></figure></div></li>
+              <li><b>2</b><div><strong>Scan</strong>Point the phone camera at the QR code on the PC, or type the 4 digit PIN.</div></li>
+              <li><b>3</b><div><strong>Allow</strong>Nothing connects until you say so on your PC.
+                <p class="approve"><button type="button" class="btn main" id="allow" aria-pressed="false">Allow</button><span class="stamp" id="stamp" aria-hidden="true">ALLOWED</span><span class="sr" id="state" role="status"></span></p></div></li>
+              <li><b>4</b><div><strong>Receive</strong>Play, read or download in the phone's browser. If Wi-Fi drops, a large upload resumes from the last finished 8 MB part.
+                <figure><img class="photo phone" src="img/phone.png" alt="BeamDrop in a phone browser with a video and a folder ready" width="390" height="844"><figcaption>Phone browser, capture from v4.0.0</figcaption></figure></div></li>
+            </ol>
+          </div>
+
+          <div class="part">
+            <h2>Read before you send</h2>
+            <ul class="limits">
+              <li>Windows is tested on real hardware. The macOS build (Apple Silicon only) and the Linux builds are made automatically and still need testing.</li>
+              <li>College, hotel and cafe Wi-Fi often blocks devices from seeing each other. Use the Hotspot button to connect the phone to your PC.</li>
+              <li>Phone browsers do not play MKV or AVI on their own. Open them in VLC or download them.</li>
+              <li>Files go straight between your own devices. The only outside request is an optional update check on GitHub, and you can turn it off.</li>
+            </ul>
+          </div>
+        </article>
+
+        <div class="stub" id="stub">
+          <img src="img/download-qr.svg" alt="QR code for the latest BeamDrop release on GitHub" width="168" height="168">
+          <div>
+            <h2>Keep this part</h2>
+            <p>Scan it for the download, or use the buttons.</p>
+            <a class="btn main" href="https://github.com/p4inz-code/beamdrop/releases/latest">Download</a><a class="btn" href="https://github.com/p4inz-code/beamdrop">Source</a><button type="button" class="btn" id="tear" aria-pressed="false">Tear off</button>
+          </div>
+        </div>
+      </div>
+      <p class="note">A real tag says where a thing is going and how to treat it. This one says it goes from your PC to your phone, and no further.</p>
+    </div>
+  </main>
+  <script src="common.js"></script>
+  <script>
+    const allow = document.getElementById('allow');
+    allow.addEventListener('click', () => {
+      const on = allow.getAttribute('aria-pressed') !== 'true';
+      allow.setAttribute('aria-pressed', String(on)); allow.textContent = on ? 'Take it back' : 'Allow';
+      document.getElementById('stamp').classList.toggle('on', on);
+      document.getElementById('state').textContent = on ? 'Allowed. The tag is stamped.' : 'Not allowed.';
+    });
+    const tear = document.getElementById('tear');
+    tear.addEventListener('click', () => {
+      const off = tear.getAttribute('aria-pressed') !== 'true';
+      tear.setAttribute('aria-pressed', String(off)); tear.textContent = off ? 'Put it back' : 'Tear off';
+      document.getElementById('stub').classList.toggle('off', off);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>BeamDrop, direction B, signal flags (prototype)</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    :root { --bg: #F5F6F2; --text: #0A0C10; --muted: #33373F; --faint: #545963; --accent: #0A3A8C; --accent2: #A8001C; }
+    :root[data-theme='dark'] { --bg: #071634; --text: #F5F6F2; --muted: #C3CBDB; --faint: #98A4BD; --accent: #FFC800; --accent2: #FF8A80; }
+    /* the five flag colours do not change with the theme: a flag is a flag */
+    :root { --fb: #0A3A8C; --fr: #C8102E; --fy: #FFC800; --fw: #FFFFFF; --fk: #0A0C10; }
+    body { font: 400 1.0625rem/1.55 Bahnschrift, sans-serif; }
+    .wrap { padding: 0 clamp(14px, 4vw, 56px); }
+    h1, h2, h3 { font-family: 'Sitka Heading', 'Sitka', Cambria, serif; font-weight: 700; }
+    .hoist { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(4px, 1vw, 14px); padding-top: clamp(24px, 4vw, 56px); }
+    .hoist li { text-align: left; }
+    .hoist svg { display: block; width: 100%; aspect-ratio: 1; outline: 1px solid var(--faint); }
+    .hoist li.tail svg { outline: 0; }
+    .hoist b { display: block; font: 700 clamp(1.2rem, 3vw, 2.6rem)/1.2 'Sitka Heading', 'Sitka', serif; margin-top: 6px; }
+    .hoist li { animation: up 600ms cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: calc(var(--i) * 70ms); }
+    @keyframes up { from { transform: translateY(60px); opacity: 0; } }
+    h1 { font-size: clamp(2.6rem, 6.6vw, 6.2rem); line-height: 1.02; max-width: 17ch; margin-top: clamp(28px, 4vw, 56px); text-wrap: balance; }
+    .intro { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; padding: 24px 0 clamp(40px, 6vw, 80px); }
+    .btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 22px; border: 2px solid var(--text); text-decoration: none; background: none; font-weight: 600; }
+    .btn.main { background: var(--fb); border-color: var(--fb); color: var(--fw); }
+    .intro p { color: var(--faint); }
+    .steps { border-top: 4px solid var(--text); }
+    .steps > li { display: grid; grid-template-columns: clamp(76px, 16vw, 220px) minmax(0, 1fr); gap: clamp(16px, 4vw, 64px); border-bottom: 1px solid var(--faint); padding: clamp(24px, 4vw, 56px) 0; }
+    .mast { position: relative; min-height: clamp(130px, 22vw, 300px); border-left: 4px solid var(--text); }
+    .mast svg { position: absolute; left: 0; top: 0; width: calc(100% - 4px); aspect-ratio: 1; outline: 1px solid var(--faint); transition: transform 600ms cubic-bezier(.3, 0, .2, 1); }
+    .mast.down svg { transform: translateY(calc(clamp(130px, 22vw, 300px) - 100%)); }
+    h2 { font-size: clamp(2.6rem, 7vw, 6rem); line-height: 1; }
+    .steps p { max-width: 54ch; margin-top: 12px; }
+    .sig { color: var(--faint); font-size: .9375rem; }
+    .allow { margin-top: 18px; min-height: 60px; min-width: 200px; border: 0; background: var(--fb); color: var(--fw); font-size: 1.4rem; font-weight: 700; }
+    .allow[aria-pressed='true'] { background: var(--fy); color: var(--fk); }
+    .state { font-weight: 700; margin-top: 10px; }
+    .shot { margin-top: 24px; border: 10px solid var(--fw); outline: 2px solid var(--fk); max-width: min(760px, 100%); height: auto; }
+    .shot.phone { max-width: min(260px, 100%); }
+    figcaption { color: var(--faint); font-size: .875rem; margin-top: 10px; }
+    .blocks { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin-top: clamp(40px, 6vw, 88px); }
+    .blocks div { padding: clamp(18px, 3vw, 40px); min-height: 200px; display: flex; flex-direction: column; justify-content: flex-end; }
+    .blocks b { font: 700 clamp(3.4rem, 9vw, 8rem)/.95 'Sitka Heading', 'Sitka', serif; }
+    .b1 { grid-column: span 7; background: var(--fb); color: var(--fw); }
+    .b2 { grid-column: span 5; background: var(--fy); color: var(--fk); }
+    .b3 { grid-column: span 5; background: var(--fw); color: var(--fk); border: 2px solid var(--fk); }
+    .b4 { grid-column: span 7; background: var(--fr); color: var(--fw); }
+    .night { background: var(--fk); color: var(--fw); margin-top: clamp(40px, 6vw, 88px); padding: clamp(32px, 5vw, 72px) clamp(14px, 4vw, 56px); }
+    .night h2 { font-size: clamp(2.2rem, 5vw, 4rem); margin-bottom: 20px; }
+    .night li { max-width: 64ch; padding: 14px 0; border-top: 1px solid #5A606C; }
+    .night .btn { border-color: var(--fw); margin-top: 24px; margin-right: 8px; }
+    .night .btn.main { background: var(--fy); border-color: var(--fy); color: var(--fk); }
+    @media (max-width: 800px) {
+      .hoist { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .blocks div { grid-column: 1 / -1; min-height: 150px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .hoist li { animation: none; } .mast svg { transition: none; } }
+  </style>
+</head>
+<body data-proto="b">
+  <main id="content" tabindex="-1">
+    <div class="wrap">
+      <ol class="hoist" id="hoist" aria-label="BeamDrop, spelled in signal flags"></ol>
+      <h1>Send files to your phone over your own Wi-Fi.</h1>
+      <div class="intro">
+        <a class="btn main" href="https://github.com/p4inz-code/beamdrop/releases/latest">Download BeamDrop</a>
+        <a class="btn" href="https://github.com/p4inz-code/beamdrop">Read the source</a>
+        <p>Version 4.0.1, 13 December 2026. Free, GPL-3.0. The phone installs nothing.</p>
+      </div>
+
+      <ol class="steps">
+        <li>
+          <div class="mast" data-flag="P"></div>
+          <div><h2>Add</h2><p class="sig">Flag P, the Blue Peter: everyone report on board, the vessel is about to sail.</p>
+            <p>Drop files or folders on the window, even before a phone is connected.</p>
+            <figure><img class="shot" src="img/desktop.png" alt="BeamDrop desktop window with two shared items" width="1280" height="720"><figcaption>Desktop app, capture from v4.0.0</figcaption></figure></div>
+        </li>
+        <li>
+          <div class="mast" data-flag="K"></div>
+          <div><h2>Scan</h2><p class="sig">Flag K: I wish to communicate with you.</p>
+            <p>Point the phone camera at the QR code on the PC, or type the 4 digit PIN. It opens in Safari or Chrome.</p></div>
+        </li>
+        <li>
+          <div class="mast down" data-flag="C" id="cmast"></div>
+          <div><h2>Allow</h2><p class="sig">Flag C: affirmative.</p>
+            <p>Nothing connects until you say so on your PC. Press it and the flag goes up.</p>
+            <button type="button" class="allow" id="allow" aria-pressed="false">Allow</button>
+            <p class="state" id="state" role="status">Not allowed yet. The flag is down.</p></div>
+        </li>
+        <li>
+          <div class="mast" data-flag="R"></div>
+          <div><h2>Receive</h2><p class="sig">Flag R, for receive. On its own it carries no signal today.</p>
+            <p>Play video, read text, look at photos or download in the phone's browser. If Wi-Fi drops, a large upload resumes from the last finished part.</p>
+            <figure><img class="shot phone" src="img/phone.png" alt="BeamDrop in a phone browser with a video and a folder ready" width="390" height="844"><figcaption>Phone browser, capture from v4.0.0</figcaption></figure></div>
+        </li>
+      </ol>
+    </div>
+
+    <div class="blocks">
+      <div class="b1"><b>1 TB</b><p>The largest single file.</p></div>
+      <div class="b2"><b>128</b><p>Devices connected at the same time.</p></div>
+      <div class="b3"><b>8 MB</b><p>Parts a large upload is cut into, so it can resume.</p></div>
+      <div class="b4"><b>Yours</b><p>Files go straight between your own devices. The only outside request is an optional update check on GitHub, and you can turn it off.</p></div>
+    </div>
+
+    <section class="night" aria-labelledby="lim">
+      <h2 id="lim">Before you install</h2>
+      <ul>
+        <li>Windows is tested on real hardware. The macOS build (Apple Silicon only) and the Linux builds are made automatically and still need testing.</li>
+        <li>College, hotel and cafe Wi-Fi often blocks devices from seeing each other. Use the Hotspot button to connect the phone to your PC.</li>
+        <li>Phone browsers do not play MKV or AVI on their own. Open them in VLC or download them.</li>
+      </ul>
+      <a class="btn main" href="https://github.com/p4inz-code/beamdrop/releases/latest">Download BeamDrop</a><a class="btn" href="https://p4inz-code.github.io/beamdrop/">Read the guide</a>
+    </section>
+  </main>
+  <script src="common.js"></script>
+  <script>
+    /* code flags, drawn from their published designs, on a 6 by 6 grid */
+    const B = 'var(--fb)', R = 'var(--fr)', Y = 'var(--fy)', W = 'var(--fw)';
+    const sq = (fill) => `<rect width="60" height="60" fill="${fill}"/>`;
+    const FLAGS = {
+      A: `<path d="M0 0H30V60H0Z" fill="${W}" stroke="var(--faint)"/><path d="M30 0H60L45 30L60 60H30Z" fill="${B}"/>`,
+      B: `<path d="M0 0H60L45 30L60 60H0Z" fill="${R}"/>`,
+      C: sq(B) + `<rect y="12" width="60" height="36" fill="${W}"/><rect y="24" width="60" height="12" fill="${R}"/>`,
+      D: sq(Y) + `<rect y="15" width="60" height="30" fill="${B}"/>`,
+      E: sq(B) + `<rect y="30" width="60" height="30" fill="${R}"/>`,
+      K: sq(B) + `<rect width="30" height="60" fill="${Y}"/>`,
+      M: sq(B) + `<path d="M0 0L60 60M60 0L0 60" stroke="${W}" stroke-width="11"/>`,
+      O: sq(R) + `<path d="M0 0L60 60H0Z" fill="${Y}"/>`,
+      P: sq(B) + `<rect x="18" y="18" width="24" height="24" fill="${W}"/>`,
+      R: sq(R) + `<path d="M24 0H36V24H60V36H36V60H24V36H0V24H24Z" fill="${Y}"/>`,
+    };
+    const svg = (k) => `<svg viewBox="0 0 60 60" aria-hidden="true">${FLAGS[k]}</svg>`;
+    document.getElementById('hoist').innerHTML = [...'BEAMDROP'].map((k, i) => `<li style="--i:${i}"${k === 'A' || k === 'B' ? ' class="tail"' : ''}>${svg(k)}<b>${k}</b></li>`).join('');
+    document.querySelectorAll('[data-flag]').forEach((m) => { m.innerHTML = svg(m.dataset.flag); });
+    const allow = document.getElementById('allow');
+    allow.addEventListener('click', () => {
+      const on = allow.getAttribute('aria-pressed') !== 'true';
+      allow.setAttribute('aria-pressed', String(on)); allow.textContent = on ? 'Allowed' : 'Allow';
+      document.getElementById('cmast').classList.toggle('down', !on);
+      document.getElementById('state').textContent = on ? 'Affirmative. The flag is up.' : 'Not allowed yet. The flag is down.';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Five yellow and purple palettes (not deployed)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f4f1ea; color: #1b1620; font: 15px/1.55 "Segoe UI", system-ui, sans-serif; }
+    h1, h2, h3, p { margin: 0; }
+    main { max-width: 1240px; margin: 0 auto; padding: 36px 24px 80px; }
+    h1 { font: 700 30px/1.15 "Segoe UI", sans-serif; letter-spacing: -.01em; }
+    .lede { max-width: 70ch; margin: 12px 0 32px; color: #4a4352; }
+    .pal { border-top: 2px solid #1b1620; padding: 28px 0 36px; }
+    .pal-head { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 20px; }
+    .tag { font: 11px ui-monospace, Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; color: #6b6275; }
+    h2 { font: 700 26px/1.2 "Segoe UI", sans-serif; margin: 4px 0 8px; }
+    .pal-head p { color: #4a4352; max-width: 62ch; }
+    .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .mode { padding: 18px; border: 1px solid rgba(0,0,0,.25); }
+    .mode h3 { font: 700 11px ui-monospace, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 12px; opacity: .8; }
+    .sw { display: grid; grid-template-columns: repeat(8, 1fr); border: 1px solid currentColor; margin-bottom: 14px; }
+    .sw div { padding: 30px 6px 6px; font: 10px/1.35 ui-monospace, Consolas, monospace; }
+    .sample h4 { font: 700 20px/1.2 "Segoe UI", sans-serif; margin: 0 0 6px; }
+    .sample p { font-size: 14px; }
+    .sample .btnrow { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .sample span.b { display: inline-block; padding: 7px 12px; font: 600 13px "Segoe UI", sans-serif; border: 1px solid; }
+    table { border-collapse: collapse; width: 100%; font: 12px ui-monospace, Consolas, monospace; margin-top: 14px; }
+    td, th { text-align: left; padding: 4px 6px; border-bottom: 1px solid rgba(128,128,128,.35); }
+    .cvd { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; font: 10px ui-monospace, Consolas, monospace; }
+    .cvd div { border: 1px solid rgba(128,128,128,.5); }
+    .cvd b { display: block; padding: 3px 6px; font-weight: 600; }
+    .cvd i { display: inline-block; width: 38px; height: 22px; }
+    .strip { display: flex; margin: 0 0 30px; border: 1px solid #1b1620; }
+    .strip div { flex: 1; padding: 46px 8px 8px; font: 10px/1.3 ui-monospace, Consolas, monospace; }
+    @media (max-width: 900px) { .pal-head, .modes { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Five yellow and purple palettes</h1>
+  <p class="lede">Built in OKLCH from a stated colour theory scheme, then measured: contrast of every text role (text 10 to 1 or more, secondary 7 to 1, faint 4.5 to 1, both accents 4.5 to 1 on the raised surface) and how well the two accents stay apart for people with red, green or blue colour blindness. These replace the earlier five. The persona run was not repeated on them, so there is no ranking, only measurements.</p>
+  <div id="strip" class="strip"></div>
+  <div id="out"></div>
+</main>
+<script src="palettes2.js"></script>
+<script>
+(() => {
+  const P = window.PALETTES;
+  const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const enc = (c) => { c = Math.min(1, Math.max(0, c)); return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055; };
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  const MM = {
+    Deuteranopia: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]],
+    Protanopia: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+    Tritanopia: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.303900]],
+  };
+  const sim = (h, M) => { const v = rgb(h).map(lin); return '#' + M.map((r) => Math.round(enc(r[0] * v[0] + r[1] * v[1] + r[2] * v[2]) * 255).toString(16).padStart(2, '0')).join(''); };
+  const ink = (bg) => { const [r, g, b] = rgb(bg).map(lin); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.35 ? '#111' : '#fff'; };
+  const K = ['bg', 's1', 's2', 'text', 'muted', 'faint', 'accent', 'accent2'];
+  $ = (s) => document.querySelector(s);
+  $('#strip').innerHTML = P.map((p) => `<div style="background:${p.dark.bg};color:${p.dark.text}"><b>${p.name}</b><br>${p.dark.accent} ${p.dark.accent2}</div>`).join('');
+  $('#out').innerHTML = P.map((p) => {
+    const mode = (name) => {
+      const m = p[name], c = p.contrast[name], sep = p.accentSeparation[name];
+      return `<section class="mode" style="background:${m.bg};color:${m.text}">
+        <h3>${name}</h3>
+        <div class="sw" style="color:${m.text}">${K.map((k) => `<div style="background:${m[k]};color:${ink(m[k])}"><b>${k}</b><br>${m[k]}</div>`).join('')}</div>
+        <div class="sample" style="background:${m.s1};padding:14px;border:1px solid ${m.s2}">
+          <h4 style="color:${m.text}">I identify unmet needs in software and turn them into products.</h4>
+          <p style="color:${m.muted}">Secondary text sits at 7 to 1 or better. <span style="color:${m.faint}">Faint text for captions.</span></p>
+          <div class="btnrow"><span class="b" style="color:${m.accent};border-color:${m.accent}">Primary accent</span><span class="b" style="color:${m.accent2};border-color:${m.accent2}">Second accent</span><span class="b" style="background:${m.accent};color:${m.bg};border-color:${m.accent}">Filled</span></div>
+        </div>
+        <table><tr><th>Role</th><th>Ratio</th><th>Needed</th></tr>
+          <tr><td>Text on bg</td><td>${c.text} to 1</td><td>10</td></tr><tr><td>Secondary on raised</td><td>${c.muted} to 1</td><td>7</td></tr>
+          <tr><td>Faint on raised</td><td>${c.faint} to 1</td><td>4.5</td></tr><tr><td>Accent on raised</td><td>${c.acc} to 1</td><td>4.5</td></tr><tr><td>Second accent on raised</td><td>${c.acc2} to 1</td><td>4.5</td></tr></table>
+        <div class="cvd">${Object.entries(MM).map(([n, M]) => `<div style="background:${sim(m.bg, M)}"><b style="color:${ink(sim(m.bg, M))}">${n}</b><i style="background:${sim(m.accent, M)}"></i><i style="background:${sim(m.accent2, M)}"></i></div>`).join('')}</div>
+        <p style="font:11px ui-monospace,Consolas,monospace;margin-top:8px;opacity:.8">Accent 1 against accent 2, colour distance (dE): typical ${sep.normal}, deutan ${sep.deutan}, protan ${sep.protan}, tritan ${sep.tritan}. Above 20 is clearly separate.</p>
+      </section>`;
+    };
+    return `<article class="pal">
+      <div class="pal-head"><div><div class="tag">${p.category}</div><h2>${p.name}</h2><p>${p.blurb}</p></div><div><div class="tag">Why it is unusual</div><p>${p.why}</p></div></div>
+      <div class="modes">${mode('dark')}${mode('light')}</div></article>`;
+  }).join('');
+})();
+</script>
+</body>
+</html>

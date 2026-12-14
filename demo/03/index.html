@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Prototype 03: higher detail point cloud, textured curved screens, chapter moods (not deployed)</title>
+  <script>document.write('<link rel="stylesheet" href="03.css?' + Date.now() + '">')</script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the written content</a>
+
+  <aside class="proto" aria-label="Prototype controls">
+    <span class="tag">Prototype 03</span>
+    <span class="grp" role="group" aria-label="Hero palette"><span id="pal"></span></span>
+    <span class="grp" role="group" aria-label="Theme">
+      <button type="button" class="pb" data-theme-set="dark" aria-pressed="false">Dark</button>
+      <button type="button" class="pb" data-theme-set="light" aria-pressed="true">Light</button>
+    </span>
+    <span class="grp" role="group" aria-label="Hand style"><span id="hands"></span></span>
+    <span class="grp">
+      <button type="button" class="pb" id="replay">Replay</button>
+      <button type="button" class="pb" id="slow" aria-pressed="false">Slow</button>
+      <button type="button" class="pb" id="still" aria-pressed="false">Still (no 3D)</button>
+    </span>
+  </aside>
+
+  <div class="stage" aria-hidden="true">
+    <canvas id="metal"></canvas>
+    <div id="giant" class="giant">P4INZ</div>
+    <canvas id="gl"></canvas>
+  </div>
+
+  <header class="bar">
+    <a href="#content" class="mark">P4INZ</a>
+    <nav aria-label="Main"><a href="../pages/work.html">Work</a><a href="../pages/3d.html">3D and VFX</a><a href="../pages/about.html">About and Resume</a><a href="../pages/status.html">Status</a><a href="../pages/contact.html">Contact</a></nav>
+    <button type="button" id="motion" class="mswitch" role="switch" aria-checked="true"><span>Motion</span><i aria-hidden="true"></i><b>On</b></button>
+  </header>
+
+  <canvas id="curtain" aria-hidden="true"></canvas>
+  <div id="hand" aria-hidden="true"></div>
+
+  <main id="content" class="spacer" tabindex="-1">
+    <div id="intro" class="intro">
+      <h1>I identify unmet needs in software and turn them into products.</h1>
+    </div>
+
+    <nav id="rail" class="rail" aria-labelledby="rail-h">
+      <h2 id="rail-h" class="rail-h">Selected work</h2>
+      <ol id="railList"></ol>
+    </nav>
+
+    <!-- the big chapter name is for the eye; screen readers get the same news from the live region -->
+    <div id="label" class="label" aria-hidden="true">
+      <span id="labelN">01 / 05</span><strong id="labelName">Kanvaz</strong><em id="labelSub">Real capture, curved screen</em>
+    </div>
+  </main>
+  <p id="live" class="sr" role="status" aria-live="polite"></p>
+
+  <script src="../palettes2.js"></script>
+  <script>document.write('<script src="03.js?' + Date.now() + '"><\/script>')</script>   <!-- demo only: always load the newest file -->
+  <link rel="stylesheet" href="../parts/parts.css">
+  <script src="../parts/parts.js"></script>
+</body>
+</html>

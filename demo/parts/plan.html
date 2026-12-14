@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Plan: the parts that are not pages (not deployed)</title>
+  <link rel="stylesheet" href="../pages/pages.css">
+  <style>
+    .head { padding: 32px var(--side) 8px; }
+    .head h1 { font: 400 clamp(2.8rem, 6vw, 5.4rem)/.95 'Commune', Impact, sans-serif; margin-bottom: 10px; }
+    .desk { position: relative; margin: 24px var(--side) 0; height: 500px; border: 2px solid var(--text); background: var(--s1); overflow: hidden; }
+    .bar { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 14px; height: 46px; padding: 0 14px; background: var(--bg); font-size: .8125rem; }
+    .bar.top { position: absolute; top: 0; height: 46px; border-bottom: 1px solid var(--text); }
+    .bar.bottom { bottom: 0; border-top: 1px solid var(--text); }
+    .bar .push { margin-left: auto; }
+    .chip { border: 1px solid var(--text); padding: 3px 10px; white-space: nowrap; }
+    .chip.fill { background: var(--text); color: var(--bg); }
+    .win { position: absolute; border: 2px solid var(--text); background: var(--bg); font-size: .8125rem; }
+    .win header { display: flex; justify-content: space-between; padding: 6px 10px; background: var(--text); color: var(--bg); }
+    .win div { padding: 10px; }
+    .win p { border-bottom: 1px solid var(--faint); padding: 5px 0; }
+    .win .me { text-align: right; }
+    .win .in { border: 1px solid var(--faint); padding: 6px 8px; margin-top: 8px; color: var(--muted); }
+    .w1 { left: 4%; top: 80px; width: min(330px, 42%); }
+    .w2 { left: 36%; top: 140px; width: min(360px, 40%); }
+    .w3 { right: 3%; top: 74px; width: min(250px, 30%); }
+    .tag { position: absolute; font: 400 1.9rem/1 'Commune', Impact, sans-serif; background: var(--accent); color: var(--bg); padding: 2px 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; padding: 28px var(--side) 0; }
+    .card h2 { font-size: 2.2rem; margin-bottom: 8px; }
+    .lane { position: relative; height: 110px; border-bottom: 3px solid var(--text); margin-bottom: 10px; }
+    .lane i { position: absolute; bottom: 0; width: 16px; background: var(--text); height: 34px; }
+    .lane img { position: absolute; left: 30px; bottom: 26px; width: 44px; height: 44px; }
+    .ledge { height: 110px; border-bottom: 3px solid var(--text); margin-bottom: 10px; display: flex; align-items: flex-end; justify-content: center; }
+    .ledge span { border: 2px dashed var(--faint); padding: 18px 26px; color: var(--muted); font-size: .8125rem; margin-bottom: 6px; }
+    .order { padding: 28px var(--side) 56px; }
+    .order li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); padding: 12px 0; border-top: 1px solid var(--faint); }
+    .order b { font: 400 2rem/1 'Commune', Impact, sans-serif; color: var(--accent); }
+    @media (max-width: 800px) { .desk { height: 620px; } .w1, .w2, .w3 { left: 4%; right: 4%; width: auto; } .w2 { top: 270px; } .w3 { top: 440px; } }
+  </style>
+</head>
+<body data-page="plan">
+  <main id="content" tabindex="-1">
+    <div class="head">
+      <h1>Parts that are not pages</h1>
+      <p>A sketch of where each one lives. Nothing here works yet. This is the thing to say go to.</p>
+    </div>
+
+    <div class="desk" role="img" aria-label="Sketch of the desktop: a title bar with sound, theme and contact, three windows for chat, search and contact, and a taskbar with chat, search and the privacy counter">
+      <div class="bar top"><b>P4INZ</b><span>Work</span><span>3D and VFX</span><span class="push chip">Sound On</span><span class="chip">Dark Off</span><span class="chip fill">Contact</span></div>
+      <div class="win w1"><header><span>Ask about the work</span><span>_ x</span></header><div><p>Hi. Ask me about any project.</p><p class="me">Is Kanvaz free?</p><p>Yes. MIT licensed.</p><p class="in">Type a question</p></div></div>
+      <div class="win w2"><header><span>Search and jump, Ctrl+K</span><span>_ x</span></header><div><p class="in">kanv</p><p>Kanvaz</p><p>Kanvaz Mini</p><p>Resume, download PDF</p></div></div>
+      <div class="win w3"><header><span>Contact</span><span>_ x</span></header><div><p>Email</p><p>GitHub</p><p>LinkedIn</p><p>Discord</p><p>Instagram</p><p>Copy this page's link</p></div></div>
+      <div class="bar bottom"><span class="chip fill">Chat</span><span class="chip">Search</span><span class="chip">Contact, minimised</span><span class="push chip">0 trackers, 0 cookies</span></div>
+    </div>
+
+    <div class="grid">
+      <section class="card plate" aria-labelledby="g">
+        <h2 id="g">Page not found game</h2>
+        <div class="lane" role="img" aria-label="Sketch: the broken disc jumping over blocks"><img src="../phone/disc-cut.png" alt=""><i style="left: 45%"></i><i style="left: 70%; height: 52px"></i><i style="left: 88%"></i></div>
+        <p>The same Signal Runner rules, redrawn: your broken disc runs and jumps. Space, tap or button.</p>
+      </section>
+      <section class="card plate" aria-labelledby="k">
+        <h2 id="k">Kany</h2>
+        <div class="ledge"><span>Kany goes here, after your reference</span></div>
+        <p>Walks the edge of the title bar and steps down beside what you click. Not drawn until your reference arrives, as you decided.</p>
+      </section>
+      <section class="card plate" aria-labelledby="s">
+        <h2 id="s">Sound</h2>
+        <p>The Sound switch is built and remembered. No sound file is added: I list free ones with their licence and you approve each.</p>
+        <p style="margin-top:12px">On phones: windows become full sheets from the bottom bar.</p>
+      </section>
+    </div>
+
+    <div class="order">
+      <h2>Order of work</h2>
+      <ol>
+        <li><b>1</b><span>Window frame: drag, minimise, close, Escape, keyboard moving, phone sheets.</span></li>
+        <li><b>2</b><span>Chat in a window, with the site's real answer engine and its tests.</span></li>
+        <li><b>3</b><span>Search and jump in a window, Ctrl+K.</span></li>
+        <li><b>4</b><span>Contact window, taskbar and privacy counter.</span></li>
+        <li><b>5</b><span>The game, the Sound switch and a sound shortlist.</span></li>
+        <li><b>6</b><span>Put them on every preview page, test, write notes, commit on this computer only.</span></li>
+      </ol>
+    </div>
+  </main>
+  <script src="../palettes2.js"></script>
+  <script src="../pages/shell.js"></script>
+</body>
+</html>

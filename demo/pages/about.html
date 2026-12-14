@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>About preview (not deployed)</title>
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="about">
+  <main id="content" tabindex="-1">
+    <div class="a-head"><h1 class="big">Software engineer, in the second year of a 3D animation degree.</h1></div>
+
+    <div class="a-split">
+      <div>
+        <p>I run P4inz Interactive Labs on my own from Navi Mumbai, India. It makes desktop apps, two Linux operating systems and developer tools, and I take on freelance web work alongside that.</p>
+        <p>I used to think I'd have to choose between software and 3D. I don't anymore: noticing the small things that are off is useful in both.</p>
+        <p>Kanvaz exists because of that overlap: a reference tool I built for VFX artists because I'm one of them.</p>
+        <p><a class="link" href="resume.html">Read the resume</a></p>
+      </div>
+      <table class="sheet-table">
+        <caption class="sr">At a glance</caption>
+        <tbody>
+          <tr><th scope="row">Name</th><td>Atharva Patil</td></tr>
+          <tr><th scope="row">Handle</th><td>p4inz</td></tr>
+          <tr><th scope="row">Studio</th><td>P4inz Interactive Labs, solo</td></tr>
+          <tr><th scope="row">Base</th><td>Navi Mumbai, India</td></tr>
+          <tr><th scope="row">Studying</th><td>B.Sc. Animation (VFX and 3D), second year, D. Y. Patil University</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <section class="band" aria-labelledby="log-h">
+      <h2 id="log-h">Ship log</h2>
+      <ol class="ledger" id="log"></ol>
+    </section>
+
+    <section class="band" aria-labelledby="rules-h">
+      <h2 id="rules-h">What I believe</h2>
+      <ol class="rules">
+        <li><div><h3>No telemetry</h3><p>Where a product touches the network at all, it's an update check or a download, not a report about you.</p></div></li>
+        <li><div><h3>Hardened by default</h3><p>Security is applied automatically where the product supports it, not left as a manual checklist for afterward.</p></div></li>
+        <li><div><h3>Say what's true</h3><p>Before I ship an update to this site, I check the claim against the real README or release notes.</p></div></li>
+        <li><div><h3>I build all of it myself</h3><p>The products, the case studies and this site. One person, start to finish.</p></div></li>
+        <li><div><h3>Free when I can make it free</h3><p>Most of the work is open source. Nexus is the commercial product, and it gets no telemetry exception either.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="band" aria-labelledby="work-h">
+      <h2 id="work-h">Working with me</h2>
+      <p>Freelance capacity is selective and I am taking new work. One or two projects at a time.</p>
+      <table class="terms">
+        <thead><tr><th scope="col">Shape</th><th scope="col">What it is</th><th scope="col">How long</th><th scope="col">How it is priced</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Short loop</th><td>A landing page, a marketing site, a brand touch up</td><td>1 to 2 weeks</td><td>Fixed price</td></tr>
+          <tr><th scope="row">Product build</th><td>A dashboard or tool that needs interface, backend and design</td><td>4 to 8 weeks, discovery week first</td><td>Weekly</td></tr>
+          <tr><th scope="row">Studio work</th><td>A 3D render, a lighting study, a promo animation</td><td>Set by shot</td><td>By shot</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:24px"><a class="link" href="services.html">What I take on</a></p>
+      <p><a class="link" href="contact.html">Start a conversation</a></p>
+    </section>
+  </main>
+  <script src="../palettes2.js"></script>
+  <script src="data.js"></script>
+  <script src="shell.js"></script>
+  <script>
+    const bySite = new Map(window.SITE.projects.map((p) => [p.name, p.pageUrl]));
+    document.getElementById('log').innerHTML = window.SITE.log.map((r) => `<li><span class="when">${r.when}</span><div><h3>${r.title}</h3><p>${r.text}</p>${
+      r.projects.length ? `<ul>${r.projects.map((n) => `<li><a href="${bySite.get(n) || 'work.html'}">${n}</a></li>`).join('')}</ul>` : ''}</div></li>`).join('');
+  </script>
+</body>
+</html>

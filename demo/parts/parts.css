@@ -1,0 +1,104 @@
+/* The parts that are not pages: rail, cat, windows, live cells. Quiet: hairlines, no filled title bars,
+   no shadows, no gradients, square cells everywhere. Colours come from the page's own theme. */
+#field { position: fixed; inset: 0; width: 100vw; height: 100lvh; z-index: -1; pointer-events: none; }
+.cellfly { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 80; pointer-events: none; }
+
+/* ------------------------------------------------------------ rail */
+.pdock { position: fixed; z-index: 34; right: 0; top: var(--dock-top, 64px); bottom: 0; width: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.pdock::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 1px; background: var(--text); opacity: .35; }
+.pdock .gap { width: 3px; height: 3px; margin: 9px 0; background: var(--text); opacity: .45; }
+.ri { position: relative; width: 44px; height: clamp(34px, 6vh, 44px); display: grid; place-items: center; padding: 0; background: none; border: 0; color: var(--text); cursor: pointer; }
+.ri svg { width: 22px; height: 22px; fill: currentColor; }
+.ri b { font: 600 .875rem/1 'Fliege Mono', monospace; display: grid; justify-items: center; }
+.ri b small { font-size: .5625rem; font-weight: 400; color: var(--muted); }
+.ri::after { content: ''; position: absolute; left: 2px; top: 50%; width: 4px; height: 4px; margin-top: -2px; background: var(--accent); transform: scale(0); transition: transform 160ms; }
+.ri[data-state='open']::after { transform: scale(1.5); }
+.ri[data-state='min']::after { transform: scale(1); background: var(--text); }
+.ri[aria-checked='false'] svg { opacity: .35; }
+.ri:focus-visible, .wbtn:focus-visible, .cat:focus-visible, .win input:focus-visible, .opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hint { position: fixed; z-index: 70; right: 60px; transform: translateY(-50%); padding: 5px 10px; background: var(--text); color: var(--bg); font: 400 .8125rem/1.4 'Fliege Mono', monospace; white-space: nowrap; pointer-events: none; }
+.hint[hidden] { display: none; }
+@media (hover: hover) and (pointer: fine) { .ri:hover::after { transform: scale(1.5); } .wbtn:hover, .opt:hover { background: var(--s2); } }
+
+/* ------------------------------------------------------------ Kany */
+.cat { position: fixed; z-index: 35; left: 0; top: 0; width: 42px; height: 48px; padding: 0; background: none; border: 0; cursor: pointer; will-change: transform; }
+.cat canvas { display: block; width: 42px; height: 48px; image-rendering: pixelated; }
+.ledge { position: fixed; z-index: 34; height: 2px; width: 40px; background: var(--text); pointer-events: none; transform-origin: right; transition: transform 180ms ease-out; }
+.ledge.off { transform: scaleX(0); }
+
+/* ------------------------------------------------------------ windows */
+.win { position: fixed; z-index: 40; display: flex; flex-direction: column; width: min(380px, calc(100vw - 32px)); max-height: calc(100vh - var(--dock-top, 64px) - 32px);
+  background: var(--bg); color: var(--text); font: 400 .9375rem/1.55 'Fliege Mono', monospace; border: 1px solid var(--faint);
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); transition: opacity 200ms ease-out; }
+.win[hidden] { display: none; }
+.win.arriving { opacity: 0; }
+.win > header { display: flex; align-items: center; gap: 4px; padding: 4px 20px 0 16px; cursor: grab; touch-action: none; }
+.win > header .move { margin-right: auto; min-height: 44px; padding: 0; background: none; border: 0; color: inherit; cursor: inherit; font: 400 1.6rem/1 'Commune', Impact, sans-serif; letter-spacing: .02em; }
+.wbtn { min-width: 44px; min-height: 44px; display: grid; place-items: center; background: none; border: 0; color: inherit; cursor: pointer; font: inherit; }
+.wbtn i { display: block; width: 10px; height: 2px; background: currentColor; }
+.wbtn.x i { height: 10px; background: currentColor; clip-path: polygon(0 0, 22% 0, 50% 28%, 78% 0, 100% 0, 100% 22%, 72% 50%, 100% 78%, 100% 100%, 78% 100%, 50% 72%, 22% 100%, 0 100%, 0 78%, 28% 50%, 0 22%); }
+.win .body { padding: 4px 16px 14px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--faint) transparent; }
+.win a { color: inherit; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.win p { margin: 0; }
+.win ul { list-style: none; margin: 4px 0 0; padding: 0; }
+
+.win.chat { height: min(540px, calc(100vh - 120px)); }
+.win.chat .body { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+.log { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--faint) transparent; }
+.msg { margin: 0 0 14px; }
+.msg.you { text-align: right; color: var(--accent); }
+.msg.bot { position: relative; padding-left: 16px; }
+.msg.bot::before { content: ''; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; background: var(--accent2); }
+.msg.bot li { padding-left: 14px; position: relative; margin-top: 3px; }
+.msg.bot li::before { content: ''; position: absolute; left: 2px; top: .65em; width: 3px; height: 3px; background: currentColor; }
+.think { display: flex; gap: 4px; height: 20px; align-items: center; padding-left: 16px; }
+.think i { width: 6px; height: 6px; background: var(--accent2); animation: blink 700ms steps(2, end) infinite; }
+.think i:nth-child(2) { animation-delay: 140ms; } .think i:nth-child(3) { animation-delay: 280ms; }
+@keyframes blink { 50% { opacity: .15; } }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 0; }
+.opt { min-height: 36px; padding: 4px 10px; background: none; border: 1px solid var(--faint); color: inherit; font: 400 .8125rem/1.4 'Fliege Mono', monospace; text-align: left; cursor: pointer; }
+.ask { display: flex; gap: 8px; border-bottom: 2px solid var(--text); }
+.ask input { flex: 1; min-width: 0; min-height: 46px; padding: 0; background: none; border: 0; border-radius: 0; color: inherit; font: 400 16px/1.4 'Fliege Mono', monospace; }
+.fine { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding-top: 6px; font-size: .75rem; color: var(--muted); }
+.fine button { min-height: 32px; background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+
+.win.search { width: min(620px, calc(100vw - 32px)); height: min(520px, calc(100vh - 140px)); }
+.win.search input { width: 100%; min-height: 60px; padding: 0; background: none; border: 0; border-bottom: 2px solid var(--text); border-radius: 0; color: inherit; font: 400 2.4rem/1 'Commune', Impact, sans-serif; letter-spacing: .02em; }
+.results { margin-top: 8px; }
+.results [role='presentation'] { font-size: .75rem; color: var(--muted); padding: 12px 0 2px; }
+.results [role='option'] { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-height: 40px; padding: 6px 8px; cursor: pointer; }
+.results [role='option'] small { color: var(--muted); font-size: .75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%; }
+.results [role='option'][aria-selected='true'] { background: var(--text); color: var(--bg); }
+.results [role='option'][aria-selected='true'] small { color: var(--bg); }
+
+.ways2 li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 46px; border-bottom: 1px solid var(--faint); }
+.ways2 small { color: var(--muted); }
+.count dl { display: grid; grid-template-columns: 1fr auto; margin: 0; }
+.count dt, .count dd { margin: 0; padding: 7px 0; border-bottom: 1px solid var(--faint); }
+.win.count { width: 280px; }
+.motionsw { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 6px; background: none; border: 0; color: inherit; font: 400 .8125rem/1 'Fliege Mono', monospace; cursor: pointer; }
+.motionsw i { position: relative; width: 30px; height: 14px; border: 1px solid var(--text); }
+.motionsw i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 8px; background: var(--text); }
+.motionsw[aria-checked='true'] i::after { left: 16px; background: var(--accent); }
+.motionsw b { font-weight: 400; min-width: 2.2ch; color: var(--muted); }
+
+@media (min-width: 701px) { body.has-dock { padding-right: 56px; } body.has-dock .top { right: 0; } }
+@media (min-width: 701px) and (max-width: 900px) { .motionsw span, .top .themesw span { display: none; } .top { gap: 10px; } .top nav a { padding: 8px 6px; } }
+@media (max-width: 700px) {
+  .pdock { display: none; }
+  .hint, .ledge { display: none; }
+  .taskbar { display: grid !important; grid-template-columns: repeat(4, 1fr); }
+  .taskbar button { width: 100%; height: 60px; padding: 0; background: none; border: 0; border-left: 1px solid var(--faint); text-align: center; color: inherit; font: 400 .875rem 'Fliege Mono', monospace; }
+  .taskbar button:first-child { border-left: 0; }
+  .win, .win.chat, .win.search, .win.count { left: 0 !important; right: 0 !important; top: auto !important; bottom: calc(60px + env(safe-area-inset-bottom)) !important; width: 100%; height: auto; max-height: calc(100dvh - 140px); transform: none !important; clip-path: none; border-width: 1px 0 0; }
+  .win.chat { height: calc(100dvh - 160px); }
+  .win > header { cursor: default; touch-action: auto; }
+  .win .min { display: none; }
+  .cat, .cat canvas { width: 28px; height: 32px; }
+  .cat[hidden] { display: none; }
+  .sheet .elsewhere { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 12px; }
+  .sheet .elsewhere a, .sheet .elsewhere button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font: 400 .8125rem 'Fliege Mono', monospace; background: none; border: 1px solid var(--faint); color: inherit; border-bottom: 1px solid var(--faint); }
+}
+@media (prefers-reduced-motion: reduce) { .win { transition: none; } .think i { animation: none; } .ledge, .ri::after { transition: none; } }
+[data-motion='off'] .think i { animation: none; }
+@media print { .pdock, .cat, .ledge, .win, #field, .motionsw { display: none !important; } }

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Phone layout: three options (not deployed)</title>
+  <style>
+    @font-face { font-family: 'Fliege Mono'; src: url('fonts-test/fliege/FliegeMonoVF.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #111014; color: #F2EBD5; font: 400 14px/1.5 'Fliege Mono', ui-monospace, monospace; padding: 16px 20px 24px; }
+    h1 { font-weight: 400; font-size: 18px; line-height: 1.3; margin: 0 0 4px; }
+    p { margin: 0; color: #CDC2A1; max-width: 90ch; }
+    .bar { display: flex; gap: 6px; margin: 12px 0 16px; }
+    button { font: inherit; color: inherit; background: none; border: 1px solid #6a6354; border-radius: 0; padding: 8px 14px; cursor: pointer; }
+    button[aria-pressed='true'] { background: #F2EBD5; color: #111014; }
+    .row { display: flex; gap: 20px; flex-wrap: wrap; }
+    figure { margin: 0; width: calc(375px * var(--k, 1)); }
+    .hole { width: calc(375px * var(--k, 1)); height: calc(760px * var(--k, 1)); overflow: hidden; border: 1px solid #6a6354; }
+    iframe { width: 375px; height: 760px; border: 0; transform: scale(var(--k, 1)); transform-origin: 0 0; display: block; }
+    figcaption { padding-top: 8px; color: #CDC2A1; }
+    figcaption b { color: #F2EBD5; font-weight: 400; }
+    a { color: #FBCB2F; }
+  </style>
+</head>
+<body>
+  <h1>Phone layout: three options for the first screen</h1>
+  <p>Each frame is a working page at 375 by 760. Scroll inside it and tap Menu. The disc is a still picture. The list below the first screen, the top bar and the taskbar are the same in all three. Chat and Search are not built here.</p>
+  <div class="bar" role="group" aria-label="Theme">
+    <button type="button" data-t="dark" aria-pressed="false">Dark</button>
+    <button type="button" data-t="light" aria-pressed="true">Light</button>
+  </div>
+  <div class="row">
+    <figure><div class="hole"><iframe data-v="a" src="phone/screen.html?v=a&t=light" aria-label="Option A"></iframe></div><figcaption><b>A, stacked.</b> P4 over INZ, the biggest letters. <a href="phone/screen.html?v=a">Open alone</a></figcaption></figure>
+    <figure><div class="hole"><iframe data-v="b" src="phone/screen.html?v=b&t=light" aria-label="Option B"></iframe></div><figcaption><b>B, foot.</b> The disc first, the whole word under it. <a href="phone/screen.html?v=b">Open alone</a></figcaption></figure>
+    <figure><div class="hole"><iframe data-v="c" src="phone/screen.html?v=c&t=light" aria-label="Option C"></iframe></div><figcaption><b>C, banner.</b> Closest to the desktop, smallest letters. <a href="phone/screen.html?v=c">Open alone</a></figcaption></figure>
+  </div>
+  <script>
+    const fit = () => document.documentElement.style.setProperty('--k', Math.min(1, Math.max(0.4, (innerWidth - 80) / 3 / 375)).toFixed(3));
+    fit(); addEventListener('resize', fit);
+    document.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-t]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      document.querySelectorAll('iframe').forEach((f) => { f.src = `phone/screen.html?v=${f.dataset.v}&t=${b.dataset.t}`; });
+    }));
+  </script>
+</body>
+</html>

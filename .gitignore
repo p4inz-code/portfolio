@@ -34,3 +34,6 @@ references/images/
 references/sheets/
 references/sites/
 references/videos/
+
+# Rejected font candidate, kept local only for the specimen sheet. The two chosen faces are committed with their licences.
+demo/fonts-test/format1452/

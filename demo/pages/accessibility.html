@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Accessibility preview (not deployed)</title>
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="accessibility">
+  <main id="content" tabindex="-1">
+    <div class="doc-head"><h1>What's done, and what isn't yet.</h1><p>Target: WCAG 2.1 AA. What's below is a self-assessment, not an unverified compliance badge.</p></div>
+    <div class="doc">
+      <nav class="toc" aria-label="On this page"><ol><li><a href="#s1">What's implemented</a></li><li><a href="#s2">Known gaps</a></li></ol></nav>
+      <article><h2 id="s1">What's implemented</h2><ul><li>Semantic landmarks throughout: <code>&lt;header&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;footer&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;article&gt;</code>.</li><li>Skip-to-content link (first tab-stop, becomes visible on focus).</li><li>Visible <code>:focus-visible</code> ring site-wide (2px purple-bright outline).</li><li>All interactive elements keyboard-reachable. Command palette (⌘K) fully keyboard-driven.</li><li>Every image has real alt text: no decorative placeholders on meaningful images.</li><li><code>prefers-reduced-motion</code> honored: all animations collapse to instant on request.</li><li>The site opens in the light theme on a first visit, and the theme toggle (dark or light) persists via localStorage.</li><li>Contrast ratios: WCAG AA at every text/background pairing in both light and dark themes.</li><li>Text remains readable and layout intact at 200% zoom.</li></ul><h2 id="s2">Known gaps</h2><ul><li>Not independently audited yet: no external accessibility review has been performed. This is a self-assessment.</li><li>Some screenshots on case-study pages have descriptive alt text but no long-description transcript for complex visuals (e.g., the Kanvaz board view). Planned addition.</li><li>The theme-boot inline script runs before first paint and can't be gated by <code>prefers-reduced-motion</code>; the theme switch itself is instant regardless of user preference (no animation applied).</li></ul><p>Last reviewed: v5.0-alpha migration (2026-08-09). If you find something broken, email <a class="link" href="mailto:atharva.patil.cg@gmail.com">atharva.patil.cg@gmail.com</a>.</p></article>
+    </div>
+  </main>
+  <script src="../palettes2.js"></script>
+  <script src="shell.js"></script>
+</body>
+</html>

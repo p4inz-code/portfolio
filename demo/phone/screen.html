@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#281155">
+  <title>Phone layout preview (not deployed)</title>
+  <link rel="stylesheet" href="phone.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the written content</a>
+
+  <header class="top">
+    <a class="mark" href="#content">P4INZ</a>
+    <button type="button" class="themesw" id="theme" role="switch" aria-checked="true"><span>Dark</span><i aria-hidden="true"></i><b>On</b></button>
+  </header>
+
+  <main id="content" tabindex="-1">
+    <section class="hero" aria-labelledby="h1">
+      <div class="art" id="art" aria-hidden="true">
+        <div class="word" id="word"></div>
+        <img class="disc" src="disc-cut.png" alt="" width="406" height="406">
+      </div>
+      <h1 id="h1" class="plate">I identify unmet needs in software and turn them into products.</h1>
+    </section>
+
+    <section class="work" aria-labelledby="h2">
+      <h2 id="h2">Selected work</h2>
+      <ol id="list"></ol>
+    </section>
+  </main>
+
+  <div class="sheet" id="sheet" hidden>
+    <nav aria-label="Main">
+      <a href="../pages/work.html">Work</a>
+      <a href="../pages/3d.html">3D and VFX</a>
+      <a href="../pages/about.html">About and Resume</a>
+      <a href="../pages/status.html">Status</a>
+      <a href="../pages/contact.html">Contact</a>
+    </nav>
+  </div>
+
+  <footer class="taskbar">
+    <button type="button" id="menu" aria-expanded="false" aria-controls="sheet">Menu</button>
+    <button type="button" data-later="Chat">Chat</button>
+    <button type="button" data-later="Search">Search</button>
+  </footer>
+  <p id="live" class="note" role="status"></p>
+
+  <script src="../palettes2.js"></script>
+  <script src="phone.js"></script>
+</body>
+</html>

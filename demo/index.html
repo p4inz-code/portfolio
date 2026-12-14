@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Prototype 01: palette and curtain (not deployed)</title>
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Prototype controls. These are for the owner's review and are not part of the design. -->
+  <aside class="proto" aria-label="Prototype controls">
+    <div class="proto-row">
+      <span class="proto-tag">Prototype 01</span>
+      <span class="proto-group" role="group" aria-label="Palette">
+        <span class="proto-label">Palette</span>
+        <span id="paletteButtons" class="proto-buttons"></span>
+      </span>
+    </div>
+    <div class="proto-row">
+      <span class="proto-group" role="group" aria-label="Theme">
+        <span class="proto-label">Theme</span>
+        <span class="proto-buttons">
+          <button type="button" class="pbtn" data-theme-set="light" aria-pressed="true">Light</button>
+          <button type="button" class="pbtn" data-theme-set="dark" aria-pressed="false">Dark</button>
+        </span>
+      </span>
+      <span class="proto-group" role="group" aria-label="Hand style">
+        <span class="proto-label">Hand</span>
+        <span id="handButtons" class="proto-buttons"></span>
+      </span>
+      <span class="proto-group" role="group" aria-label="Curtain">
+        <span class="proto-label">Curtain</span>
+        <span class="proto-buttons">
+          <button type="button" class="pbtn" id="replay">Replay</button>
+          <button type="button" class="pbtn" id="slow" aria-pressed="false">Slow, 3 s</button>
+          <button type="button" class="pbtn" id="reduce" aria-pressed="false">Pretend reduce motion</button>
+        </span>
+      </span>
+    </div>
+    <p class="proto-hint">While the curtain plays: move the mouse or drag a finger to take over. Click, tap or press Esc to skip it.</p>
+  </aside>
+
+  <!-- The app shell, title bar only. Placeholder content. -->
+  <header class="title" role="banner">
+    <a class="mark" href="#main" aria-label="P4inz, home">P4INZ</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#work">3D and VFX</a></li>
+        <li><a href="#work">About and Resume</a></li>
+        <li><a href="#work">Status</a></li>
+        <li><a href="#work">Contact</a></li>
+      </ul>
+    </nav>
+    <span class="switches" aria-label="Site switches (not working in this prototype)">
+      <span class="switch" aria-hidden="true">Theme</span>
+      <span class="switch" aria-hidden="true">Sound</span>
+    </span>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="h1">
+      <span class="giant" aria-hidden="true">P4INZ</span>
+      <figure class="portrait">
+        <img src="03/disc.png" alt="" width="460" height="460">
+        <figcaption>Placeholder. The real hero is the studio logo disc, built from particles.</figcaption>
+      </figure>
+      <div class="hero-copy">
+        <p class="eyebrow">P4inz Interactive Labs</p>
+        <h1 id="h1">I identify unmet needs in software and turn them into products.</h1>
+        <p class="lede">The words are the live site's hero sentence, with the italics dropped.</p>
+      </div>
+    </section>
+
+    <section id="work" class="work" aria-labelledby="h2">
+      <h2 id="h2">Projects</h2>
+      <div class="work-grid">
+        <ol class="index" aria-label="Project index">
+          <li><a href="#work" aria-current="true"><span class="n">01</span>Kanvaz</a></li>
+          <li><a href="#work"><span class="n">02</span>Pursue OS</a></li>
+          <li><a href="#work"><span class="n">03</span>Project Ascent</a></li>
+          <li><a href="#work"><span class="n">04</span>Painz Browser</a></li>
+          <li><a href="#work"><span class="n">05</span>MINK</a></li>
+        </ol>
+        <div class="panel" role="img" aria-label="Placeholder for the 3D desk panel">
+          <span>3D desk panel<br><small>placeholder, phones get a still</small></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec" aria-labelledby="h3">
+      <h2 id="h3">This palette, measured</h2>
+      <p id="blurb" class="blurb"></p>
+      <div id="swatches" class="swatches"></div>
+      <table class="contrast">
+        <caption>Contrast on the page background, <span id="modeName">light</span> mode (WCAG asks for 4.5 or more on text)</caption>
+        <thead><tr><th scope="col">Role</th><th scope="col">Colour</th><th scope="col">Ratio</th><th scope="col">Sample</th></tr></thead>
+        <tbody id="contrastRows"></tbody>
+      </table>
+      <p id="evidence" class="evidence"></p>
+    </section>
+
+    <section class="check" aria-labelledby="h4">
+      <h2 id="h4">What is real here and what is a placeholder</h2>
+      <div class="check-grid">
+        <div>
+          <h3>Real</h3>
+          <ul>
+            <li>The five palettes, their dark and light colours and the contrast numbers, from the palette study.</li>
+            <li>The curtain timing (about 1.5 s), the take over by cursor or finger, the skip, and the reduce motion behaviour.</li>
+            <li>The page text is readable and reachable by keyboard behind the curtain from the first frame.</li>
+            <li>The hero sentence and the five project names.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Placeholder</h3>
+          <ul>
+            <li>The giant word uses a system condensed face. The real face comes from a specimen sheet.</li>
+            <li>The photo is not cut out and not a point cloud yet.</li>
+            <li>The 3D desk panel is an empty box.</li>
+            <li>The hands are one shared drawing in four renderings. The 3D, photo and silhouette versions are stand-ins for the real thing.</li>
+            <li>The title bar switches do not work. Sound is not included.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <canvas id="curtain" aria-hidden="true"></canvas>
+  <div id="hand" aria-hidden="true"></div>
+  <p id="live" class="sr" role="status" aria-live="polite"></p>
+
+  <script src="palettes.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

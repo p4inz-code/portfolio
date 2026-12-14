@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Typeface test: three rare open faces on Violet and Saffron (not deployed)</title>
+  <style>
+    @font-face { font-family: 'Commune'; src: url('fonts-test/commune/Commune-Nuit_Debout_web.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+    @font-face { font-family: 'Format 1452'; src: url('fonts-test/format1452/format_1452-webfont.woff') format('woff'); font-weight: 400; font-style: normal; font-display: swap; }
+    @font-face { font-family: 'Fliege Mono'; src: url('fonts-test/fliege/FliegeMonoVF.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+    :root { --bg: #281155; --s1: #301B60; --s2: #3A276C; --text: #F2EBD5; --muted: #CDC2A1; --faint: #AC9F74; --accent: #FBCB2F; --accent2: #C19FE9; }
+    html[data-theme='light'] { --bg: #F9F2D8; --s1: #EDE7CD; --s2: #DFD9BF; --text: #180D32; --muted: #443E62; --faint: #5E577B; --accent: #5A33A8; --accent2: #7A5200; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 400 1rem/1.55 'Format 1452', system-ui, sans-serif; -webkit-font-smoothing: antialiased; font-synthesis-weight: none; }
+    h1, h2, h3, p, ul { margin: 0; padding: 0; }
+    ul { list-style: none; }
+    main { max-width: 1320px; margin: 0 auto; padding: 24px 28px 90px; }
+    .top { display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; border-bottom: 1px solid var(--s2); padding-bottom: 14px; margin-bottom: 8px; }
+    .top h1 { font: 400 1.5rem/1.2 'Format 1452', sans-serif; text-wrap: balance; }
+    .top button { font: 400 0.8125rem/1 'Fliege Mono', monospace; color: var(--text); background: none; border: 1px solid var(--faint); padding: 6px 10px; cursor: pointer; border-radius: 0; }
+    .top button[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .top button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    section { border-bottom: 1px solid var(--s2); padding: 26px 0 30px; }
+    .meta { display: grid; grid-template-columns: 220px 1fr; gap: 20px; font: 400 0.8125rem/1.5 'Fliege Mono', monospace; color: var(--muted); margin-bottom: 14px; }
+    .meta b { font-weight: 400; color: var(--text); }
+    .giant { font: 400 clamp(9rem, 30vw, 26rem)/.82 'Commune', sans-serif; color: var(--accent2); white-space: nowrap; overflow: hidden; letter-spacing: -.01em; }
+    .chap { font: 400 clamp(2.4rem, 7vw, 6rem)/.95 'Commune', sans-serif; letter-spacing: -.01em; margin-top: 10px; }
+    .chap span { color: var(--accent); }
+    .read { max-width: 62ch; font-size: 1.0625rem; text-wrap: pretty; color: var(--text); }
+    .read + .read { margin-top: 10px; color: var(--muted); font-size: .9375rem; }
+    .num { font: 400 1.5rem/1.3 'Fliege Mono', monospace; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+    .small { font: 400 .75rem/1.5 'Fliege Mono', monospace; color: var(--muted); }
+    .sample-h { font: 400 clamp(1.5rem, 2.6vw, 2.4rem)/1.15 'Format 1452', sans-serif; letter-spacing: -.015em; text-wrap: balance; max-width: 22ch; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 18px; }
+    @media (max-width: 900px) { .meta, .row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>Three rare open faces, tested on Violet and Saffron</h1>
+    <button type="button" data-t="dark" aria-pressed="true">Dark</button>
+    <button type="button" data-t="light" aria-pressed="false">Light</button>
+  </div>
+
+  <section aria-labelledby="a">
+    <div class="meta"><b id="a">Commune Nuit Debout</b><span>For the giant word and the chapter names. Velvetyne, SIL OFL 1.1, web file 22 KB. Wood poster letters, drawn without optical correction.</span></div>
+    <div class="giant" aria-hidden="true">P4INZ</div>
+    <div class="chap">Kanvaz <span>Pursue OS</span> Project Ascent</div>
+    <div class="chap">Painz Browser <span>MINK</span> 0123456789</div>
+  </section>
+
+  <section aria-labelledby="b">
+    <div class="meta"><b id="b">Format 1452</b><span>For reading and the interface. Velvetyne, SIL OFL 1.1, web file 15 KB. A DIN like face built from modules.</span></div>
+    <h2 class="sample-h">I identify unmet needs in software and turn them into products.</h2>
+    <div class="row">
+      <div><p class="read">Kanvaz is a free, open-source, offline reference board for VFX and 3D artists. Drop in images, GIFs, video, audio, PDFs, PureRef boards and live 3D models.</p><p class="read">Painz Browser is pre-release. There is no download and no tagged release yet.</p></div>
+      <div><p class="read">The quick brown fox jumps over the lazy dog. 0123456789. “Quotes”, an en dash 12–14, and an ellipsis…</p><p class="read">Small text at 15 pixels keeps its weight at 400, so nothing is faked bold.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="c">
+    <div class="meta"><b id="c">Fliege Mono</b><span>For readouts, versions and numbers. Pavel Laptev, SIL OFL 1.1, variable font 34 KB. Lowercase ascenders are slightly taller than the capitals.</span></div>
+    <div class="row">
+      <div><p class="num">60 fps · detail 100%</p><p class="num">camera z -12.4</p><p class="num">v5.65.0 · 3,640 tests</p></div>
+      <div><p class="small">Navi Mumbai, India · P4inz Interactive Labs</p><p class="small" style="font-weight:300">Light weight, a variable axis: 300</p><p class="small" style="font-weight:700">Bold weight, a variable axis: 700</p></div>
+    </div>
+  </section>
+</main>
+<script>
+  document.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => {
+    document.documentElement.dataset.theme = b.dataset.t;
+    document.querySelectorAll('[data-t]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+</script>
+</body>
+</html>

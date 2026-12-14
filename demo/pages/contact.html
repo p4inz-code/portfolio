@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Contact preview (not deployed)</title>
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="contact">
+  <main id="content" tabindex="-1">
+    <div class="c-split">
+      <div>
+        <h1>Talk to me</h1>
+        <p>I read every message myself and reply within 1 to 2 days. Freelance, collaboration, hiring or a security disclosure: it lands in my inbox.</p>
+        <ul class="ways">
+          <li><div><b>Email</b><span id="mail">atharva.patil.cg@gmail.com</span></div><button type="button" class="act" id="copy">Copy</button></li>
+          <li><div><b>Discord</b><span>p4inz</span></div><button type="button" class="act" id="copyd">Copy</button></li>
+          <li><div><b>GitHub</b><span>Open an issue on the project's repository</span></div><a class="act" href="https://github.com/p4inz-code">Open</a></li>
+          <li><div><b>Instagram</b><span>@atharva.patil.cg, direct message only if the others do not work</span></div><a class="act" href="https://instagram.com/atharva.patil.cg">Open</a></li>
+        </ul>
+        <p class="small" style="margin-top:16px">It is <span id="clock"></span> in Navi Mumbai.</p>
+      </div>
+
+      <form class="plate form" id="form" novalidate aria-labelledby="form-h">
+        <h2 id="form-h">A new message</h2>
+        <div class="starts" role="group" aria-label="Start with">
+          <button type="button" data-s="Product and web development">A product or site</button>
+          <button type="button" data-s="UI, UX and product design">Design</button>
+          <button type="button" data-s="3D, VFX and visualization">3D and VFX</button>
+          <button type="button" data-s="Security and privacy consulting">Security</button>
+          <button type="button" data-s="Something else">Just saying hi</button>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" aria-describedby="name-e"><span class="err" id="name-e"></span></div>
+          <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" aria-describedby="email-e"><span class="err" id="email-e"></span></div>
+        </div>
+        <div class="row2">
+          <div class="field" data-pick="service" data-label="Service" data-options="Product and web development|UI, UX and product design|Branding and visual identity|3D, VFX and visualization|Security and privacy consulting|Something else"></div>
+          <div class="field" data-pick="budget" data-label="Budget" data-options="Under $1k|$1k to $5k|$5k to $15k|$15k or more|Not sure yet"></div>
+        </div>
+        <div class="field"><label for="msg">Message</label><textarea id="msg" name="message" aria-describedby="msg-e"></textarea><span class="err" id="msg-e"></span></div>
+        <button type="submit" class="send">Send message</button>
+        <p class="small">This is a preview, so nothing is sent from here.</p>
+      </form>
+    </div>
+  </main>
+  <script src="../palettes2.js"></script>
+  <script src="shell.js"></script>
+  <script src="contact.js"></script>
+</body>
+</html>

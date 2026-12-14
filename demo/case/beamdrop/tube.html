@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>BeamDrop, direction A, the tube (prototype)</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    :root { --bg: #E6E9E7; --panel: #F2F4F2; --text: #111719; --muted: #353F42; --faint: #525D60; --accent: #73490A; --accent2: #0B5670; --body: #F2BE2C; --cap: #111719; }
+    :root[data-theme='dark'] { --bg: #10171A; --panel: #172125; --text: #EEF0EA; --muted: #B9C2C0; --faint: #929D9C; --accent: #F2BE2C; --accent2: #7CC6DC; --body: #F2BE2C; --cap: #EEF0EA; }
+    body { font: 400 1.0625rem/1.55 Bahnschrift, 'DIN Alternate', sans-serif; }
+    .run { --col: clamp(64px, 10vw, 150px); --pipe: 44px; position: relative; padding-left: var(--col); }
+    /* the tube: two rules and a collar now and then, the whole height of the page */
+    .tube { position: absolute; top: 40px; bottom: 120px; left: calc((var(--col) - var(--pipe)) / 2); width: var(--pipe); }
+    .tube svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .carrier { position: absolute; top: 0; left: 4px; width: calc(var(--pipe) - 8px); height: calc((var(--pipe) - 8px) * 4); will-change: transform; }
+    .carrier.send { transition: transform 900ms cubic-bezier(.3, 0, .2, 1); }
+    .station { position: relative; padding: clamp(40px, 6vw, 88px) clamp(16px, 4vw, 56px); border-bottom: 2px solid var(--text); }
+    .station::before { content: ''; position: absolute; top: calc(clamp(40px, 6vw, 88px) + 14px); left: calc(-1 * (var(--col) - var(--pipe)) / 2); width: calc((var(--col) - var(--pipe)) / 2 + clamp(16px, 4vw, 56px) - 12px); height: 2px; background: var(--text); }
+    h1 { font-size: clamp(3.6rem, 12vw, 11rem); line-height: .9; letter-spacing: -.01em; font-weight: 700; }
+    .lead { font-size: clamp(1.3rem, 2.4vw, 2rem); line-height: 1.3; max-width: 26ch; margin-top: 18px; }
+    .meta { color: var(--faint); margin-top: 14px; font-family: 'Cascadia Mono', Consolas, monospace; font-size: .875rem; }
+    .go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+    .btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 22px; border: 2px solid var(--text); text-decoration: none; background: none; font-weight: 600; }
+    .btn.main { background: var(--text); color: var(--bg); }
+    .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: clamp(20px, 4vw, 56px); align-items: start; }
+    h2 { font-size: clamp(2.4rem, 5vw, 4.4rem); line-height: 1; font-weight: 700; margin-bottom: 14px; }
+    .split p { max-width: 38ch; }
+    .mouth { border: 2px solid var(--text); background: var(--panel); padding: 12px; }
+    .mouth figcaption { font-family: 'Cascadia Mono', Consolas, monospace; font-size: .8125rem; color: var(--faint); padding-top: 10px; }
+    .mouth.phone { max-width: 320px; }
+    .pin { display: flex; gap: 10px; }
+    .pin span { width: clamp(56px, 9vw, 110px); aspect-ratio: 3 / 4; border: 2px solid var(--text); background: var(--panel); position: relative; }
+    .pin span::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: 18%; height: 4px; background: var(--text); }
+    .allow { min-height: 96px; min-width: min(360px, 100%); border: 2px solid var(--text); background: var(--body); color: #111719; font-size: 2.6rem; font-weight: 700; }
+    .allow[aria-pressed='true'] { background: none; color: var(--text); }
+    .state { margin-top: 14px; color: var(--accent); font-weight: 600; }
+    .gauge { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); border-top: 2px solid var(--text); }
+    .gauge div { padding: 20px 0; border-bottom: 2px solid var(--text); }
+    .gauge dt { font-size: clamp(3.6rem, 11vw, 9rem); line-height: .9; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .gauge dt small { font-size: .32em; margin-left: .2em; color: var(--accent2); }
+    .gauge dd { align-self: end; }
+    .gauge .row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+    .limits li { max-width: 62ch; padding: 14px 0; border-top: 1px solid var(--faint); }
+    @media (max-width: 800px) {
+      .run { --col: 40px; --pipe: 20px; }
+      .split, .gauge { grid-template-columns: minmax(0, 1fr); }
+      .station::before { display: none; }
+      .gauge dd { padding-top: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .carrier.send { transition: none; } }
+  </style>
+</head>
+<body data-proto="a">
+  <main id="content" tabindex="-1">
+    <div class="run">
+      <div class="tube" aria-hidden="true">
+        <svg preserveAspectRatio="none">
+          <defs><pattern id="collar" width="44" height="220" patternUnits="userSpaceOnUse"><rect x="-2" y="200" width="60" height="6" fill="var(--text)"/></pattern></defs>
+          <rect width="100%" height="100%" fill="url(#collar)"/>
+          <line x1="1" y1="0" x2="1" y2="100%" stroke="var(--text)" stroke-width="2"/>
+          <line x1="100%" y1="0" x2="100%" y2="100%" stroke="var(--text)" stroke-width="2"/>
+          <line x1="0" y1="1" x2="100%" y2="1" stroke="var(--text)" stroke-width="6"/>
+          <line x1="0" y1="100%" x2="100%" y2="100%" stroke="var(--text)" stroke-width="6"/>
+        </svg>
+        <div class="carrier" id="carrier">
+          <svg viewBox="0 0 36 144" preserveAspectRatio="none">
+            <rect x="2" y="16" width="32" height="112" fill="var(--body)"/>
+            <g stroke="#111719" stroke-width="2"><path d="M2 36H34M2 54H34M2 72H34M2 90H34M2 108H34"/><path d="M11 16V128M25 16V128" opacity=".5"/></g>
+            <path d="M0 6L6 0H30L36 6V20H0Z M0 124H36V138L30 144H6L0 138Z" fill="var(--cap)"/>
+          </svg>
+        </div>
+      </div>
+
+      <section class="station">
+        <h1>BeamDrop</h1>
+        <p class="lead">Send files to your phone over your own Wi-Fi. The phone installs nothing.</p>
+        <p class="meta">v4.0.1, 13 December 2026. Free and open source, GPL-3.0.</p>
+        <p class="go"><a class="btn main" href="https://github.com/p4inz-code/beamdrop/releases/latest">Download</a><a class="btn" href="https://github.com/p4inz-code/beamdrop">Read the source</a></p>
+      </section>
+
+      <section class="station split" aria-labelledby="s1">
+        <div><h2 id="s1">Add</h2><p>Drop files or folders on the window, even before a phone is connected. They wait there.</p></div>
+        <figure class="mouth"><img src="img/desktop.png" alt="BeamDrop desktop window with two shared items" width="1280" height="720"><figcaption>Desktop app, capture from v4.0.0</figcaption></figure>
+      </section>
+
+      <section class="station split" aria-labelledby="s2">
+        <div><h2 id="s2">Scan</h2><p>Point the phone camera at the QR code on the PC, or type the 4 digit PIN. It opens in Safari or Chrome.</p></div>
+        <div class="pin" role="img" aria-label="Four empty boxes for the PIN"><span></span><span></span><span></span><span></span></div>
+      </section>
+
+      <section class="station split" aria-labelledby="s3" id="gate">
+        <div><h2 id="s3">Allow</h2><p>Nothing connects until you say so on your PC. Try it: the carrier waits here until you press Allow.</p></div>
+        <div><button type="button" class="allow" id="allow" aria-pressed="false">Allow</button><p class="state" id="state" role="status">The carrier is waiting.</p></div>
+      </section>
+
+      <section class="station split" aria-labelledby="s4" id="receive">
+        <div><h2 id="s4">Receive</h2><p>Play video, read text, look at photos or download, all in the phone's browser. If Wi-Fi drops, a large upload resumes from the last finished part.</p></div>
+        <figure class="mouth phone"><img src="img/phone.png" alt="BeamDrop in a phone browser with a video and a folder ready" width="390" height="844"><figcaption>Phone browser, capture from v4.0.0</figcaption></figure>
+      </section>
+
+      <section class="station" aria-labelledby="g">
+        <h2 id="g">What the pipe holds</h2>
+        <dl class="gauge">
+          <div class="row"><dt>1<small>TB</small></dt><dd>The largest single file.</dd></div>
+          <div class="row"><dt>128<small>devices</small></dt><dd>Connected at the same time.</dd></div>
+          <div class="row"><dt>8<small>MB</small></dt><dd>Size of the parts a large upload is cut into, so it can resume.</dd></div>
+        </dl>
+      </section>
+
+      <section class="station" aria-labelledby="in">
+        <h2 id="in">It stays in the building</h2>
+        <p class="lead">Files go straight between your own devices. The only outside request is an optional update check on GitHub, and you can turn it off.</p>
+      </section>
+
+      <section class="station" aria-labelledby="lim">
+        <h2 id="lim">Before you install</h2>
+        <ul class="limits">
+          <li>Windows is tested on real hardware. The macOS build (Apple Silicon only) and the Linux builds are made automatically and still need testing.</li>
+          <li>College, hotel and cafe Wi-Fi often blocks devices from seeing each other. Use the Hotspot button to connect the phone to your PC.</li>
+          <li>Phone browsers do not play MKV or AVI on their own. Open them in VLC or download them.</li>
+        </ul>
+        <p class="go"><a class="btn main" href="https://github.com/p4inz-code/beamdrop/releases/latest">Download</a><a class="btn" href="https://p4inz-code.github.io/beamdrop/">Read the guide</a></p>
+      </section>
+    </div>
+  </main>
+  <script src="common.js"></script>
+  <script>
+    /* the carrier follows your reading; it cannot pass the Allow station until Allow is pressed */
+    const carrier = document.getElementById('carrier'), tube = carrier.parentElement;
+    const allow = document.getElementById('allow'), state = document.getElementById('state');
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let allowed = false, raf = 0;
+    const topIn = (el) => el.getBoundingClientRect().top - tube.getBoundingClientRect().top + 60;
+    function place() {
+      raf = 0;
+      const max = tube.clientHeight - carrier.offsetHeight;
+      let y = innerHeight * 0.45 - tube.getBoundingClientRect().top;
+      if (!allowed) y = Math.min(y, topIn(document.getElementById('gate')));
+      else if (still.matches) y = topIn(document.getElementById('receive'));
+      carrier.style.transform = `translateY(${Math.round(Math.max(0, Math.min(max, y)))}px)`;
+    }
+    const ask = () => { if (!raf) raf = requestAnimationFrame(place); };
+    addEventListener('scroll', () => { carrier.classList.remove('send'); ask(); }, { passive: true });
+    addEventListener('resize', ask);
+    addEventListener('load', ask);
+    allow.addEventListener('click', () => {
+      allowed = !allowed;
+      allow.setAttribute('aria-pressed', String(allowed)); allow.textContent = allowed ? 'Allowed' : 'Allow';
+      state.textContent = allowed ? 'Sent to the Receive station.' : 'The carrier is waiting.';
+      carrier.classList.add('send');
+      const max = tube.clientHeight - carrier.offsetHeight;
+      const y = allowed ? topIn(document.getElementById('receive')) : topIn(document.getElementById('gate'));
+      carrier.style.transform = `translateY(${Math.round(Math.min(max, y))}px)`;
+    });
+    place();
+  </script>
+</body>
+</html>
