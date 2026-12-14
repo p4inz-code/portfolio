@@ -5,17 +5,10 @@ Written 2026-12-14. Planning and design are done. This is the build. The owner w
 ## Start here: where things stand (2026-12-15, just after midnight IST)
 1. **v5.65.1 is live** and `main` is at 3047449.
 2. **The redesign is built as v6.0.0** on the local branch `redesign-build` (worktree `.claude/worktrees/redesign-build`). Since the first build: Kany, the meow and the sound switch removed; main page word is solid 3D that you fly through; the Shard cursor added with a rail switch (stored as `nb-pointer`). Builds, 45 tests pass. **Not pushed, not live, only on this PC.**
-3. **Do not push yet.** The owner answered "Changes first" (`demo/review/build-check-2026-12-15.txt`, word for word) and is giving changes in the build chat, including a bigger, better looking cursor. Only the build chat edits `redesign-build` until it says it is done.
-4. **Decided, still to be done unless the build shows it done:**
-   - Hide DownloadForge Pro from the site.
-   - Use the screenshots from the owner's own repositories for projects with no picture.
-   - BeamDrop: the owner will send a clean capture.
-   - DocFlow stays Paused, Veris stays Ready.
-   - Remove the name Obsidian Labs (this replaces the earlier choice to keep it).
-   - Old About sections stay out.
-   - Before it goes live: a plan for a full audit (information up to date, and plain human wording across the site). The wording pass skips the files written for AI to read (read as `llms.txt`, `llms-full.txt`, `ai.txt` and the like; confirm if unsure).
-   - Case studies come after everything else is live.
-   - No answer yet on whether the main page intro plays every visit.
+3. **Do not push yet.** The owner answered "Changes first" (`demo/review/build-check-2026-12-15.txt`). Changes go through the build chat; only it edits `redesign-build`.
+4. **As of commit 805c201 on `redesign-build`** (checked: 45 tests pass, `main` still 3047449): DownloadForge Pro hidden, Obsidian Labs gone from the site, About simpler, new main page and Work changes, bigger pointer.
+   - Waiting on the owner: a yes to download six screenshots from their repositories (about 1.1 MB); a clean BeamDrop capture; the audit plan in `docs/AUDIT_PLAN_2026-12.md` (that file is on `redesign-build`), mainly how much old changelog the Status page keeps.
+   - The audit is planned, not started. Case studies come after the site is live.
 5. **Not checked:** a real phone, iPhone Safari, a screen reader, speed on a slow computer, the live contact form.
 6. **After it is live:** check the live pages and the contact form, then the content audit the owner asked for (what should and should not be on the site), then the case study designs.
 7. **If you are a new chat:** read this block, then the list under "Read first". The build chat is "Build the approved redesign"; send it changes rather than starting over.
