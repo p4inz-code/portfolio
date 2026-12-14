@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Pick every project's status (not deployed)</title>
+  <link rel="stylesheet" href="../pages/pages.css">
+  <style>
+    :root { --top: 0px; }
+    body { padding-bottom: 96px; }
+    .head { padding: 24px var(--side) 8px; }
+    .head h1 { font: 400 clamp(2.6rem, 6vw, 4.6rem)/.95 'Commune', Impact, sans-serif; margin-bottom: 8px; }
+    .list { padding: 8px var(--side); border-top: 2px solid var(--text); }
+    .row { display: grid; grid-template-columns: minmax(190px, 1.1fr) minmax(0, 2fr) auto; gap: 8px 20px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--faint); }
+    .row b { display: block; font: 400 1.8rem/1 'Commune', Impact, sans-serif; letter-spacing: .02em; }
+    .row small { color: var(--muted); font-size: .8125rem; }
+    .set { display: flex; flex-wrap: wrap; gap: 4px; }
+    .set button, .flags button, #copy { min-height: 44px; padding: 0 12px; background: var(--bg); border: 1px solid var(--faint); font-size: .875rem; }
+    button[aria-pressed='true'] { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .say { grid-column: 2 / -1; min-height: 44px; padding: 0 12px; background: var(--bg); border: 1px solid var(--text); font: inherit; font-size: .875rem; }
+    .say[hidden] { display: none; }
+    .notes { display: block; width: calc(100% - 2 * var(--side)); margin: 8px var(--side); min-height: 96px; resize: vertical; padding: 12px; background: var(--bg); border: 1px solid var(--text); font: inherit; }
+    .lab { display: block; margin: 20px var(--side) 0; }
+    .flags { display: flex; gap: 4px; }
+    .flags button { min-width: 96px; }
+    .foot2 { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 12px var(--side); background: var(--bg); border-top: 2px solid var(--text); }
+    #copy { background: var(--text); color: var(--bg); }
+    #out { width: calc(100% - 2 * var(--side)); margin: 16px var(--side); min-height: 160px; resize: vertical; padding: 12px; background: var(--s1); border: 1px solid var(--faint); font: inherit; font-size: .8125rem; }
+    @media (max-width: 800px) { .row { grid-template-columns: minmax(0, 1fr); } .say { grid-column: 1; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="head">
+      <h1>Every project's status</h1>
+      <p>My suggestions are already selected, taken from GitHub on 14 December 2026. Change what is wrong. Press Custom to answer in your own words. Choose up to five for the main page in order, then press Copy and paste it to me.</p>
+      <p><b>Ready</b> you can use it today. <b>Beta</b> it works but is rough or being tested. <b>Building</b> nothing to download yet. <b>Paused</b> not being worked on. <b>Soon</b> announced only. <b>Hide</b> leave it off the site. <b>Custom</b> say it your way.</p>
+    </div>
+    <div class="list" id="list"></div>
+    <label class="lab" for="notes">Anything else you want to say</label>
+    <textarea class="notes" id="notes"></textarea>
+    <textarea id="out" readonly aria-label="Your choices as text"></textarea>
+  </main>
+  <div class="foot2"><button type="button" id="copy">Copy my choices</button><span id="count" role="status"></span></div>
+  <script>
+    /* [name, suggested status, what GitHub shows, main page rank (0 none), on the site today] */
+    const DATA = [
+      ['Kanvaz', 'Ready', 'v9.9.13, 13 Dec (site still says v9.9.7)', 1, 1], ['BeamDrop', 'Ready', 'v4.0.1, 13 Dec', 2, 0], ['MINK', 'Ready', 'v1.0.5, 22 Nov', 3, 1],
+      ['Pursue OS', 'Beta', 'No release tag. Site says V1 Beta, hardware testing', 4, 1], ['Project Ascent', 'Building', 'v0.18.0, 18 Nov. Site says redesign in development', 5, 1],
+      ['Kinoz', 'Beta', 'v0.5.1, 13 Dec. Media player', 0, 0], ['Repose Vault', 'Ready', 'v1.0.8, 6 Dec. Is this the site\'s Painfree Vault?', 0, 0],
+      ['TextRepairo', 'Beta', 'v0.2.1, 13 Nov. Offline text fixer', 0, 0], ['Nexus', 'Ready', 'v10.12.5, 23 Aug', 0, 1], ['Painz Browser', 'Building', 'No release yet', 0, 1],
+      ['Mission OS', 'Paused', 'No release tag. Site says on hold', 0, 1], ['Veris', 'Ready', 'v1.2.1, 25 Sep. Site says maintenance', 0, 1], ['Obscura', 'Ready', 'v1.0.0, 26 Jul', 0, 1],
+      ['Glint', 'Ready', 'v1.1.0, 20 Aug', 0, 1], ['CrossPort', 'Ready', 'v1.1.2, 30 Sep', 0, 1], ['Kanvaz Mini', 'Ready', 'v0.2.0, 10 Nov', 0, 1],
+      ['DRAFT', 'Paused', 'v0.1.0, 9 Sep. Site says on hold', 0, 1], ['Outlinedesk', 'Beta', 'Site says release candidate v1.6.0', 0, 1], ['Ropework', 'Beta', 'Site says private beta', 0, 1],
+      ['Painfree Vault', 'Soon', 'Site says coming soon', 0, 1], ['3D Ref Skills', 'Ready', 'Site says v3.0.0', 0, 1], ['Reference Engineering', 'Ready', 'Live library', 0, 1],
+      ['DownloadForge Pro', 'Ready', 'v1.3.3, 27 Nov. Video downloader extension', 0, 0], ['VelvetGlass', 'Ready', 'v1.7.0, 5 Dec. Chrome theme suite', 0, 0], ['repo-map', 'Ready', 'v2.2.0, 5 Jul. Repository overviews', 0, 0],
+      ['Skyprism', 'Building', 'No release. Browser game', 0, 0], ['DocFlow', 'Beta', 'No release. Offline PDF editor, awaiting testing', 0, 0], ['P4inz (Discord bot)', 'Building', 'No release', 0, 0],
+      ['AniFX Fest 2026', 'Ready', 'Event website, live', 0, 1], ['Kalasadhana Academy', 'Ready', 'Client website, live', 0, 1],
+    ];
+    const STATES = ['Ready', 'Beta', 'Building', 'Paused', 'Soon', 'Hide', 'Custom'];
+    const pick = DATA.map((d) => d[1]);
+    const chosen = DATA.map((d, i) => [d[3], i]).filter(([r]) => r).sort((a, b) => a[0] - b[0]).map(([, i]) => i);
+    const list = document.getElementById('list');
+    list.innerHTML = DATA.map(([name, , fact, , live], i) => `<div class="row" role="group" aria-label="${name}">
+      <div><b>${name}</b><small>${fact}.${live ? '' : ' Not on the site yet.'}</small></div>
+      <div class="set">${STATES.map((s) => `<button type="button" data-i="${i}" data-s="${s}">${s}</button>`).join('')}</div>
+      <div class="flags"><button type="button" data-top="${i}">Main page</button></div>
+      <input class="say" data-say="${i}" aria-label="${name}, in your own words" placeholder="Your words for ${name}" hidden></div>`).join('');
+    /* keep the choices if the page is reloaded */
+    const said = DATA.map(() => ''), notes = document.getElementById('notes');
+    try {
+      const kept = JSON.parse(localStorage.getItem('p4inz-status-picks') || 'null');
+      if (kept) { kept.pick.forEach((v, i) => { pick[i] = v; }); kept.said.forEach((v, i) => { said[i] = v; }); chosen.splice(0, chosen.length, ...kept.chosen); notes.value = kept.notes; }
+    } catch (e) { /* storage not available */ }
+    function draw() {
+      list.querySelectorAll('[data-s]').forEach((b) => b.setAttribute('aria-pressed', String(pick[+b.dataset.i] === b.dataset.s)));
+      list.querySelectorAll('[data-top]').forEach((b) => { const r = chosen.indexOf(+b.dataset.top); b.setAttribute('aria-pressed', String(r >= 0)); b.textContent = r >= 0 ? `Main, ${r + 1}` : 'Main page'; });
+      list.querySelectorAll('[data-say]').forEach((f) => { const i = +f.dataset.say; f.hidden = pick[i] !== 'Custom'; if (f.value !== said[i]) f.value = said[i]; });
+      document.getElementById('count').textContent = `${chosen.length} of 5 chosen for the main page`;
+      try { localStorage.setItem('p4inz-status-picks', JSON.stringify({ pick, said, chosen, notes: notes.value })); } catch (e) { /* storage not available */ }
+      document.getElementById('out').value = 'MY CHOICES\nMain page: ' + (chosen.map((i, n) => `${n + 1}. ${DATA[i][0]}`).join(', ') || 'none') + '\n' + DATA.map((d, i) => `${d[0]}: ${pick[i] === 'Custom' ? 'Custom, "' + said[i] + '"' : pick[i]}`).join('\n') + (notes.value.trim() ? '\nNotes: ' + notes.value.trim() : '');
+    }
+    list.addEventListener('click', (e) => {
+      const s = e.target.closest('[data-s]'), m = e.target.closest('[data-top]');
+      if (s) pick[+s.dataset.i] = s.dataset.s;
+      if (s && s.dataset.s === 'Custom') setTimeout(() => list.querySelector(`[data-say="${s.dataset.i}"]`).focus(), 0);
+      if (m) {
+        const i = +m.dataset.top, at = chosen.indexOf(i);
+        if (at >= 0) chosen.splice(at, 1); else if (chosen.length < 5) chosen.push(i); else { document.getElementById('count').textContent = 'Five are chosen. Remove one first.'; return; }
+      }
+      draw();
+    });
+    list.addEventListener('input', (e) => { const f = e.target.closest('[data-say]'); if (f) { said[+f.dataset.say] = f.value; draw(); } });
+    notes.addEventListener('input', draw);
+    document.getElementById('copy').addEventListener('click', () => {
+      const out = document.getElementById('out');
+      navigator.clipboard.writeText(out.value).then(() => { document.getElementById('count').textContent = 'Copied. Paste it into the chat.'; }, () => { out.select(); document.getElementById('count').textContent = 'Select the text above and copy it.'; });
+    });
+    draw();
+  </script>
+</body>
+</html>
