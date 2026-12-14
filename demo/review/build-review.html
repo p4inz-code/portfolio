@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v6.0.0 check before it goes live</title>
+<style>
+  body { margin: 0; background: #F9F2D8; color: #180D32; font: 15px/1.6 ui-monospace, Consolas, monospace; padding: 24px 16px 120px; }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font: 700 26px/1.2 'Arial Narrow', Impact, sans-serif; }
+  section { border-top: 1px solid #180D32; padding: 18px 0; }
+  h2 { font-size: 15px; margin: 0 0 4px; }
+  p { margin: 0 0 10px; color: #443E62; }
+  .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { font: inherit; color: inherit; background: none; border: 1px solid #180D32; border-radius: 0; padding: 8px 14px; cursor: pointer; }
+  button[aria-pressed='true'] { background: #180D32; color: #F9F2D8; }
+  button:focus-visible, textarea:focus-visible { outline: 2px solid #7444C6; outline-offset: 2px; }
+  textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; min-height: 40px; background: transparent; border: 1px solid #5E577B; border-radius: 0; color: inherit; font: inherit; padding: 8px; resize: vertical; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: #180D32; color: #F9F2D8; padding: 12px 16px; display: flex; gap: 16px; align-items: center; justify-content: center; }
+  .bar button { border-color: #F9F2D8; }
+</style>
+</head>
+<body>
+<main>
+  <h1>v6.0.0: check it, answer, copy, paste into the chat</h1>
+  <p>Nothing is live yet. The first option on each line is my pick.</p>
+  <div id="q"></div>
+</main>
+<div class="bar"><button type="button" id="copy">Copy my answers</button><span id="said" role="status"></span></div>
+<script>
+const Q = [
+  ['Put it live', 'After you have looked at the built site.', ['Changes first', 'Push it to main']],
+  ['DownloadForge Pro', 'Its README also describes ripping 3D models from web pages and decrypting streams. The site only says it downloads videos and records streams.', ['Keep it, keep the short words', 'Hide it from the site']],
+  ['Pictures for projects with none', 'Many projects show a plain name cover in the library. Several of your repositories have screenshots in them.', ['Use the screenshots from my repositories', 'I will take new captures', 'Keep the name covers']],
+  ['BeamDrop picture', 'The capture shows the warning "VPN adapter (Tailscale) detected" and an "Updated to v4.0.0" banner.', ['I will send a clean capture', 'Keep this one']],
+  ['DocFlow', 'Listed as Paused, as your status list says. An old note in the code said it was discontinued.', ['Keep as Paused', 'Hide it']],
+  ['Veris', 'Shows Ready. Its own README says maintenance only.', ['Keep Ready', 'Show Paused']],
+  ['Obsidian Labs', 'The earlier studio name is still in the About ship log and the machine files.', ['Keep it', 'Remove it']],
+  ['Old About sections', 'The new board leaves out the stack reasons, the numbers for investors and the list of old handles.', ['Leave them out', 'Bring some back (say which)']],
+  ['Case study pages', 'They keep the old header and fonts, so the look changes when a visitor opens one.', ['Fine until they are redone', 'Give them the new header now']],
+  ['Main page intro', 'The hand tearing the curtain plays on every visit to the main page.', ['Once per visit', 'Every time, as now']],
+  ['Anything else', 'Wrong words, odd motion, spacing, the cursor.', []],
+];
+const box = document.getElementById('q'), picked = [];
+Q.forEach(([title, note, options], i) => {
+  const s = document.createElement('section');
+  s.innerHTML = `<h2>${i + 1}. ${title}</h2><p></p><div class="opts" role="group" aria-label="${title}"></div><textarea aria-label="${title}: your own words" placeholder="Your own words"></textarea>`;
+  s.querySelector('p').textContent = note;
+  options.forEach((o) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = o; b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; s.querySelectorAll('.opts button').forEach((x) => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', String(on)); picked[i] = on ? o : ''; };
+    s.querySelector('.opts').appendChild(b);
+  });
+  box.appendChild(s);
+});
+document.getElementById('copy').onclick = () => {
+  const text = 'MY BUILD CHECK\n' + Q.map(([t], i) => `${t}: ${[picked[i], box.children[i].querySelector('textarea').value.trim()].filter(Boolean).join('. ') || 'no answer'}`).join('\n');
+  const done = (ok) => { document.getElementById('said').textContent = ok ? 'Copied.' : 'Could not copy. Select the text below.'; if (!ok) { const a = document.createElement('textarea'); a.value = text; a.rows = 14; box.appendChild(a); a.select(); } };
+  navigator.clipboard.writeText(text).then(() => done(true), () => done(false));
+};
+</script>
+</body>
+</html>

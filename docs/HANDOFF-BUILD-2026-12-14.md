@@ -2,12 +2,14 @@
 
 Written 2026-12-14. Planning and design are done. This is the build. The owner wants it finished tonight.
 
-## Start here: where things stand (2026-12-14, about 11:45pm IST)
+## Start here: where things stand (2026-12-15, just after midnight IST)
 1. **v5.65.1 is live** and `main` is at 3047449.
-2. **The build has not produced any code yet.** It stopped at the usage limit. Its worktree is `.claude/worktrees/redesign-build`, branch `redesign-build`, still clean at 3047449. Keep building there, never by switching branches in the main folder.
-3. **Waiting on the owner:** the cursor pick. They try it at `/demo/cursor/try.html` and paste a text headed `MY CURSOR`. Plan: `docs/CURSOR_PLAN.md`. Build everything else meanwhile.
-4. **Preview server:** `redesign-demo` in `.claude/launch.json`, port 4340. It does not survive a restart.
-5. **If you are a new chat:** read this file, then the list under "Read first". Ask the owner nothing that is already answered here.
+2. **The redesign is built as v6.0.0** on the local branch `redesign-build` (7 commits, tip 1626fa3, worktree `.claude/worktrees/redesign-build`). Not pushed, not live, and it exists only on this PC. 45 tests pass.
+3. **To look at it:** `node .claude/worktrees/redesign-build/portfolio-v5/tools/preview-built.mjs`, then http://127.0.0.1:4350.
+4. **Waiting on the owner:** (a) checking the built site and the questions in `demo/review/build-review.html` (answers come back headed `MY BUILD CHECK`), (b) the cursor pick (`MY CURSOR`, see `docs/CURSOR_PLAN.md`). `main` moves only when they say so.
+5. **Not checked:** a real phone, iPhone Safari, a screen reader, speed on a slow computer, the live contact form, how the meow sounds.
+6. **Left for later:** the cat, case study designs (they still have the old header and fonts).
+7. **If you are a new chat:** read this block, then the list under "Read first". The build chat is "Build the approved redesign"; send it changes rather than starting over.
 
 ## The job
 Build the approved previews in `demo/` into the real Astro site (`portfolio-v5/`) on a new branch made from `origin/main`. **Do not push to `main`.** Show the owner the built version first; it goes live on their word. Case study pages keep their current design.
