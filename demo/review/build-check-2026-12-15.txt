@@ -1,0 +1,14 @@
+The owner's answers on the built v6.0.0, pasted 15 December 2026, word for word.
+
+MY BUILD CHECK
+Put it live: Changes first
+DownloadForge Pro: Hide it from the site
+Pictures for projects with none: Use the screenshots from my repositories
+BeamDrop picture: I will send a clean capture
+DocFlow: Keep as Paused
+Veris: Keep Ready
+Obsidian Labs: Remove it
+Old About sections: Leave them out. what will be better tell?
+Case study pages: we  will come to case studies once other thing are done and pushed and live
+Main page intro: no answer
+Anything else: plan a full audit for info update + humanized wording everywherein site wide excluding the docs ai will read
