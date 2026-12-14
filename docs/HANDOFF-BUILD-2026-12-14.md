@@ -4,11 +4,11 @@ Written 2026-12-14. Planning and design are done. This is the build. The owner w
 
 ## Start here: where things stand (2026-12-15, just after midnight IST)
 1. **v5.65.1 is live** and `main` is at 3047449.
-2. **The redesign is built as v6.0.0** on the local branch `redesign-build` (7 commits, tip 1626fa3, worktree `.claude/worktrees/redesign-build`). Not pushed, not live, and it exists only on this PC. 45 tests pass.
-3. **To look at it:** `node .claude/worktrees/redesign-build/portfolio-v5/tools/preview-built.mjs`, then http://127.0.0.1:4350.
-4. **Waiting on the owner:** (a) they are reviewing the build in the build chat (main page word is now solid 3D that you fly through, no turn), (b) OK on the refined Shard cursor (`MY SHARD`, see `docs/CURSOR_PLAN.md`; they picked Shard, no spark). `main` moves only when they say so.
+2. **The redesign is built as v6.0.0** on the local branch `redesign-build` (worktree `.claude/worktrees/redesign-build`). Since the first build: Kany, the meow and the sound switch removed; main page word is solid 3D that you fly through; the Shard cursor added with a rail switch (stored as `nb-pointer`). Builds, 45 tests pass. **Not pushed, not live, only on this PC.**
+3. **The owner passed it** on 15 December ("ok passed implement and log it and finish it").
+4. **Next: their word to push `redesign-build` to `main`.** That was not said yet. Before it, the open questions in `demo/review/build-review.html` (no answers seen), first of all DownloadForge Pro.
 5. **Not checked:** a real phone, iPhone Safari, a screen reader, speed on a slow computer, the live contact form.
-6. **Changed during the build:** the build chat reports that Kany, the meow and the sound switch are removed. This replaces the "keep the cat" line below. Case study designs are still left for later.
+6. **After it is live:** check the live pages and the contact form, then the content audit the owner asked for (what should and should not be on the site), then the case study designs.
 7. **If you are a new chat:** read this block, then the list under "Read first". The build chat is "Build the approved redesign"; send it changes rather than starting over.
 
 ## The job

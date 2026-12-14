@@ -1,6 +1,6 @@
 # Custom cursor: design and plan
 
-Asked for by the owner on 2026-12-14. **Waiting for the owner's OK on the refined Shard.** Do not build before it.
+Asked for by the owner on 2026-12-14. **Approved and built on 15 December** (branch `redesign-build`, `src/scripts/site/cursor.js`). Not live yet.
 
 Try page: http://127.0.0.1:4340/demo/cursor/try.html (start the preview server first). It gives a text to copy, headed `MY SHARD`.
 
@@ -8,7 +8,7 @@ Try page: http://127.0.0.1:4340/demo/cursor/try.html (start the preview server f
 The site had a custom cursor before: a dot with a ring and a word that changed. It was removed (see `changelog.ts`, "Removed: custom cursor") because it looked like a generated site, was hard to use and cost speed. This design keeps none of that: no ring following the mouse, no lag, no labels.
 
 ## The design
-**Picked on 15 December: the Shard, no click spark.** The owner then asked for it to be refined from real references: clean, sharp, bevelled, with a drop shadow. That version is waiting for their OK.
+**Picked on 15 December: the Shard, no click spark.** The owner then asked for it to be refined from real references: clean, sharp, bevelled, with a drop shadow. They approved that version.
 
 - Proportions follow Windows' own pointers, extracted from this PC and compared (`aero_arrow`, `arrow_r`, `larrow`): straight left edge, 45 degree right edge, hot spot exactly at the tip.
 - The bevel is four flat shades cut around a face, lit from the top left. No gradients.
@@ -19,7 +19,7 @@ The site had a custom cursor before: a dot with a ring and a word that changed. 
 
 Needle, Paw and the spark were dropped.
 
-## Build steps, after the OK
+## Build steps (done)
 1. Move `demo/cursor/cursor.js` into the site as one script.
 2. Call `apply(theme)` on load and on every theme change.
 3. Mouse only: touch screens get nothing. Forced colours mode keeps the system pointer.
@@ -33,6 +33,6 @@ Needle, Paw and the spark were dropped.
 About 2 KB per drawing, built in the browser from a few points, no library, nothing running while the mouse is still. The cost is real though: a custom pointer replaces a visitor's own large or coloured system pointer. The switch in step 4 is the answer to that.
 
 ## Checked
-All drawings load in both themes. Links, buttons, text boxes and the drag strip each get their own shape. Looked at in a hidden browser, light and dark.
+On the built site: the shapes apply to the page and to links, the rail switch turns the pointer off and on again, and there were no console errors. Builds, 45 tests pass.
 
-Not checked: how the pointer itself feels with a real mouse (a screenshot cannot show it), sharpness on a high resolution screen, Firefox and Safari. If the drawings look soft, export PNGs at twice the size and use `image-set()`.
+Not checked: sharpness on other screens, Firefox and Safari.
