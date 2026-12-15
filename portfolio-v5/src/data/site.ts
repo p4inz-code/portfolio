@@ -35,7 +35,7 @@ export const CONTACT = {
   githubHandle: 'github.com/p4inz-code',
   linkedin: 'https://www.linkedin.com/in/p4inz',
   linkedinHandle: 'linkedin.com/in/p4inz',
-  instagram: 'https://instagram.com/atharva.patil.cg',
+  instagram: 'https://instagram.com/p4inzinteractivelabs',
   discord: 'p4inz',
   discordInvite: 'https://discord.gg/8UKt8s5FbW',
   buyMeACoffee: 'https://buymeacoffee.com/p4inz',

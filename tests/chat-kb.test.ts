@@ -221,14 +221,14 @@ test('aggregate answers are computed from the data, not hardcoded', () => {
   }
 });
 
-// Owner decision 2026-12-07: contact is email, Discord and GitHub issues, with an Instagram DM only as a
-// last resort. No phone number and no WhatsApp anywhere.
+// Owner decision 2026-12-16: contact is email, Discord and GitHub issues, and direct messages on the studio
+// Instagram account are open. No phone number and no WhatsApp anywhere.
 test('contact answers carry the real channels and no phone number', () => {
   const contact = byId.get('contact')!.answer;
   assert.ok(contact.includes(CONTACT.email));
   assert.ok(contact.includes(CONTACT.discord), 'Discord missing from the contact answer');
   assert.ok(/issue/i.test(contact), 'GitHub issues missing from the contact answer');
-  assert.ok(contact.includes(CONTACT.instagram) && /only if none/i.test(contact), 'Instagram must be the last resort');
+  assert.ok(contact.includes(CONTACT.instagram) && /direct messages are open/i.test(contact), 'Instagram DMs on the studio account must be offered');
   assert.ok(byId.get('profiles')!.answer.includes(CONTACT.linkedin));
   assert.equal(CONTACT.linkedin, 'https://www.linkedin.com/in/p4inz');
   assert.ok(!('whatsapp' in CONTACT), 'CONTACT must not carry a WhatsApp link');

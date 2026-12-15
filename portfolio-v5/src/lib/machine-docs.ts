@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Machine-readable versions of the site, generated at build time from the same data
  * that builds the pages (projects.ts, site.ts, changelog.ts) plus the release history
  * pulled from GitHub (release-history.json). Nothing here is typed by hand, so these
@@ -93,7 +93,7 @@ export function llmsFull(): string {
     `- Email: ${CONTACT.email}`,
     `- Discord: ${CONTACT.discord} (community invite: ${CONTACT.discordInvite})`,
     `- GitHub issues: open one on the repository of the project you are asking about (${CONTACT.github})`,
-    `- Instagram DM, only if none of the above work: ${CONTACT.instagram}`,
+    `- Instagram DM, studio account (direct messages are open): ${CONTACT.instagram}`,
     '- There is no phone number and no WhatsApp.',
     `- LinkedIn profile (not a contact channel): ${CONTACT.linkedin}`,
     `- Support the work (optional, nothing is paywalled): ${CONTACT.buyMeACoffee} and ${CONTACT.donatePage}`,
@@ -202,7 +202,7 @@ export function profileJson() {
     sameAs: [CONTACT.github, CONTACT.linkedin, CONTACT.instagram],
     knowsAbout: SKILLS.flatMap((s) => s.items.map((i) => i.name)),
     makesOffer: SERVICES.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, description: s.short } })),
-    contactPoints: { form: `${ORIGIN}/contact/`, email: CONTACT.email, discord: CONTACT.discord, githubIssues: 'open an issue on the project repository at ' + CONTACT.github, instagramDmLastResort: CONTACT.instagram },
+    contactPoints: { form: `${ORIGIN}/contact/`, email: CONTACT.email, discord: CONTACT.discord, githubIssues: 'open an issue on the project repository at ' + CONTACT.github, instagramDm: CONTACT.instagram },
     billing: BILLING.model,
     faq: SERVICE_FAQ.map((f) => ({ question: f.q, answer: f.a })),
     openSourceProjects: g.open,
@@ -213,7 +213,7 @@ export function profileJson() {
 }
 
 /** Old entries describe dash removals using the dashes themselves; swap them so the feed stays dash-free. */
-const clean = (t: string) => t.replace(/\s*[—–]\s*/g, ', ').replace(/ -- /g, ', ');
+const clean = (t: string) => t.replace(/\s*[â€”â€“]\s*/g, ', ').replace(/ -- /g, ', ');
 
 export function changelogJson() {
   return {

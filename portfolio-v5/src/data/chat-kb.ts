@@ -975,7 +975,7 @@ function refine(entries: KbEntry[]): KbEntry[] {
       `Email: ${CONTACT.email}`,
       `Discord: ${CONTACT.discord} (${CONTACT.discordInvite})`,
       `GitHub: open an issue on the project's repo at ${CONTACT.githubHandle}`,
-      `Only if none of those work, DM on Instagram: ${CONTACT.instagram}`,
+      `Direct messages are open on the studio Instagram: ${CONTACT.instagram}`,
     ]);
   }
   const profiles = byId.get('profiles');
@@ -984,7 +984,7 @@ function refine(entries: KbEntry[]): KbEntry[] {
       `LinkedIn: ${CONTACT.linkedin}`,
       `GitHub: ${CONTACT.github}`,
       `Discord: ${CONTACT.discord} (${CONTACT.discordInvite})`,
-      `Instagram: ${CONTACT.instagram} (DM only if email, Discord and GitHub issues do not work)`,
+      `Instagram: ${CONTACT.instagram} (the studio account, direct messages are open)`,
     ]);
   }
   const bot = byId.get('about-bot');
