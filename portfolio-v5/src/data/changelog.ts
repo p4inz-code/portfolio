@@ -20,6 +20,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v5.65.2',
+    kind: 'released',
+    summary: 'The studio Instagram account replaces the old handle, and the resume is shorter and uses real numbers.',
+    body: [
+      'Instagram is now @p4inzinteractivelabs, the studio account, and direct messages there are open. Email and GitHub issues still come first. There is still no phone number and no WhatsApp.',
+      'The resume (PDF and Markdown) is one page: Kanvaz first with its real GitHub numbers (98 releases, over 4,000 downloads, 60 stars on 16 December 2026), then Outlinedesk, BeamDrop, Kinoz and Project Ascent. Two earlier changelog entries lost a stray dash, and the contact test now follows the new Instagram policy.',
+    ],
+  },
+  {
     version: 'v5.65.1',
     kind: 'released',
     summary: 'An earlier studio name that is no longer used has been removed from the site.',
