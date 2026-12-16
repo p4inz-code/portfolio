@@ -58,7 +58,7 @@
       "line": "Send a 2 GB video to your phone without the cloud",
       "meta": "2026, Electron and Node.js, GPL-3.0, v4.0.1",
       "url": "github.com/p4inz-code/beamdrop",
-      "points": ["Windows, iOS and Android app that moves large files over your own Wi-Fi."]
+      "points": ["Desktop app for Windows, macOS and Linux. Phones join through the browser and move large files over your own Wi-Fi."]
     },
     {
       "slug": "ascent",

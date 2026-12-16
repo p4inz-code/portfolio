@@ -793,7 +793,7 @@ import { pointerSkin } from './cursor.js';
         })
         .join(''),
     );
-    $('#sheet')?.insertAdjacentHTML(
+    $('.sheet#sheet')?.insertAdjacentHTML(
       'beforeend',
       `<div class="elsewhere">${LINKS.map(([, name, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}</a>`).join('')}<button type="button" data-open="count" data-name="Privacy counter">Privacy counter</button></div>`,
     );

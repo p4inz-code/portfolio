@@ -7,12 +7,16 @@
   // Open /work/?debug to measure a real scroll on a real machine: frame gaps while moving, long frames and picture
   // uploads, with a button that copies the report. Nothing is sent anywhere.
   const debug = location.search.includes('debug') ? recorder() : null;
-  let sharp = 2; // the highest pixel density the Work screens are drawn at
+  let sharp = 1.5; // the highest pixel density the Work screens are drawn at; above this a move costs frames
+  const PACE = 1.4; // top speed of a one-screen move, in screens a second: slow enough to watch the change happen
+  const NOTCH = 600; // a spinning wheel moves one screen this often (ms)
   const slow = [];
   function recorder() {
     const gaps = [],
       slow = [];
-    let uploads = 0;
+    let uploads = 0,
+      fastest = 0,
+      was = null;
     const box = document.createElement('button');
     box.type = 'button';
     box.style.cssText =
@@ -25,6 +29,7 @@
         `frames ${gaps.length}  median ${pick(0.5)} ms  95% ${pick(0.95)} ms  worst ${pick(1)} ms`,
         `over 20 ms: ${gaps.filter((g) => g > 20).length}  over 33 ms: ${gaps.filter((g) => g > 33).length}  uploads: ${uploads}`,
         `screen ${innerWidth}x${innerHeight} @${devicePixelRatio}`,
+        `fastest ${fastest.toFixed(1)} screens/s`,
         ...slow.slice(-8),
       ].join('\n');
     };
@@ -37,6 +42,8 @@
       upload: () => uploads++,
       frame(gap, at) {
         if (gap > 250) return; // the page was idle, this is not a slow frame
+        if (was !== null && gap > 4) fastest = Math.max(fastest, (Math.abs(at - was) * 1000) / gap);
+        was = at;
         gaps.push(gap);
         if (gaps.length > 3000) gaps.shift();
         if (gap > 25) slow.push(`${gap.toFixed(0)} ms at card ${at.toFixed(2)}`);
@@ -403,8 +410,8 @@
   };
   async function face(x, kind) {
     const c = document.createElement('canvas');
-    // drawn denser on large and high-density screens, so a card stays sharp at 4K; the layout below is unchanged
-    const k = Math.min(2, Math.max(1, (innerWidth * Math.min(devicePixelRatio || 1, 2)) / 1700));
+    // a little denser on large screens. Every picture has to be sent to the graphics card, so bigger is slower to move
+    const k = Math.min(1.25, Math.max(1, (innerWidth * Math.min(devicePixelRatio || 1, 2)) / 1700));
     c.width = Math.round(W * k);
     c.height = Math.round(H * k);
     const g = c.getContext('2d');
@@ -472,7 +479,7 @@
       // still wanted: the theme has not changed while it was being drawn
       const tex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); // the card's own layout, no converting
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -1084,11 +1091,13 @@
     if (upload()) wake(60);
     const dt = clamp((now - last) / 1000, 0.001, 0.05);
     last = now;
-    const k = 34,
+    const k = 20,
       c = 2 * Math.sqrt(k);
+    // a one-screen move never outruns the eye; a long jump (the list, the scroll bar) may go faster to get there
+    const most = PACE + Math.max(0, Math.abs(target - p) - 1.1) * 3;
     for (let left = dt; left > 0; left -= 1 / 120) {
       const h = Math.min(left, 1 / 120);
-      vel += (k * (target - p) - c * vel) * h;
+      vel = clamp(vel + (k * (target - p) - c * vel) * h, -most, most);
       p += vel * h;
     }
     if (Math.abs(target - p) < 0.0004 && Math.abs(vel) < 0.004) {
@@ -1434,7 +1443,7 @@
       goTo(+b.dataset.i);
     }
   });
-  // One push moves one screen on a smooth glide. A notched wheel keeps moving while it spins (one screen every 0.3 s),
+  // One push moves one screen on a smooth glide. A notched wheel keeps moving while it spins (one screen every 0.6 s),
   // a trackpad swipe moves exactly one however long its tail runs, and a new, harder push moves the next. A sideways
   // swipe does the same and brings the screen from that side. At either end, and over the list, the page scrolls as usual.
   const wheel = { at: 0, step: 0, last: 0, acc: 0, dir: 0, armed: true };
@@ -1462,7 +1471,7 @@
       wheel.last = size;
       wheel.dir = Math.sign(d);
       wheel.at = now;
-      if (!wheel.armed || wheel.acc < (notch ? 1 : 40) || now - wheel.step < (notch ? 300 : 420)) return;
+      if (!wheel.armed || wheel.acc < (notch ? 1 : 40) || now - wheel.step < NOTCH) return;
       wheel.armed = false;
       wheel.step = now;
       wheel.acc = 0;

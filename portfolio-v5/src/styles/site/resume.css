@@ -79,7 +79,7 @@
 }
 .sheets a:hover,
 .sheets a:focus-visible {
-  transform: translateY(-8px) rotate(-1.5deg);
+  transform: rotate(-1.5deg);
   outline: 3px solid #fbcb2f;
   outline-offset: -3px;
 }

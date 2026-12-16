@@ -164,6 +164,21 @@ When the owner says "IM AFK" (away from keyboard), or says to run unattended:
 - Anything that truly needs the owner (a password, a permission dialog, a file only they have, a design
   choice that cannot be undone) waits. Do the rest, and list what is waiting in the last message.
 
+## 16. Never repeat a mistake
+
+Every mistake that reaches the owner or the live site makes the work stronger:
+
+- Find the real cause and fix it there. Do not only hide what was seen.
+- Add a check that would have caught it (a test or a step in the audit), run it, and keep it.
+- Write it in `docs/MISTAKES.md`: what happened, why, and the check that now stops it. Read that file
+  before starting work.
+- A check only counts for what it can see. A button that works can still look wrong, so look at the real
+  screen on phone, tablet and desktop sizes before calling a change done.
+- Measure before and after any change made for speed or sharpness. If it got worse, take it back.
+
 ---
 
-*Version 4, 2026-12-16 (rule 15, working while the owner is away, added on the owner's word; version 3 of 2026-12-15 added rule 14, cleaning up after every job; version 2 of 2026-12-05 made rule 1 cover previews and a shared custom part set). Owner: Atharva Patil | P4inz. This file is the same in every p4inz-code repo.*
+*Version 5, 2026-12-17 (rule 16, never repeating a mistake, added on the owner's word; version 4 of
+2026-12-16 added rule 15, working while the owner is away; version 3 of 2026-12-15 added rule 14, cleaning
+up after every job; version 2 of 2026-12-05 made rule 1 cover previews and a shared custom part set).
+Owner: Atharva Patil | P4inz. This file is the same in every p4inz-code repo.*

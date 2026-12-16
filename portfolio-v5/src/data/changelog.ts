@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v6.1.1',
+    kind: 'released',
+    summary: 'The Work page moves slower and smoother, and a browser button that showed on the Kanvaz page is gone.',
+    body: [
+      'Work: one wheel step every 0.6 s with a top speed, lighter card pictures, and no freeze at the Nexus card.',
+      'Kanvaz: raw links and a button no longer appear mid page, and the Menu button works there on phones again.',
+      'Scroll areas inside pages use the site\'s own scroll bar. Flat fills replace the soft shades on Support, and the resume download sheets tilt without lifting.',
+    ],
+  },
+  {
     version: 'v6.1.0',
     kind: 'released',
     summary: 'BeamDrop and Kinoz have their own pages, Support has pieces of the disc moving behind it, and the site draws its own scroll bar and right-click menu.',

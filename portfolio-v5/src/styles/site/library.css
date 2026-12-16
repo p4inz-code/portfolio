@@ -385,7 +385,6 @@
   gap: 8px;
   max-width: 100%;
   overflow-x: auto;
-  scrollbar-width: thin;
   padding: 10px 2px 2px;
 }
 .thumbs button {

@@ -179,8 +179,7 @@
   overflow-x: auto;
   scroll-snap-type: x proximity;
   border-block: 2px solid var(--text);
-  scrollbar-width: thin;
-  scrollbar-color: var(--faint) transparent;
+  overscroll-behavior: contain;
 }
 .reel > li {
   flex: 0 0 min(330px, 82vw);

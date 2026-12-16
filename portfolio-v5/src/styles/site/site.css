@@ -41,9 +41,20 @@
 html {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
-  scrollbar-width: thin;
-  scrollbar-color: var(--faint) var(--bg);
   scroll-padding-top: calc(var(--top) + 8px);
+}
+/* our own bar. Chrome drops the rules below wherever the standard properties are set, so those are for Firefox only */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--faint) transparent;
+  }
+}
+::-webkit-scrollbar-button {
+  display: none;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 ::-webkit-scrollbar {
   width: 9px;
@@ -1699,8 +1710,6 @@ code {
   padding: 4px 16px 14px;
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--faint) transparent;
 }
 .win a {
   color: inherit;
@@ -1732,8 +1741,6 @@ code {
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--faint) transparent;
 }
 .msg {
   margin: 0 0 14px;

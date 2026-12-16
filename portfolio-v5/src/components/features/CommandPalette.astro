@@ -201,6 +201,11 @@ const commands = [
     .cmdk-backdrop { padding: 10vh 12px 12px; }
     .cmdk-input { font-size: 16px; }
   }
+  /* the browser's own clear cross is not ours to show */
+  input[type='search']::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
 </style>
 
 <script define:vars={{ commands }}>

@@ -30,7 +30,7 @@ Kanvaz started because I needed a reference board and could not find the right o
 ### BeamDrop: Send a 2 GB video to your phone without the cloud
 *2026, Electron and Node.js, GPL-3.0, v4.0.1 · [github.com/p4inz-code/beamdrop](https://github.com/p4inz-code/beamdrop)*
 
-- Windows, iOS and Android app that moves large files over your own Wi-Fi.
+- Desktop app for Windows, macOS and Linux. Phones join through the browser and move large files over your own Wi-Fi.
 
 ### Project Ascent: A platformer that rebuilds the level every time you die
 *2026, Godot 4, free on itch.io · [p4inz-code.itch.io/project-ascent](https://p4inz-code.itch.io/project-ascent)*

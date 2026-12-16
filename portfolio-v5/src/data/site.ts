@@ -16,7 +16,7 @@ export const SITE = {
   // Named since Sept 2026.
   studio: 'P4inz Interactive Labs',
   studioFounded: '2026',
-  currentVersion: 'v6.1.0',
+  currentVersion: 'v6.1.1',
   domain: 'atharvapatil.tech',
   // Sitewide meta-keywords fallback, covers name/handle variants people
   // actually type (including the retired "painz" spelling and the

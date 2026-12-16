@@ -117,7 +117,7 @@ export const PROJECTS: Project[] = [
       'Encrypted personal vault for Windows. AES-256-GCM authenticated encryption with Argon2id key derivation. Windows Hello unlock, in-app SHA-256-verified updater, portable mode. Fully offline, zero telemetry. Source is proprietary; public repo hosts releases and Discord community only.',
     status: { kind: 'onHold', label: 'Paused · v10.12.5' },
     shelf: 'Apps',
-    icon: '/assets/icons/nexus.svg',
+    icon: '/assets/icons/nexus.png',
     shot: '/assets/nexus/nexus-v11-01-card.webp',
     category: 'app',
     tags: ['WPF', 'AES-256-GCM'],
