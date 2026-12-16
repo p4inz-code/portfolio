@@ -87,6 +87,7 @@ const press = async (key, code, keyCode) => {
 };
 
 const SEEN = `const seen=e=>{const r=e.getBoundingClientRect(); if(!e.getClientRects().length||r.width<2||r.height<2) return false;
+  if(r.right<=0||r.left>=document.documentElement.scrollWidth) return false; // parked off the page, like the spam trap on Contact
   for(let n=e;n;n=n.parentElement){const c=getComputedStyle(n); if(c.visibility==='hidden'||c.display==='none'||+c.opacity===0) return false;} return true};
   const name=e=>(e.getAttribute('aria-label')||e.textContent||e.className||e.tagName).toString().trim().replace(/\\s+/g,' ').slice(0,30);`;
 
