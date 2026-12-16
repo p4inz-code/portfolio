@@ -1,0 +1,125 @@
+---
+/**
+ * BeamDrop case study. The product moves a file from one screen to another over your own Wi-Fi, so the page does the
+ * same: the bar along the bottom is the transfer, and it completes as you reach the end. Facts are from the repository.
+ */
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/site/beamdrop.css';
+import { PROJECTS } from '../data/projects';
+import { projectFacts } from '../lib/machine-docs.ts';
+
+const project = PROJECTS.find((p) => p.slug === 'beamdrop')!;
+const f = projectFacts(project);
+const steps = [
+  ['Open it on the computer', 'BeamDrop runs a small transfer server on your own machine. Drop files or folders into the window.'],
+  ['Scan the code', 'Point the phone camera at the QR code, or type the four digit PIN. Nothing to install on the phone.'],
+  ['It moves over your Wi-Fi', 'No cloud in between and no cable. The file never leaves your network.'],
+];
+const calls = [
+  ['Big files without big memory', 'Files are streamed from disk in 8 and 16 MB chunks, so memory stays around 40 to 80 MB even for files up to 1 TB.'],
+  ['Pairing you can trust', 'A rotating PIN that is rate limited, approval on the computer for each new device, and switches that hide the IP address or keep the app fully offline.'],
+  ['A setup that repairs itself', 'The Windows installer finds an existing install, updates or repairs it, clears stale files and keeps your settings and trusted devices.'],
+];
+const open = [
+  'Sending mouse and keyboard input to the computer through the BeamStream viewer only reaches games that are built for it.',
+  'Arcade, racing and buzzer controller layouts for phones are not there yet.',
+  'BeamStream is not yet a separate app with its own shortcut.',
+];
+const json = {
+  '@type': 'SoftwareApplication',
+  '@id': 'https://atharvapatil.tech/beamdrop/#software',
+  name: 'BeamDrop',
+  description: 'Send large files between a computer and a phone over your own Wi-Fi, with no cloud.',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Windows, macOS, Linux',
+  license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+  url: 'https://atharvapatil.tech/beamdrop/',
+  author: { '@id': 'https://atharvapatil.tech/#person' },
+};
+---
+<SiteLayout page="work" title="BeamDrop: large files over your own Wi-Fi | Atharva Patil" description="BeamDrop sends files up to 1 TB between a computer and a phone over your own Wi-Fi. No cloud, no cable, nothing to install on the phone. GPL-3.0." keywords="BeamDrop, p4inz BeamDrop, local Wi-Fi file transfer, send large video to phone" extraJsonLd={[json]}>
+  <div class="bd">
+    <header class="bd-hero">
+      <div class="bd-say">
+        {project.icon && <img class="cs-mark" src={project.icon} alt="" width="72" height="72" decoding="async" />}
+        <h1>BeamDrop</h1>
+        <p class="bd-line">Send a 2 GB video to your phone without the cloud.</p>
+        <dl class="bd-facts">
+          <div><dt>Version</dt><dd>{f.version ?? project.currentVersion}</dd></div>
+          <div><dt>Runs on</dt><dd>Windows, macOS, Linux, any phone browser</dd></div>
+          <div><dt>Licence</dt><dd>{project.license}</dd></div>
+        </dl>
+        <p class="bd-get">
+          <a class="act solid" href="https://github.com/p4inz-code/beamdrop/releases/latest" target="_blank" rel="noopener noreferrer">Get it on GitHub</a>
+          <a class="act" href="https://p4inz-code.github.io/beamdrop/" target="_blank" rel="noopener noreferrer">Website</a>
+        </p>
+      </div>
+      <figure class="bd-shot">
+        <img src="/assets/beamdrop/beamdrop-site.webp" alt="The BeamDrop website: the headline Your files, beamed locally, beside the desktop window and the phone view." width="2560" height="1458" fetchpriority="high" decoding="async" />
+        <figcaption>The product website.</figcaption>
+      </figure>
+    </header>
+
+    <section class="bd-sec">
+      <h2>Why it exists</h2>
+      <p class="bd-big">Getting a big video from a computer to a phone usually means a cable, a cloud upload with a size limit, or an app you have to install first.</p>
+    </section>
+
+    <section class="bd-sec" aria-labelledby="how-h">
+      <h2 id="how-h">How a file crosses</h2>
+      <ol class="bd-steps">
+        {steps.map(([t, d], i) => <li><span aria-hidden="true">{i + 1}</span><h3>{t}</h3><p>{d}</p></li>)}
+      </ol>
+    </section>
+
+    <section class="bd-sec bd-two">
+      <figure class="bd-phone">
+        <img src="/assets/beamdrop/beamdrop-phone.webp" alt="BeamDrop in a phone browser: shared files with play, download and verify buttons." width="390" height="844" loading="lazy" decoding="async" />
+        <figcaption>The phone side is just a web page.</figcaption>
+      </figure>
+      <div>
+        <h2>Three decisions</h2>
+        <ul class="bd-calls">
+          {calls.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="bd-sec" aria-labelledby="see-h">
+      <h2 id="see-h">In the app</h2>
+      <div class="bd-grid">
+        <figure class="wide"><img src="/assets/beamdrop/beamdrop-desktop.webp" alt="The desktop window with shared files and the sidebar for Share, Connect, Transfers and Text and links." loading="lazy" decoding="async" width="1280" height="720" /><figcaption>Share: drop files in and they are ready.</figcaption></figure>
+        <figure class="wide"><img src="/assets/beamdrop/beamdrop-stages.webp" alt="The website section showing the stages of a transfer: drop, pair, broadcast and stream." loading="lazy" decoding="async" width="1920" height="1080" /><figcaption>How every transfer flows, from the website.</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="bd-sec">
+      <h2>Not done yet</h2>
+      <ul class="bd-open">{open.map((t) => <li>{t}</li>)}</ul>
+    </section>
+
+    <div class="bd-bar" aria-hidden="true">
+      <span>Computer</span>
+      <i><b id="bd-fill"></b></i>
+      <span>Phone</span>
+      <em id="bd-pct">0%</em>
+    </div>
+  </div>
+
+  <script>
+    // the transfer completes as you read: how far down the page is how much of the file has arrived
+    const fill = document.getElementById('bd-fill')!;
+    const pct = document.getElementById('bd-pct')!;
+    let raf = 0;
+    const paint = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const k = max > 0 ? Math.min(1, scrollY / max) : 1;
+      fill.style.transform = `scaleX(${k})`;
+      pct.textContent = `${Math.round(k * 100)}%`;
+    };
+    addEventListener('scroll', () => (raf ||= requestAnimationFrame(paint)), { passive: true });
+    addEventListener('resize', paint);
+    paint();
+  </script>
+</SiteLayout>

@@ -1,0 +1,220 @@
+/* BeamDrop: deep night and one electric blue, the colours of the app itself. The one movement is the transfer bar. */
+.bd {
+  --bg-b: #05080f;
+  --panel: #0d1220;
+  --line: #222c44;
+  --ink: #eef2fb;
+  --dim: #9aa6c2;
+  --beam: #5b9dff;
+  --on-beam: #05080f;
+  background: var(--bg-b);
+  color: var(--ink);
+  padding-bottom: 120px;
+}
+:root:not([data-theme='dark']) .bd {
+  --bg-b: #eef3fb;
+  --panel: #fff;
+  --line: #cbd6ea;
+  --ink: #0c1220;
+  --dim: #48536c;
+  --beam: #1d5fd6;
+  --on-beam: #fff;
+}
+.bd-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: center;
+  padding: clamp(40px, 6vw, 96px) var(--side);
+}
+.bd h1 {
+  font:
+    400 clamp(4rem, 9vw, 9rem)/0.88 'Commune',
+    Impact,
+    sans-serif;
+}
+.bd-line {
+  max-width: 24ch;
+  margin-top: 16px;
+  font-size: clamp(1.15rem, 1.8vw, 1.6rem);
+  line-height: 1.4;
+}
+.bd-facts {
+  margin-top: 26px;
+}
+.bd-facts div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.bd-facts dt {
+  color: var(--dim);
+}
+.bd-get {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.bd .act {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.bd .act.solid {
+  background: var(--beam);
+  border-color: var(--beam);
+  color: var(--on-beam);
+}
+.bd figure {
+  margin: 0;
+}
+.bd figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  box-shadow: 0 34px 60px -38px rgb(0 0 0 / 0.75);
+}
+.bd figcaption {
+  margin-top: 10px;
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+.bd-sec {
+  padding: clamp(40px, 6vw, 88px) var(--side);
+  border-top: 1px solid var(--line);
+}
+.bd-sec h2 {
+  margin-bottom: 24px;
+  color: var(--beam);
+  font:
+    400 clamp(2rem, 4vw, 3.6rem)/0.95 'Commune',
+    Impact,
+    sans-serif;
+}
+.bd-big {
+  max-width: 34ch;
+  font-size: clamp(1.4rem, 2.8vw, 2.4rem);
+  line-height: 1.35;
+}
+.bd-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 2px;
+}
+.bd-steps li {
+  padding: 28px 26px 32px;
+  background: var(--panel);
+}
+.bd-steps span {
+  color: var(--beam);
+  font:
+    400 3.2rem/1 'Commune',
+    Impact,
+    sans-serif;
+}
+.bd h3 {
+  margin: 10px 0 8px;
+  font-size: 1.0625rem;
+}
+.bd-steps p,
+.bd-calls p {
+  color: var(--dim);
+  line-height: 1.65;
+}
+.bd-two {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: clamp(28px, 6vw, 96px);
+  align-items: start;
+}
+.bd-phone img {
+  border-width: 8px;
+  border-color: var(--line);
+}
+.bd-calls li {
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.bd-calls p {
+  max-width: 62ch;
+}
+.bd-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 40px);
+}
+.bd-grid .wide {
+  grid-column: 1 / -1;
+}
+.bd-open li {
+  max-width: 76ch;
+  padding: 12px 0 12px 22px;
+  border-top: 1px solid var(--line);
+  box-shadow: inset 3px 0 0 var(--beam);
+  line-height: 1.6;
+}
+
+/* the transfer */
+.bd-bar {
+  position: fixed;
+  z-index: 15;
+  left: 50%;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(560px, calc(100vw - 32px));
+  padding: 10px 14px;
+  translate: -50% 0;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-size: 0.75rem;
+}
+.bd-bar i {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  background: var(--line);
+}
+.bd-bar b {
+  display: block;
+  height: 100%;
+  background: var(--beam);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.bd-bar em {
+  width: 3.4em;
+  text-align: right;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 701px) {
+  body.has-dock .bd {
+    margin-right: -112px;
+    padding-right: 112px;
+  }
+}
+@media (max-width: 900px) {
+  .bd-hero,
+  .bd-two,
+  .bd-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bd-phone {
+    max-width: 300px;
+  }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  body.has-dock .bd {
+    margin-right: 0;
+    padding-right: 0;
+  }
+  .bd-bar {
+    bottom: 74px;
+  }
+}

@@ -7,6 +7,8 @@
   // Open /work/?debug to measure a real scroll on a real machine: frame gaps while moving, long frames and picture
   // uploads, with a button that copies the report. Nothing is sent anywhere.
   const debug = location.search.includes('debug') ? recorder() : null;
+  let sharp = 2; // the highest pixel density the Work screens are drawn at
+  const slow = [];
   function recorder() {
     const gaps = [],
       slow = [];
@@ -401,9 +403,13 @@
   };
   async function face(x, kind) {
     const c = document.createElement('canvas');
-    c.width = W;
-    c.height = H;
+    // drawn denser on large and high-density screens, so a card stays sharp at 4K; the layout below is unchanged
+    const k = Math.min(2, Math.max(1, (innerWidth * Math.min(devicePixelRatio || 1, 2)) / 1700));
+    c.width = Math.round(W * k);
+    c.height = Math.round(H * k);
     const g = c.getContext('2d');
+    g.scale(k, k);
+    g.imageSmoothingQuality = 'high';
     const ink = '#180D32',
       cream = '#F9F2D8',
       violet = '#7444C6';
@@ -689,7 +695,7 @@
     D = 5;
   let view = { w: 1, h: 1, halfW: 1, halfH: 1, sw: 1, sh: 1, cx: 0, cy: 0 };
   function measure() {
-    const dpr = Math.min(devicePixelRatio || 1, 1.5), // above this the scenes cost frames and look no sharper
+    const dpr = Math.min(devicePixelRatio || 1, sharp), // full density until frames say otherwise
       w = stage.clientWidth || 1,
       h = stage.clientHeight || 1;
     cv.width = Math.round(w * dpr);
@@ -1063,6 +1069,18 @@
   function tick(now) {
     if (flat) return;
     debug?.frame(now - last, p);
+    // sharpness gives way to smoothness: if moving frames run long on this machine, draw at a lower density
+    if (Math.abs(vel) > 0.05 && now - last < 200) {
+      slow.push(now - last);
+      if (slow.length >= 40) {
+        const mean = slow.reduce((a, b) => a + b, 0) / slow.length;
+        slow.length = 0;
+        if (mean > 21 && sharp > 1.25) {
+          sharp -= 0.25;
+          measure();
+        }
+      }
+    }
     if (upload()) wake(60);
     const dt = clamp((now - last) / 1000, 0.001, 0.05);
     last = now;

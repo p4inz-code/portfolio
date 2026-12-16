@@ -224,3 +224,17 @@ import Desktop from '../../components/features/MissionDemo/Desktop.astro';
     :root[data-theme='light'] body:has(.demo-scope) { background: #EFE6CE; }
   </style>
 </BaseLayout>
+
+<style is:global>
+  /* the demo's radios and check boxes, drawn by us */
+  .installer-root input[type='radio'], .installer-root input[type='checkbox'], .settings-root input[type='checkbox'], input[type='checkbox'], input[type='radio'] {
+    appearance: none; -webkit-appearance: none; flex: none; width: 18px; height: 18px; margin: 0; display: inline-grid; place-content: center;
+    background: transparent; border: 1.5px solid currentColor; border-radius: 0; cursor: pointer;
+    clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 0 100%); opacity: 0.85;
+  }
+  input[type='checkbox']:checked, input[type='radio']:checked { background: #9b72ff; border-color: #9b72ff; opacity: 1; }
+  input[type='checkbox']:checked::after { content: ''; width: 9px; height: 5px; border-left: 2px solid #120828; border-bottom: 2px solid #120828; transform: translateY(-1px) rotate(-45deg); }
+  input[type='radio']:checked::after { content: ''; width: 8px; height: 8px; background: #120828; }
+  input[type='checkbox']:disabled, input[type='radio']:disabled { cursor: default; opacity: 0.55; }
+  input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outline: 2px solid #fbcb2f; outline-offset: 2px; }
+</style>

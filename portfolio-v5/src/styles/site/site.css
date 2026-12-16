@@ -2240,3 +2240,88 @@ code {
     font-size: 131.25%;
   }
 }
+
+/* ------------------------------------------------------------ our own scroll bar and right-click menu (chrome.js) */
+:root.own-bar {
+  scrollbar-width: none;
+}
+:root.own-bar::-webkit-scrollbar {
+  display: none;
+}
+.bar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 70;
+  width: 12px;
+  touch-action: none;
+}
+.bar[hidden] {
+  display: none;
+}
+.bar i {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  width: 4px;
+  background: var(--faint);
+  clip-path: polygon(0 4px, 100% 0, 100% calc(100% - 4px), 0 100%);
+  transition:
+    width 140ms,
+    background-color 140ms;
+}
+.bar:hover i,
+.bar.held i {
+  width: 8px;
+  background: var(--accent);
+}
+.ctx {
+  position: fixed;
+  z-index: 80;
+  display: grid;
+  min-width: 210px;
+  padding: 6px;
+  background: var(--bg);
+  border: 1px solid var(--text);
+  clip-path: var(--cut);
+  animation: ctx-in 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ctx[hidden] {
+  display: none;
+}
+.ctx button {
+  min-height: 36px;
+  padding: 0 14px;
+  text-align: left;
+  background: none;
+  border: 0;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.ctx button:hover,
+.ctx button:focus-visible {
+  background: var(--text);
+  color: var(--bg);
+  outline: none;
+}
+@keyframes ctx-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+:root[data-motion='off'] .ctx {
+  animation: none;
+}
+@media print {
+  .bar,
+  .ctx {
+    display: none;
+  }
+}
+/* text selection and the focus ring are ours too */
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}

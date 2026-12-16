@@ -20,6 +20,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v6.1.0',
+    kind: 'released',
+    summary: 'BeamDrop and Kinoz have their own pages, Support has pieces of the disc moving behind it, and the site draws its own scroll bar and right-click menu.',
+    body: [
+      'Two new case studies, built from real captures of each app. BeamDrop fills a transfer bar as you read it, and Kinoz has a timeline you can jump along.',
+      'On the main page only the project you are on is sharp. The ones ahead and behind soften, the way a camera pulls focus.',
+      'The scroll bar, the right-click menu and the demo check boxes are drawn by the site now. Text fields keep the browser menu so you can still paste, and Shift with the right button gives it back anywhere.',
+      'Opening a window from the side bar no longer flashes it before it arrives.',
+      'Sharper on 4K screens: the Work pictures are drawn at your screen density and step down only if frames run slow.',
+    ],
+  },
+  {
     version: 'v6.0.0',
     kind: 'released',
     summary: 'A new design for the whole site, apart from the case study pages.',

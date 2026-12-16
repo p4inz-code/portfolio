@@ -225,3 +225,43 @@
     inset 0 1px 0 rgb(255 255 255 / 0.1),
     0 28px 56px -28px rgb(0 0 0 / 0.7);
 }
+
+/* ------------------------------------------------------------ the pieces adrift behind, and the content standing on them */
+.sup-sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+.sup-top,
+.give,
+.sup-top ~ .band {
+  position: relative;
+  z-index: 1;
+}
+.sup-say h1 {
+  text-shadow: 0 2px 24px var(--bg);
+}
+.sup-say p {
+  text-shadow: 0 1px 12px var(--bg);
+}
+.bill {
+  box-shadow: 0 40px 70px -44px rgb(0 0 0 / 0.55);
+  transition: rotate 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bill:hover {
+  rotate: -0.6deg;
+}
+.sup-top ~ .band {
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+}
+:root[data-motion='off'] .bill {
+  transition: none;
+}
+@media print {
+  .sup-sky {
+    display: none;
+  }
+}

@@ -1,0 +1,129 @@
+---
+/**
+ * Kinoz case study. A media player, so the page is something you play: each section is a chapter, and the timeline
+ * along the bottom shows where you are and jumps to any of them. Facts are from the repository.
+ */
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/site/kinoz.css';
+import { PROJECTS } from '../data/projects';
+import { projectFacts } from '../lib/machine-docs.ts';
+
+const project = PROJECTS.find((p) => p.slug === 'kinoz')!;
+const f = projectFacts(project);
+const chapters = [
+  ['why', 'Why'],
+  ['plays', 'What it plays'],
+  ['calls', 'Decisions'],
+  ['setup', 'Setup'],
+  ['next', 'Not done yet'],
+];
+const calls = [
+  ['Speed when you click around', 'Click through a folder or hold Next and only the last file opens. In the benchmark, 150 rapid clicks opened 2 files and the window never froze for more than 25 ms.'],
+  ['It draws its whole interface', 'No system title bar, menus or dialogs, so it looks the same on Windows, macOS and Linux. Light and dark, six accent colours, and a switch that turns every animation off.'],
+  ['One engine, no codec packs', 'libmpv and FFmpeg underneath, which is why it plays nearly anything out of the box.'],
+];
+const views = [
+  ['kinoz-library', 'The library: a folder of videos, ready to play.'],
+  ['kinoz-artists', 'Music, read from your files’ own tags.'],
+  ['kinoz-album', 'An album, track by track.'],
+  ['kinoz-playlists', 'Playlists saved from whatever is playing.'],
+  ['kinoz-queue', 'The queue.'],
+  ['kinoz-palette', 'Ctrl+K searches every file and every command.'],
+];
+const open = [
+  'The macOS and Linux builds still need testing on real machines, with their system media controls.',
+  'Album art on the large now-playing card (the music lists have it).',
+  'Playing from a web address, and HEIC and AVIF pictures.',
+  'Using less memory for each window.',
+];
+const json = {
+  '@type': 'SoftwareApplication',
+  '@id': 'https://atharvapatil.tech/kinoz/#software',
+  name: 'Kinoz',
+  description: 'A calm, offline media player for videos, music, images and GIFs.',
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Windows, macOS, Linux',
+  license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+  url: 'https://atharvapatil.tech/kinoz/',
+  author: { '@id': 'https://atharvapatil.tech/#person' },
+};
+---
+<SiteLayout page="work" title="Kinoz: a calm, offline media player | Atharva Patil" description="Kinoz plays videos, music, images and GIFs in one calm window. Offline, no account, no codec packs. Windows, macOS and Linux. GPL-3.0." keywords="Kinoz, p4inz Kinoz, offline media player, video and music player" extraJsonLd={[json]}>
+  <div class="kn">
+    <header class="kn-hero">
+      {project.icon && <img class="cs-mark" src={project.icon} alt="" width="72" height="72" decoding="async" />}
+      <h1>Kinoz</h1>
+      <p class="kn-line">Everything you play, in one calm window.</p>
+      <p class="kn-meta">
+        <span>{f.version ?? project.currentVersion}</span><span>Windows, macOS, Linux</span><span>{project.license}</span><span>No account, no telemetry</span>
+      </p>
+      <p class="kn-get">
+        <a class="act solid" href="https://github.com/p4inz-code/kinoz/releases/latest" target="_blank" rel="noopener noreferrer">Get it on GitHub</a>
+        <a class="act" href="https://github.com/p4inz-code/kinoz" target="_blank" rel="noopener noreferrer">Read the source</a>
+      </p>
+      <figure class="kn-screen">
+        <img src="/assets/kinoz/kinoz-player.webp" alt="Kinoz playing a video, with the folder list on the left and the control bar below." width="1770" height="1080" fetchpriority="high" decoding="async" />
+      </figure>
+    </header>
+
+    <section class="kn-sec" id="why">
+      <h2>Why it exists</h2>
+      <p class="kn-big">Videos in one app, music in another, pictures in a third, each wanting a codec pack or an account. Kinoz is one window for all of it, and it stays on your computer.</p>
+    </section>
+
+    <section class="kn-sec" id="plays">
+      <h2>What it plays</h2>
+      <div class="kn-grid">
+        {views.map(([img, note]) => (
+          <figure><img src={`/assets/kinoz/${img}.webp`} alt={note} width="1770" height="1080" loading="lazy" decoding="async" /><figcaption>{note}</figcaption></figure>
+        ))}
+      </div>
+    </section>
+
+    <section class="kn-sec" id="calls">
+      <h2>Three decisions</h2>
+      <ul class="kn-calls">{calls.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ul>
+      <div class="kn-grid two">
+        <figure><img src="/assets/kinoz/kinoz-settings.webp" alt="Kinoz settings: theme, six accent colours, animations, glass effect and density." width="1770" height="1080" loading="lazy" decoding="async" /><figcaption>Theme, accent, motion and density.</figcaption></figure>
+        <figure><img src="/assets/kinoz/kinoz-shortcuts.webp" alt="The list of keyboard shortcuts, each one editable." width="1770" height="1080" loading="lazy" decoding="async" /><figcaption>Every shortcut can be changed.</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="kn-sec" id="setup">
+      <h2>Its own setup</h2>
+      <p class="kn-big">The Windows installer is drawn by kinoz too. It checks its files, rolls back if something fails, repairs with a tool called the Doctor, and removes everything with one switch.</p>
+      <figure class="kn-small"><img src="/assets/kinoz/kinoz-setup.webp" alt="The kinoz setup window saying kinoz is ready, with buttons to open it or make it the default player." width="1242" height="792" loading="lazy" decoding="async" /></figure>
+    </section>
+
+    <section class="kn-sec" id="next">
+      <h2>Not done yet</h2>
+      <ul class="kn-open">{open.map((t) => <li>{t}</li>)}</ul>
+    </section>
+
+    <nav class="kn-time" aria-label="Chapters">
+      <i aria-hidden="true"><b id="kn-fill"></b></i>
+      <ol>{chapters.map(([id, name]) => <li><a href={`#${id}`} data-ch={id}>{name}</a></li>)}</ol>
+    </nav>
+  </div>
+
+  <script>
+    // the playhead is the scroll, and the chapter you are reading is the one lit
+    const fill = document.getElementById('kn-fill')!;
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('.kn-time a')];
+    const parts = links.map((a) => document.getElementById(a.dataset.ch!)!);
+    let raf = 0;
+    const paint = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      fill.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 1})`;
+      let on = -1;
+      parts.forEach((p, i) => {
+        if (p.getBoundingClientRect().top < innerHeight * 0.5) on = i;
+      });
+      links.forEach((a, i) => (i === on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    };
+    addEventListener('scroll', () => (raf ||= requestAnimationFrame(paint)), { passive: true });
+    addEventListener('resize', paint);
+    paint();
+  </script>
+</SiteLayout>

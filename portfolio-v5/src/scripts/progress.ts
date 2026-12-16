@@ -36,7 +36,7 @@ function setStill(on: boolean, persist = true) {
     b.setAttribute('aria-pressed', String(on));
     const label = on ? 'Resume ambient motion' : 'Pause ambient motion';
     b.setAttribute('aria-label', label);
-    b.setAttribute('title', label);
+    b.setAttribute('aria-label', label);
     const t = b.querySelector('.mt-label');
     if (t) t.textContent = on ? 'Motion: off' : 'Motion: on';
   });

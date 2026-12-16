@@ -1,0 +1,207 @@
+/* Kinoz: the app's own dark room and teal. The one movement is the timeline, which is how you move through the page. */
+.kn {
+  --bg-k: #0c100f;
+  --panel: #141a19;
+  --line: #27322f;
+  --ink: #eef4f1;
+  --dim: #98a8a2;
+  --teal: #46d3cc;
+  --on-teal: #06100f;
+  background: var(--bg-k);
+  color: var(--ink);
+  padding-bottom: 130px;
+}
+:root:not([data-theme='dark']) .kn {
+  --bg-k: #f3efe7;
+  --panel: #fffdf8;
+  --line: #d8d1c2;
+  --ink: #131a18;
+  --dim: #4f5c57;
+  --teal: #0d6f6a;
+  --on-teal: #fff;
+}
+.kn-hero {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: clamp(40px, 6vw, 96px) var(--side) 32px;
+}
+.kn-hero .cs-mark {
+  margin-inline: auto;
+}
+.kn h1 {
+  font:
+    400 clamp(4.4rem, 12vw, 12rem)/0.86 'Commune',
+    Impact,
+    sans-serif;
+}
+.kn-line {
+  margin-top: 14px;
+  font-size: clamp(1.15rem, 2vw, 1.7rem);
+}
+.kn-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 18px;
+  color: var(--dim);
+  font-size: 0.875rem;
+}
+.kn-meta span + span {
+  margin-left: 14px;
+  padding-left: 14px;
+  border-left: 2px solid var(--teal);
+}
+.kn-get {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 26px;
+}
+.kn .act {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.kn .act.solid {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--on-teal);
+}
+.kn figure {
+  margin: 0;
+}
+.kn figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+}
+.kn figcaption {
+  margin-top: 10px;
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+.kn-screen {
+  width: min(100%, 1320px);
+  margin-top: clamp(32px, 5vw, 64px) !important;
+  box-shadow: 0 40px 90px -50px color-mix(in srgb, var(--teal) 70%, transparent);
+}
+.kn-sec {
+  padding: clamp(40px, 6vw, 96px) var(--side);
+  border-top: 1px solid var(--line);
+  scroll-margin-top: var(--top);
+}
+.kn-sec h2 {
+  margin-bottom: 24px;
+  color: var(--teal);
+  font:
+    400 clamp(2rem, 4vw, 3.6rem)/0.95 'Commune',
+    Impact,
+    sans-serif;
+}
+.kn-big {
+  max-width: 40ch;
+  font-size: clamp(1.3rem, 2.4vw, 2.1rem);
+  line-height: 1.4;
+}
+.kn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: clamp(20px, 3vw, 40px);
+}
+.kn-grid.two {
+  margin-top: 32px;
+}
+.kn-calls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 2px;
+}
+.kn-calls li {
+  padding: 28px 26px 32px;
+  background: var(--panel);
+}
+.kn-calls h3 {
+  margin-bottom: 10px;
+  font-size: 1.0625rem;
+}
+.kn-calls p {
+  color: var(--dim);
+  line-height: 1.65;
+}
+.kn-small {
+  max-width: 760px;
+  margin-top: 28px !important;
+}
+.kn-open li {
+  max-width: 76ch;
+  padding: 12px 0 12px 22px;
+  border-top: 1px solid var(--line);
+  box-shadow: inset 3px 0 0 var(--teal);
+  line-height: 1.6;
+}
+
+/* the timeline */
+.kn-time {
+  position: fixed;
+  z-index: 15;
+  left: 50%;
+  bottom: 14px;
+  width: min(760px, calc(100vw - 32px));
+  padding: 10px 14px 6px;
+  translate: -50% 0;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.kn-time i {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  background: var(--line);
+}
+.kn-time b {
+  display: block;
+  height: 100%;
+  background: var(--teal);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.kn-time ol {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+.kn-time a {
+  display: block;
+  padding: 6px 2px;
+  color: var(--dim);
+  font-size: 0.75rem;
+}
+.kn-time a:hover,
+.kn-time a:focus-visible,
+.kn-time a[aria-current] {
+  color: var(--teal);
+}
+@media (min-width: 701px) {
+  body.has-dock .kn {
+    margin-right: -112px;
+    padding-right: 112px;
+  }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  body.has-dock .kn {
+    margin-right: 0;
+    padding-right: 0;
+  }
+  .kn-time {
+    bottom: 72px;
+  }
+}
+@media (max-width: 560px) {
+  .kn-time a {
+    font-size: 0.625rem;
+  }
+}

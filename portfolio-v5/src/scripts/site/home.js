@@ -155,9 +155,9 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
     },
     {
       name: 'BeamDrop',
-      sub: 'Real capture, desktop app',
+      sub: 'Real capture, its website',
       pal: 'plummustard',
-      img: '/assets/beamdrop/beamdrop-desktop.webp',
+      img: '/assets/beamdrop/beamdrop-site.webp',
     },
     { name: 'MINK', sub: 'Real capture, its website', pal: 'aubergineciron', img: '/assets/mink/mink-site.webp' },
     {
@@ -437,7 +437,7 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
     }`;
   /* Each project's screen is alive in its own way, and only while it is the one on show. The capture itself is never changed or
      redrawn: Kanvaz links its cards, BeamDrop sends a file across, MINK runs its code, Ascent rebuilds its level, Painz cracks. */
-  const FS2 = `precision mediump float; uniform sampler2D u_tex; uniform vec3 u_tint; uniform float u_oth; uniform float u_fx; uniform float u_live; uniform float u_clock; varying vec2 v_uv; varying float v_w; varying float v_e;
+  const FS2 = `precision mediump float; uniform sampler2D u_tex; uniform vec3 u_tint; uniform float u_oth; uniform float u_fx; uniform float u_live; uniform float u_clock; uniform float u_soft; varying vec2 v_uv; varying float v_w; varying float v_e;
     float hs(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float link(vec2 p, vec2 a, vec2 b, float seed, out float t) {
       vec2 pa = p - a, ba = b - a;
@@ -460,6 +460,15 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
         front = exp(-pow((order - prog) / 0.025, 2.0)) * (1.0 - step(0.999, prog));
       }
       vec3 c = texture2D(u_tex, uv).rgb;
+      if (u_soft > 0.02) {                                             // rack focus: only the project on show is sharp
+        vec2 reach = vec2(0.0065, 0.0105) * u_soft;
+        for (int i = 0; i < 12; i++) {
+          float a = float(i) * 0.5236, ring = mod(float(i), 2.0) < 0.5 ? 1.0 : 0.55;
+          c += texture2D(u_tex, uv + reach * ring * vec2(cos(a), sin(a))).rgb;
+        }
+        c /= 13.0;
+        c *= 1.0 - 0.14 * u_soft;                                      // and the others sit back a little
+      }
       c = pow(c, vec3(0.92)) * 1.04;                                   // a touch of lift, so a dark capture does not sink into the room
       vec3 glow = mix(u_tint, vec3(1.0), 0.55);
       if (u_fx < 0.5) {                                                // Kanvaz: cards linked, with a pulse running along every link
@@ -1708,6 +1717,7 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
       'u_fx',
       'u_live',
       'u_clock',
+      'u_soft',
     ]);
     gl.enable(gl.BLEND);
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -2479,6 +2489,7 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
       gl.uniform1f(V.u_fx, n);
       gl.uniform1f(V.u_live, state.reduce ? 0 : clamp01(1 - Math.abs(s - (S0(n) + 0.012)) / 0.1));
       gl.uniform1f(V.u_clock, T / 1000);
+      gl.uniform1f(V.u_soft, state.reduce ? 0 : clamp01((Math.abs(s - (S0(n) + 0.012)) - 0.022) / 0.06));
       gl.drawArrays(gl.TRIANGLES, 0, sc.count);
     }
     around(mv, s, T / 1000, true); // the cut-outs in front
