@@ -11,7 +11,6 @@
 | `REDESIGN-IDEAS.md` | An early research note on creative portfolio ideas | Superseded by the plan |
 | `PLAN-showcase-scenes.md` | The September 2026 plan for per-project scenes | Historic |
 | `AUDIT-2026-09-21.md` | An audit of the showcase branch | Historic |
-| `HANDOFF-2026-08-09-v5.md`, `HANDOFF-2026-08-12-v5.16.md` | Early v5 handoff notes | Historic |
 | `pursue-os-spec.md` | The Pursue OS page spec | Check against the Pursue OS repo before relying on it |
 
 References for the redesign are in `../references/REFERENCES.md`. The images and recordings listed there are kept
