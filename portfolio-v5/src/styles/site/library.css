@@ -1,0 +1,542 @@
+/* The Work library: one curved screen in a pale space with a small numbered list beside it, and a room behind each
+   screen. html[data-lib='3d'] turns that on; the shelf list underneath is the plain page. */
+.lib-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 28px;
+  padding: 24px var(--side) 16px;
+  border-bottom: 1px solid var(--text);
+}
+.lib-head h1 {
+  font:
+    400 clamp(3rem, 5vw, 4.6rem)/0.86 'Commune',
+    Impact,
+    sans-serif;
+}
+.lib-head p {
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.lib-head .filters {
+  margin-left: auto;
+}
+
+.lib-run {
+  display: none;
+}
+:root[data-lib='3d'] .lib-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  padding: 0;
+  border: 0;
+}
+.lib-stage .filters {
+  position: absolute;
+  z-index: 4;
+  top: 10px;
+  right: 8px;
+  justify-content: flex-end;
+  max-width: calc(100% - 320px);
+}
+.lib-stage .filters button {
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: 0.75rem;
+  background: var(--bg);
+}
+.lib-stage .filters button[aria-pressed='true'] {
+  background: var(--text);
+}
+.lib-stage.in-room .filters {
+  visibility: hidden;
+}
+:root[data-lib='3d'] .shelves {
+  display: none;
+}
+:root[data-lib='3d'] .lib-run {
+  display: block;
+  position: relative;
+}
+.lib-stage {
+  position: sticky;
+  top: var(--top);
+  height: calc(100vh - var(--top));
+  min-height: 520px;
+  overflow: hidden;
+}
+#lib-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.lib-stage.over #lib-gl {
+  cursor: pointer;
+}
+#lib-cloud {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+#lib-cloud.over {
+  cursor: pointer;
+}
+.lib-stage.in-cloud .lib-cap {
+  visibility: hidden;
+}
+
+.lib-index {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--side) - 12px);
+  top: 10px;
+  bottom: 190px;
+  width: 270px;
+  overflow: hidden;
+  background: var(--bg);
+  outline-offset: -2px;
+  transition: opacity 0.25s;
+}
+.lib-index .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.rope-row {
+  position: absolute;
+  left: 8px;
+  top: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 3px 0 5px;
+  background: none;
+  border: 0;
+  white-space: nowrap;
+  transform-origin: 0 50%;
+  will-change: transform, opacity;
+  color: color-mix(in srgb, var(--text), var(--accent2) calc(var(--u, 0) * 100%));
+  font:
+    400 1.5rem/1 'Commune',
+    Impact,
+    sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.rope-row small {
+  font:
+    0.6875rem/1 'Fliege Mono',
+    monospace;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 160ms;
+}
+.rope-row[aria-current='true'] small,
+.rope-row:hover small,
+.rope-row:focus-visible small {
+  opacity: 1;
+}
+.rope-row::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent2);
+  transform: scaleX(var(--u, 0));
+  transform-origin: 0 50%;
+}
+.rope-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.rope-line path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+.rope-line circle {
+  fill: var(--text);
+}
+.rope-line circle.on {
+  fill: var(--accent2);
+}
+.rope-rail {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 34px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.lib-peek {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  top: 0;
+  width: 230px;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--bg);
+  border: 1px solid var(--text);
+  border-radius: 0 12px 12px 12px;
+  clip-path: inset(0 100% 0 0);
+  will-change: transform, clip-path;
+}
+.lib-peek img {
+  display: block;
+  width: 100%;
+  height: 138px;
+  object-fit: cover;
+}
+.lib-peek img.ic {
+  width: 72px;
+  height: 72px;
+  margin: 33px auto;
+  object-fit: contain;
+}
+.lib-peek .ini {
+  display: grid;
+  place-items: center;
+  height: 138px;
+  font:
+    400 3.5rem/1 'Commune',
+    Impact,
+    sans-serif;
+  background: var(--text);
+  color: var(--bg);
+}
+.lib-peek p {
+  margin: 0;
+  padding: 9px 12px 11px;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+@media (hover: none) {
+  .lib-peek {
+    display: none;
+  }
+}
+
+.lib-cap {
+  position: absolute;
+  z-index: 2;
+  left: var(--side);
+  bottom: 18px;
+  max-width: min(520px, 55%);
+  background: var(--bg);
+  padding: 12px 18px 14px;
+  clip-path: var(--cut);
+}
+.lib-cap h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font:
+    400 2.4rem/1 'Commune',
+    Impact,
+    sans-serif;
+}
+.lib-cap p {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin-top: 4px;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 0.8125rem;
+}
+.lib-cap .go,
+.shelf .go,
+.room-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.appi {
+  flex: none;
+  object-fit: contain;
+}
+.st {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+/* a status is always a word; the shape only helps the eye */
+.st i {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.st[data-s='Ready'] i {
+  background: currentColor;
+}
+.st[data-s='Beta'] i {
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+  border: 0;
+  width: 11px;
+  height: 11px;
+}
+.st[data-s='Paused'] i {
+  transform: none;
+  border-width: 0 3px;
+  height: 10px;
+}
+.st[data-s='Soon'] i {
+  border-style: dotted;
+}
+
+/* the room behind a screen: the name, a short text, tags and a row of thumbnails under the wall */
+.lib-room {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px var(--side) 14px;
+  color: #f2ebd5;
+  pointer-events: none;
+}
+.lib-room[hidden] {
+  display: none;
+}
+.lib-room .room-back,
+.lib-room .room-low {
+  pointer-events: auto;
+}
+.lib-room .act {
+  border-color: #f2ebd5;
+  background: #140c24;
+  color: #f2ebd5;
+}
+.lib-room .act.solid {
+  background: #f2ebd5;
+  color: #180d32;
+}
+.room-back {
+  align-self: flex-start;
+}
+.room-low {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+}
+.room-text {
+  display: grid;
+  grid-template-columns: auto minmax(0, 44ch) auto;
+  gap: 8px 40px;
+  align-items: start;
+  background: rgba(20, 12, 36, 0.88);
+  padding: 14px 24px;
+  max-width: 100%;
+}
+.room-text h2 {
+  font:
+    400 2.8rem/0.95 'Commune',
+    Impact,
+    sans-serif;
+  max-width: 9ch;
+}
+.room-text h2:focus {
+  outline: none;
+}
+.room-text p {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #cdc2a1;
+}
+.room-text ul {
+  display: grid;
+  gap: 2px;
+  font-size: 0.8125rem;
+  color: #cdc2a1;
+}
+.room-text .room-go {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+.thumbs {
+  display: flex;
+  gap: 8px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 10px 2px 2px;
+}
+.thumbs button {
+  flex: none;
+  width: 92px;
+  height: 56px;
+  padding: 0 4px;
+  background: #f2ebd5;
+  color: #180d32;
+  border: 2px solid transparent;
+  font:
+    400 1.05rem/1 'Commune',
+    Impact,
+    sans-serif;
+  overflow: hidden;
+}
+.thumbs button img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  display: block;
+}
+.thumbs button[aria-current='true'] {
+  border-color: #fbcb2f;
+}
+.lib-room :focus-visible {
+  outline-color: #fbcb2f;
+}
+.lib-stage.in-room .lib-index,
+.lib-stage.in-room .lib-peek {
+  opacity: 0;
+  pointer-events: none;
+}
+.lib-stage.in-room .lib-cap {
+  visibility: hidden;
+}
+
+/* ------------------------------------------------------------ the shelf list: phones, narrow windows and motion off */
+.shelves {
+  padding: 0 var(--side) 56px;
+}
+.shelf[hidden],
+.shelf li[hidden] {
+  display: none;
+}
+.shelf h2 {
+  font:
+    400 2.4rem/1 'Commune',
+    Impact,
+    sans-serif;
+  margin: 40px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--text);
+}
+.shelf ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 40px 24px;
+}
+.shelf .pic {
+  aspect-ratio: 16 / 10;
+  background: var(--s1);
+  clip-path: var(--cut);
+  overflow: hidden;
+}
+.shelf .pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  display: block;
+}
+.shelf .cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 16px 18px;
+  background: var(--text);
+  color: var(--bg);
+}
+.shelf .cover b {
+  font:
+    400 3rem/0.95 'Commune',
+    Impact,
+    sans-serif;
+  margin-top: auto;
+  overflow-wrap: anywhere;
+}
+.shelf .cover small {
+  font-size: 0.75rem;
+  margin-top: 8px;
+}
+.shelf h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font:
+    400 2rem/1 'Commune',
+    Impact,
+    sans-serif;
+  margin-top: 14px;
+}
+.shelf p {
+  color: var(--muted);
+  margin-top: 6px;
+}
+.shelf .facts {
+  color: var(--text);
+}
+
+.lib-cap.turn > * {
+  animation: cap-turn 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.lib-cap.turn > *:nth-child(2) {
+  animation-delay: 40ms;
+}
+.lib-cap.turn > *:nth-child(3) {
+  animation-delay: 80ms;
+}
+@keyframes cap-turn {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+/* apps with nothing real to show are named, not dressed up */
+.also-made {
+  padding: clamp(40px, 6vw, 80px) var(--side);
+  border-top: 1px solid var(--text);
+}
+.also-made p {
+  margin-top: 8px;
+  color: var(--muted);
+}
+.also-made ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 4px 32px;
+  margin-top: 24px;
+}
+.also-made li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 20%, transparent);
+}
+.also-made small {
+  color: var(--muted);
+}

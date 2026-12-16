@@ -1,0 +1,260 @@
+/* About: a pinboard. A few cards put down by hand, joined by threads, each with one cut corner. */
+.about-head {
+  padding: clamp(40px, 6vw, 88px) var(--side) 28px;
+}
+.about-head h1 {
+  font:
+    400 clamp(3rem, 7.4vw, 7.6rem)/0.93 'Commune',
+    Impact,
+    sans-serif;
+  max-width: 1200px;
+  text-wrap: balance;
+}
+
+.board-wrap {
+  position: relative;
+  border-top: 1px solid var(--text);
+  padding: 0 0 24px;
+  background-color: color-mix(in srgb, var(--s1) 55%, transparent);
+}
+/* a tick scale along the top, as anything that measures gets */
+.ruler {
+  height: 12px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='50' height='12'><path d='M1 0v12M11 0v5M21 0v5M31 0v5M41 0v5' fill='none' stroke='%23807a99' stroke-width='1'/></svg>");
+}
+.refboard {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 28px;
+  align-items: start;
+  padding: 48px var(--side) 32px;
+}
+.threads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  pointer-events: none;
+}
+.threads line {
+  stroke: var(--accent2);
+  stroke-width: 1.5;
+}
+.threads rect {
+  fill: var(--accent2);
+}
+
+.card {
+  position: relative;
+  margin: 0;
+  padding: 0 22px 22px;
+  background: var(--bg);
+  border: 1px solid var(--faint);
+  clip-path: var(--cut);
+  translate: var(--dx, 0px) var(--dy, 0px);
+  rotate: var(--tilt, 0deg);
+  transition: rotate 0.2s ease-out;
+}
+.card.held {
+  z-index: 3;
+  border-color: var(--accent);
+  rotate: 0deg;
+}
+.card .grab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  margin: 0 -22px 16px;
+  padding: 0 26px 0 22px;
+  border-bottom: 1px solid var(--faint);
+  font:
+    400 1.8rem/1 'Commune',
+    Impact,
+    sans-serif;
+}
+.card p + p {
+  margin-top: 12px;
+}
+.card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+.card figcaption {
+  margin-top: 14px;
+}
+.card .lede {
+  font:
+    400 clamp(1.8rem, 2.6vw, 2.6rem)/1.05 'Commune',
+    Impact,
+    sans-serif;
+}
+
+.c-photo {
+  grid-column: 1 / span 4;
+  --tilt: -2deg;
+}
+.c-why {
+  grid-column: 5 / span 4;
+  margin-top: 64px;
+  --tilt: 1.2deg;
+}
+.c-how {
+  grid-column: 9 / span 4;
+  --tilt: 2.2deg;
+}
+.c-how p {
+  font:
+    400 clamp(1.8rem, 2.4vw, 2.4rem)/1.02 'Commune',
+    Impact,
+    sans-serif;
+  padding: 6px 0 10px;
+  border-bottom: 1px solid var(--faint);
+}
+.c-how p + p {
+  margin-top: 6px;
+}
+.c-made {
+  grid-column: 4 / span 8;
+  margin-top: -8px;
+  --tilt: -0.8deg;
+}
+.pins {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.pins img {
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top left;
+  background: var(--s1);
+}
+.pins img.mark {
+  object-fit: contain;
+  padding: 14px;
+}
+.pins span {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.875rem;
+}
+.board-tools {
+  padding: 0 var(--side);
+}
+#tidy[hidden] {
+  display: none;
+}
+
+.movable .card .grab {
+  cursor: grab;
+  touch-action: none;
+}
+.movable .card.held .grab {
+  cursor: grabbing;
+}
+.movable .card .grab::after {
+  content: '';
+  width: 14px;
+  height: 10px;
+  border-block: 2px solid var(--faint);
+}
+
+/* the story so far, as a strip you pull sideways */
+.hint-line {
+  color: var(--muted);
+  margin-top: 8px;
+}
+.reel {
+  display: flex;
+  gap: 0;
+  margin-top: 24px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  border-block: 2px solid var(--text);
+  scrollbar-width: thin;
+  scrollbar-color: var(--faint) transparent;
+}
+.reel > li {
+  flex: 0 0 min(330px, 82vw);
+  scroll-snap-align: start;
+  padding: 24px 24px 28px 0;
+  margin-right: 24px;
+  border-right: 1px dashed var(--faint);
+}
+.reel .when {
+  display: block;
+  font:
+    400 clamp(3rem, 5vw, 4.4rem)/0.9 'Commune',
+    Impact,
+    sans-serif;
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+.reel ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.reel ul a {
+  display: inline-block;
+  border: 1px solid var(--faint);
+  padding: 4px 10px;
+  font-size: 0.8125rem;
+}
+.reel.dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+.invite h2 {
+  font-size: clamp(3rem, 7vw, 6.6rem);
+}
+.invite p {
+  margin-top: 16px;
+}
+.invite-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 1100px) {
+  .refboard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .card.card {
+    grid-column: auto;
+    margin-top: 0;
+  }
+  .card.c-made {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 700px) {
+  .refboard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .card.c-made {
+    grid-column: auto;
+  }
+  .card.card {
+    --tilt: 0deg;
+  }
+  .threads {
+    display: none;
+  }
+  .pins {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

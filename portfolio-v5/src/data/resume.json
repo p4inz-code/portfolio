@@ -1,0 +1,88 @@
+{
+  "updated": "16 December 2026",
+  "name": "Atharva Patil",
+  "role": "Software engineer. Founder, P4inz Interactive Labs.",
+  "headline": "I find gaps in software and turn them into products.",
+  "summary": "Kanvaz started because I needed a reference board and could not find the right one. Six months and 98 releases later it has been downloaded more than 4,000 times. I run P4inz Interactive Labs on my own and study 3D animation and VFX, so I know the people I am building for.",
+  "looking": "Game development, technical art in VFX and 3D, product work with a small team, and freelance web and design.",
+  "stats": [
+    { "n": "98", "label": "releases of Kanvaz in six months" },
+    { "n": "4,000+", "label": "downloads" },
+    { "n": "60", "label": "GitHub stars" }
+  ],
+  "experience": [
+    {
+      "title": "Founder",
+      "org": "P4inz Interactive Labs",
+      "when": "2026 to present, Navi Mumbai and remote",
+      "points": [
+        "Design, build, test and release every product myself, from the first sketch to the installer.",
+        "No telemetry, free wherever the studio can afford it, and trade-offs explained on screen instead of buried in docs."
+      ]
+    },
+    {
+      "title": "Freelance",
+      "org": "web, design and 3D",
+      "when": "2025 to present",
+      "points": [
+        "Websites, interfaces and 3D visualisation for clients, including the full production site for Kalasadhana Academy (kalasadhana-navimumbai.in)."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "slug": "kanvaz",
+      "name": "Kanvaz",
+      "line": "A reference board I built because I needed one",
+      "meta": "Jun 2026 to present, Electron, MIT",
+      "url": "github.com/p4inz-code/kanvaz",
+      "points": [
+        "Images, video, PDFs and live 3D models on one canvas, linked in a node-graph Map View, for Windows, macOS and Linux.",
+        "A local-only MCP Bridge lets an AI agent read and edit a board. It is off by default and every change can be undone."
+      ]
+    },
+    {
+      "slug": "outlinedesk",
+      "name": "Outlinedesk",
+      "line": "Plan a whole production and see what slips",
+      "meta": "2026, Windows and Linux, beta v1.6.0",
+      "url": "github.com/p4inz-code/outlinedesk",
+      "points": [
+        "Offline planner for animation, VFX and game studios. Mark what depends on what and it works out dates, the critical path and risks.",
+        "Graph, table, board and timeline views, Excel and CSV import and export, and a Blender add-on."
+      ]
+    },
+    {
+      "slug": "beamdrop",
+      "name": "BeamDrop",
+      "line": "Send a 2 GB video to your phone without the cloud",
+      "meta": "2026, Electron and Node.js, GPL-3.0, v4.0.1",
+      "url": "github.com/p4inz-code/beamdrop",
+      "points": ["Windows, iOS and Android app that moves large files over your own Wi-Fi."]
+    },
+    {
+      "slug": "ascent",
+      "name": "Project Ascent",
+      "line": "A platformer that rebuilds the level every time you die",
+      "meta": "2026, Godot 4, free on itch.io",
+      "url": "p4inz-code.itch.io/project-ascent",
+      "points": ["Directed and built 40 levels and 8 bosses, backed by more than 100 automated test scripts."]
+    }
+  ],
+  "also": ["Kinoz", "Kanvaz Mini", "CrossPort", "TextRepairo", "Obscura", "Glint", "Veris"],
+  "skills": [
+    { "group": "Game and 3D", "items": "Godot 4, GDScript, Maya, ZBrush, Substance 3D, After Effects" },
+    { "group": "Languages", "items": "C#, TypeScript, JavaScript, Rust, C and C++" },
+    { "group": "Product", "items": ".NET and WPF, Electron, Node.js, Astro, Qt" },
+    { "group": "Workflow", "items": "Git and GitHub Actions, FFmpeg, Cloudflare Pages" }
+  ],
+  "education": { "degree": "B.Sc. Animation (VFX and 3D)", "school": "D. Y. Patil University, Nerul, Navi Mumbai", "when": "2025 to 2028, second year now" },
+  "contact": [
+    { "label": "Email", "text": "atharva.patil.cg@gmail.com", "href": "mailto:atharva.patil.cg@gmail.com" },
+    { "label": "Website", "text": "atharvapatil.tech", "href": "https://atharvapatil.tech/" },
+    { "label": "GitHub", "text": "github.com/p4inz-code", "href": "https://github.com/p4inz-code" },
+    { "label": "LinkedIn", "text": "linkedin.com/in/p4inz", "href": "https://www.linkedin.com/in/p4inz" },
+    { "label": "Instagram", "text": "@p4inzinteractivelabs", "href": "https://instagram.com/p4inzinteractivelabs" },
+    { "label": "Discord", "text": "p4inz", "href": "" }
+  ]
+}

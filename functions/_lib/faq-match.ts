@@ -69,7 +69,15 @@ function termHits(padded: string, tokens: string[], term: string): boolean {
 function entryMatches(e: KbEntry, padded: string, tokens: string[]): boolean {
   if (e.maxWords && tokens.length > e.maxWords) return false;
   if (e.none?.some((t) => termHits(padded, tokens, t))) return false;
-  return e.all.every((group) => group.some((t) => termHits(padded, tokens, t)));
+  if (!e.project) return e.all.every((group) => group.some((t) => termHits(padded, tokens, t)));
+  // A project entry's first group is its names. A name can contain an intent word ("repo-map"
+  // has "repo" in it), so the other groups are read from the question with the name taken out.
+  const [names, ...intents] = e.all;
+  if (!names.some((t) => termHits(padded, tokens, t))) return false;
+  let rest = padded;
+  for (const n of [...names].sort((x, y) => y.length - x.length)) rest = rest.split(` ${n} `).join(' ');
+  const restTokens = rest.trim().split(' ');
+  return intents.every((group) => group.some((t) => termHits(rest, restTokens, t)));
 }
 
 /** All entries that fit, best first, after the project/noProject rules. */

@@ -1,0 +1,282 @@
+/* Resume, in the poster design: a violet band with the name and the headline, the numbers, then the facts. */
+.cv-top {
+  position: relative;
+  padding: clamp(40px, 6vw, 88px) var(--side) clamp(28px, 4vw, 44px);
+  background: #2a1466;
+  color: #f9f2d8;
+}
+.cv-top::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: clamp(80px, 14vw, 220px);
+  aspect-ratio: 1;
+  background: #552f9f;
+  clip-path: polygon(100% 0, 100% 100%, 0 0);
+}
+.cv-top h1 {
+  font:
+    400 clamp(4rem, 11vw, 11rem)/0.86 'Commune',
+    Impact,
+    sans-serif;
+}
+.cv-role {
+  margin-top: 16px;
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+}
+.cv-head {
+  max-width: 30ch;
+  margin-top: 10px;
+  color: #fbcb2f;
+  font-size: clamp(1.3rem, 2.4vw, 2.1rem);
+  line-height: 1.3;
+}
+.cv-get {
+  position: relative;
+  z-index: 3;
+  margin-top: 28px;
+}
+.cv-get .act {
+  background: #f9f2d8;
+  color: #180d32;
+  border-color: #f9f2d8;
+}
+.sheets {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--side) - 8px);
+}
+.sheets[hidden] {
+  display: none;
+}
+.sheets li {
+  animation: deal 360ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 45ms) both;
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--i) * -40px), -22px) rotate(calc(-8deg + var(--i) * 2deg));
+  }
+}
+.sheets a {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 168px;
+  height: 208px;
+  padding: 16px 14px;
+  background: #f9f2d8;
+  color: #180d32;
+  clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%);
+  box-shadow: 0 18px 30px -16px rgb(0 0 0 / 0.55);
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sheets a:hover,
+.sheets a:focus-visible {
+  transform: translateY(-8px) rotate(-1.5deg);
+  outline: 3px solid #fbcb2f;
+  outline-offset: -3px;
+}
+.sheets b {
+  font:
+    400 2rem/1 'Commune',
+    Impact,
+    sans-serif;
+}
+.sheets span {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.sheets em {
+  margin-top: auto;
+  color: #552f9f;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.cv-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: #552f9f;
+  color: #f9f2d8;
+}
+.cv-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: 18px var(--side);
+}
+.cv-stats dd {
+  margin: 0;
+  color: #fbcb2f;
+  font:
+    400 clamp(2.4rem, 5vw, 4.4rem)/1 'Commune',
+    Impact,
+    sans-serif;
+}
+.cv-stats dt {
+  font-size: 0.8125rem;
+}
+
+.cv-body {
+  display: grid;
+  gap: clamp(36px, 5vw, 64px);
+  padding: clamp(32px, 5vw, 72px) var(--side) clamp(48px, 7vw, 96px);
+}
+.cv-body h2 {
+  margin-bottom: 18px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--text);
+  font:
+    400 clamp(1.8rem, 3vw, 2.6rem)/1 'Commune',
+    Impact,
+    sans-serif;
+  color: var(--accent);
+}
+.cv-sum {
+  max-width: 62ch;
+  font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+  line-height: 1.6;
+}
+.cv-look {
+  max-width: 76ch;
+  margin-top: 18px;
+  padding: 14px 18px;
+  background: var(--s1);
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+.cv-work {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 0 48px;
+}
+.cv-work article {
+  padding: 22px 0 26px;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 22%, transparent);
+}
+.cv-work header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.cv-work img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+.cv-work h3 {
+  font:
+    400 2.2rem/1 'Commune',
+    Impact,
+    sans-serif;
+}
+.cv-work h3 a:hover,
+.cv-work h3 a:focus-visible {
+  color: var(--accent);
+}
+.cv-work .line {
+  margin-top: 8px;
+  color: var(--accent);
+  font-weight: 700;
+}
+.when {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.cv-body ul {
+  max-width: 72ch;
+  margin-top: 8px;
+}
+.cv-work li,
+.cv-job li {
+  position: relative;
+  padding: 3px 0 3px 18px;
+  line-height: 1.55;
+}
+.cv-work li::before,
+.cv-job li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.95em;
+  width: 8px;
+  height: 2px;
+  background: var(--accent);
+}
+.cv-also {
+  margin-top: 22px;
+  max-width: 76ch;
+}
+.cv-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 40px 64px;
+}
+.cv-two > div {
+  display: grid;
+  gap: 40px;
+  align-content: start;
+}
+.cv-job + .cv-job {
+  margin-top: 26px;
+}
+.cv-job h3 {
+  font-size: 1.0625rem;
+}
+.cv-job h3 span {
+  font-weight: 400;
+  color: var(--muted);
+}
+.cv-skills div {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
+}
+.cv-skills dt {
+  font-weight: 700;
+}
+.cv-contact li {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 12px;
+  padding: 5px 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .cv-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cv-stats div {
+    padding: 14px 12px;
+  }
+}
+@media (max-width: 560px) {
+  .sheets a {
+    width: calc((100vw - 2 * var(--side) - 20px) / 2);
+    height: 176px;
+  }
+  .cv-skills div,
+  .cv-contact li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+:root[data-motion='off'] .sheets li,
+:root[data-motion='off'] .sheets a {
+  animation: none;
+  transition: none;
+}
+@media print {
+  .cv-get {
+    display: none;
+  }
+}

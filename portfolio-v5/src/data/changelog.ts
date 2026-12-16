@@ -20,6 +20,22 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v6.0.0',
+    kind: 'released',
+    summary: 'A new design for the whole site, apart from the case study pages.',
+    body: [
+      'The main page is now a portrait of a broken disc and a walk past five projects on curved screens. Phones and upright tablets get a plain, lighter version of it.',
+      'The Work page is a library: one curved screen at a time with a list beside it, and a room behind each screen. About is a board of cards you can move. Support shows what was given away for free and how to give something back.',
+      'New on the site: BeamDrop, Kinoz, Repose Vault, TextRepairo, VelvetGlass, repo-map, Skyprism and DocFlow. Every project now says Ready, Beta, Building or Paused, with its newest release from GitHub.',
+      'Every page outside the case studies has a side rail with chat, search and contact, and a counter of what the page sends out. The fonts are hosted on this site.',
+      'The privacy, accessibility and editorial pages were rewritten to match, and the contact form now sends the budget you pick. It was being dropped before.',
+      'With a mouse, the pointer is now a cut shard of the broken disc. A switch in the side rail gives you your own back.',
+      'Scrolling the main page sends the disc into the camera, shoots P4INZ up close and then stops once at each of five projects with its name, one line and real facts.',
+      'The resume is a new one-page design with downloads in PDF, Word, Markdown and plain text, and Kanvaz numbers counted on GitHub on 16 December 2026.',
+      'Work shows the apps that have a real screenshot. The others are listed by name underneath until they have one.',
+    ],
+  },
+  {
     version: 'v5.65.2',
     kind: 'released',
     summary: 'The studio Instagram account replaces the old handle, and the resume is shorter and uses real numbers.',

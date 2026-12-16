@@ -1,343 +1,125 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Section from '../components/layout/Section.astro';
-import Button from '../components/ui/Button.astro';
-import { SITE, CONTACT } from '../data/site';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/site/resume.css';
+import { SITE } from '../data/site';
+import { PROJECTS } from '../data/projects';
+import R from '../data/resume.json';
 
-// v5.17.4 resume redesign, curated selection, not the full roster.
-// Matches Atharva_Patil_Resume.md exactly: prove engineering depth and
-// ownership through the strongest projects, not every project that exists.
-const primaryProjects = [
-  {
-    name: 'Kanvaz', tagline: 'Visual Reference Workspace (Flagship, Free)', period: 'Jun 2026 to Present · Electron, MIT',
-    bullets: [
-      'Built and maintain a free, MIT-licensed reference workspace for VFX and 3D artists: live 3D model preview (glTF, OBJ, FBX, STL, USD), a typed connection graph with a node-editor Map View, drawing tools on the board, and 21 templates, shipped for Windows, macOS, and Linux.',
-      'Designed a local-only MCP Bridge that lets an AI agent read and edit the active board through a scoped tool set, off by default and fully undo-reversible.',
-      'Ship most weeks: 91 published releases by December 2026, including seven in about a week during one September 2026 cycle (v9.0.0 to v9.6.0), all backward-compatible with the free, open-source core.',
-    ],
-  },
-  {
-    name: 'Nexus', tagline: 'Encrypted Personal Vault', period: 'Mar 2026 · Windows Desktop · Active, latest public build v10.12.5',
-    bullets: [
-      'Engineered a Windows encrypted vault using AES-256-GCM authenticated encryption and Argon2id key derivation, with Windows Hello as a secondary unlock.',
-      'Zero telemetry, zero cloud: content stays encrypted at rest and exists decrypted only in memory while the vault is unlocked.',
-      'Designing a full v11 interface redesign (lock screen, media browser, credentials, notes, settings, updater) on top of the v10 cryptographic core, which stays untouched. v11 is not released yet.',
-    ],
-  },
-  {
-    name: 'MINK', tagline: 'Programming Language', period: '2026 · Released v1.0.5 · Rust, Apache 2.0',
-    bullets: [
-      'Designed and built a compiler from scratch: lexer, parser, type system, optimizer, and native code generator, producing standalone executables with no external toolchain.',
-      'Added real threads, an async runtime, a package manager, a test runner, a formatter and a language server, plus a Windows setup program with file association, growing the regression suite to 3,640 passing tests across 100 suites. MINK targets Windows 10 and newer; its Linux backend is frozen.',
-    ],
-  },
-  {
-    name: 'Pursue OS', tagline: 'Investigation-Focused Linux OS', period: '2026 to Present · Linux, Apache 2.0',
-    bullets: [
-      'Built a Linux OS for OSINT, DFIR, and evidence-driven investigation work: two flagship surfaces (an Investigation Terminal and a Tor-integrated Investigation Browser), content-addressed evidence storage, and an append-only cryptographic audit trail.',
-      'Reached V1 Beta: core implementation complete, 348/348 and 310/310 workspace tests passing across two validation phases, a 19-case adversarial security suite, and a candidate ISO verified via automated QEMU cold-boot and live investigation-flow testing. Hardware testing is the current phase.',
-    ],
-  },
-  {
-    name: 'Mission OS', tagline: 'Privacy-First Linux Distribution', period: '2026 · Open Beta, on hold · Linux, GPLv3',
-    bullets: [
-      'Designed a privacy-first Linux distribution on Debian Stable and KDE Plasma, hardened automatically at install with no manual post-install script needed.',
-      'Shipped an Open Beta in August 2026 using a customized Calamares installer with Rust-based system services applied automatically after install. Development is paused while other products take priority.',
-    ],
-  },
+// The same data as the PDF, Word, Markdown and text downloads (resume-source/build.py), so they never disagree.
+const file = '/resume/Atharva_Patil_Resume';
+const downloads = [
+  { ext: 'pdf', name: 'PDF', note: 'The designed page. Send this one to a person.' },
+  { ext: 'docx', name: 'Word', note: 'One plain column, for screening software.' },
+  { ext: 'md', name: 'Markdown', note: 'For a repository or a wiki.' },
+  { ext: 'txt', name: 'Plain text', note: 'To paste into a form.' },
 ];
-const additionalProjects = [
-  { name: 'Project Ascent', desc: '40-level 2D platformer with levels that rebuild on every death, Godot 4 · free on itch.io, redesign in development, 100+ automated test scripts' },
-  { name: 'Obscura', desc: 'Luau AST toolkit for Roblox developers · MIT · v1.0.0, all 340 tests passing' },
-  { name: 'Painz Browser', desc: 'a private, accessible browser built on Firefox ESR · GPL-3.0 · pre-release, no download yet' },
-  { name: 'Kanvaz Mini', desc: 'a small always-on-top reference window for artists · MIT · v0.2.0' },
-  { name: 'CrossPort', desc: 'moves files between drives and verifies what landed · Apache 2.0 · v1.1.2' },
-  { name: 'Also', desc: 'Glint v1.1.0 (Windows brightness and volume utility), Veris v1.2.1 (maintenance), Outlinedesk (release candidate), Ropework (private beta)' },
-];
+const projects = R.projects.map((x) => ({ ...x, p: PROJECTS.find((p) => p.slug === x.slug)! }));
 ---
-<BaseLayout title={`Resume | ${SITE.title}`} description="Atharva Patil's resume: software engineer, founder of P4inz Interactive Labs. Download as PDF or plain-text Markdown.">
-  <div class="resume-wrap wrap">
-    <header class="resume-header">
-      <div class="resume-header-left">
-        <h1 class="resume-name">Atharva Patil</h1>
-        <p class="resume-role">Software engineer, <em>founder of P4inz Interactive Labs</em></p>
-        <div class="resume-meta">
-          <div class="meta-item"><span class="meta-label">Email</span><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></div>
-          <div class="meta-item"><span class="meta-label">GitHub</span><a href={CONTACT.github} target="_blank" rel="noopener noreferrer">{CONTACT.githubHandle}</a></div>
-          <div class="meta-item"><span class="meta-label">LinkedIn</span><a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer">{CONTACT.linkedinHandle}</a></div>
-          <div class="meta-item"><span class="meta-label">Discord</span><span>{CONTACT.discord}</span></div>
-          <div class="meta-item"><span class="meta-label">Based in</span><span>{SITE.location}</span></div>
-        </div>
-      </div>
-      <div class="resume-header-actions">
-        <a href="/resume/Atharva_Patil_Resume.pdf" class="resume-dl" download>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M6 11l6 6 6-6M4 21h16"/></svg>
-          Download PDF
-        </a>
-        <a href="/resume/Atharva_Patil_Resume.md" class="resume-dl resume-dl-ghost" download>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M6 11l6 6 6-6M4 21h16"/></svg>
-          Download Markdown
-        </a>
-        <span class="resume-updated">Updated 7 December 2026</span>
-      </div>
-    </header>
+<SiteLayout page="resume" title={`Resume | ${SITE.title}`} description={`${R.name}: ${R.headline} Creator of Kanvaz. Download the resume as PDF, Word, Markdown or plain text.`}>
+  <header class="cv-top">
+    <h1>{R.name}</h1>
+    <p class="cv-role">{R.role}</p>
+    <p class="cv-head">{R.headline}</p>
+    <div class="cv-get">
+      <button type="button" class="act solid" id="dl" aria-expanded="false" aria-controls="dl-menu">Download resume</button>
+      <ul id="dl-menu" class="sheets" hidden>
+        {downloads.map((d, i) => (
+          <li style={`--i:${i}`}>
+            <a href={`${file}.${d.ext}`} download>
+              <b>{d.name}</b>
+              <span>{d.note}</span>
+              <em>.{d.ext}</em>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </header>
 
-    <p class="resume-summary">Software engineer and product builder focused on desktop applications, developer tools, and systems programming. Founder of P4inz Interactive Labs, where I independently design, build, test, and ship privacy-first software: currently an encrypted vault, a reference board for VFX artists, two Linux distributions, a compiled programming language, and a 2D platformer.</p>
+  <dl class="cv-stats">
+    {R.stats.map((s) => <div><dt>{s.label}</dt><dd>{s.n}</dd></div>)}
+  </dl>
 
-    <Section eyebrow="Experience" heading="P4inz Interactive Labs: Founder & Independent Software Studio">
-      <article class="experience-block">
-        <p class="experience-period">2026 to Present · Navi Mumbai, India (remote-friendly)</p>
-        <ul class="experience-bullets">
-          <li>Own the full product cycle myself on every product below: direction, architecture, engineering, UI/UX, testing, and release.</li>
-          <li>Every product ships on the same principles: no telemetry, trade-offs explained on-screen instead of buried in docs, free wherever the studio can afford it to be.</li>
-        </ul>
-      </article>
-      <article class="experience-block">
-        <p class="experience-org">Freelance: Web, UX &amp; Brand</p>
-        <p class="experience-period">2025 to Present</p>
-        <ul class="experience-bullets">
-          <li>Independent client work in web development, UI/UX, and 3D/VFX visualization, including a full production website build for a performing-arts academy (kalasadhana-navimumbai.in).</li>
-        </ul>
-      </article>
-    </Section>
+  <div class="cv-body">
+    <section class="cv-intro" aria-labelledby="sum-h">
+      <h2 id="sum-h">Summary</h2>
+      <p class="cv-sum">{R.summary}</p>
+      <p class="cv-look"><b>Looking for:</b> {R.looking}</p>
+    </section>
 
-    <Section eyebrow="Selected projects" heading="What I've built and shipped.">
-      <div class="proj-list">
-        {primaryProjects.map((p) => (
-          <article class="proj-item">
-            <div class="proj-item-head">
-              <h3 class="proj-item-name">{p.name}<span class="proj-item-tagline">: {p.tagline}</span></h3>
-              <span class="proj-item-period">{p.period}</span>
-            </div>
-            <ul class="proj-item-bullets">
-              {p.bullets.map((b) => <li>{b}</li>)}
-            </ul>
+    <section aria-labelledby="proj-h">
+      <h2 id="proj-h">Projects</h2>
+      <div class="cv-work">
+        {projects.map(({ p, name, line, meta, points }) => (
+          <article>
+            <header>
+              {p.icon && <img src={p.icon} alt="" width="40" height="40" loading="lazy" decoding="async" />}
+              <h3><a href={p.isExternal ? p.href : `${p.href}/`}>{name}</a></h3>
+            </header>
+            <p class="line">{line}</p>
+            <p class="when">{meta}</p>
+            <ul>{points.map((t) => <li>{t}</li>)}</ul>
           </article>
         ))}
       </div>
-      <div class="additional-list">
-        <p class="additional-label">Additional projects</p>
-        {additionalProjects.map((p) => (
-          <p class="additional-row"><strong>{p.name}</strong>: {p.desc}</p>
+      <p class="cv-also"><b>Also made:</b> {R.also.join(', ')}. <a class="link" href="/work/">All the work</a></p>
+    </section>
+
+    <div class="cv-two">
+      <section aria-labelledby="exp-h">
+        <h2 id="exp-h">Experience</h2>
+        {R.experience.map((j) => (
+          <article class="cv-job">
+            <h3>{j.title} <span>{j.org}</span></h3>
+            <p class="when">{j.when}</p>
+            <ul>{j.points.map((t) => <li>{t}</li>)}</ul>
+          </article>
         ))}
+      </section>
+      <div>
+        <section aria-labelledby="sk-h">
+          <h2 id="sk-h">Skills</h2>
+          <dl class="cv-skills">{R.skills.map((s) => <div><dt>{s.group}</dt><dd>{s.items}</dd></div>)}</dl>
+        </section>
+        <section aria-labelledby="ed-h">
+          <h2 id="ed-h">Education</h2>
+          <p><b>{R.education.degree}</b><br />{R.education.school}<br /><span class="when">{R.education.when}</span></p>
+        </section>
+        <section aria-labelledby="co-h">
+          <h2 id="co-h">Contact</h2>
+          <ul class="cv-contact">
+            {R.contact.map((c) => (
+              <li><b>{c.label}</b> {c.href ? <a class="link" href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">{c.text}</a> : <span>{c.text}</span>}</li>
+            ))}
+          </ul>
+        </section>
       </div>
-    </Section>
-
-    <Section eyebrow="Technical skills" heading="Stack & Tools">
-      <div class="skills-grid">
-        <div class="skill-block">
-          <p class="skill-label">Languages</p>
-          <p class="skill-value">C# · Rust · TypeScript · C and C++ · JavaScript · Lua and Luau · GDScript</p>
-        </div>
-        <div class="skill-block">
-          <p class="skill-label">Frameworks</p>
-          <p class="skill-value">.NET 8 · WPF · Node.js · Electron · Astro · Qt and QML · Godot 4 · Debian Linux</p>
-        </div>
-        <div class="skill-block">
-          <p class="skill-label">Security</p>
-          <p class="skill-value">AES-256-GCM · Argon2id · LUKS2 · TPM · Secure Boot · Windows Hello</p>
-        </div>
-        <div class="skill-block">
-          <p class="skill-label">Tools</p>
-          <p class="skill-value">Git and GitHub Actions · VS Code · FFmpeg · Cloudflare Pages</p>
-        </div>
-      </div>
-    </Section>
-
-    <Section eyebrow="Education" heading="B.Sc. Animation">
-      <p class="education-line">D. Y. Patil University, Nerul, Navi Mumbai · 2025 to 2028, second year in progress</p>
-    </Section>
+    </div>
+    <p class="when">Release, download and star counts from GitHub, {R.updated}.</p>
   </div>
 
-  <style>
-    /* v5.34.0. The on-site resume reads as a field notebook: ruled lines,
-       a margin rule, binding holes down the left edge. This is presentation
-       for this page only, applied here rather than in Section.astro so it
-       can't leak onto any other page. The actual downloads (PDF/MD) stay
-       exactly as plain and ATS-safe as before, since that's the file a
-       hiring system parses, not this page.
-       v5.32.0/v5.33.0 painted one fixed-height ruled pattern across the
-       whole page. That can't actually sync to the text: the hero name,
-       section headings, and body copy all use different font sizes and
-       line-heights, so a single fixed rule spacing was always going to cut
-       through some of them at the wrong height. Fixed properly this time:
-       the ruled background is removed from the page wrapper (headings and
-       the hero don't get rules behind them at all now, the same way a real
-       notebook's title area usually isn't part of the ruled body) and
-       applied instead directly to each actual body-text block, sized with
-       the CSS `1lh` unit, which literally means "this element's own
-       line-height", so the rule spacing is mathematically locked to that
-       block's real line height, not a guessed pixel value. */
-    .resume-wrap {
-      position: relative;
-      padding-top: var(--sp-9);
-      padding-left: calc(var(--sp-9) + 28px);
-    }
-    @media (max-width: 640px) {
-      .resume-wrap { padding-left: var(--sp-4); }
-      .resume-wrap::before, .resume-wrap::after { display: none; }
-    }
-    /* Applied straight to the real text blocks, not a wrapper, and not to
-       the bulleted lists as a whole. Those are flex columns with a gap
-       between items, so a background painted on the list container would
-       drift out of sync with each item's actual position. Painting it on
-       each <li> (and each plain paragraph of body copy) individually means
-       every rule is locked to that specific element's own text, gap or no
-       gap. */
-    /* v5.35.0. These were turned off below 640px in the previous pass,
-       carried over from when the ruled background was one fixed pattern
-       painted across the whole page (genuinely too much on a small screen).
-       Now that it's a thin, per-block background locked to each block's
-       own line-height, there's no real reason to hide it on a phone --
-       doing so is very likely why it was reported as "not even visible":
-       most phones are under this exact width. Kept everywhere. */
-    .resume-summary,
-    .experience-bullets li,
-    .proj-item-bullets li,
-    .additional-row,
-    .skill-value {
-      /* Fallback for browsers without the `1lh` unit: --leading-body (1.6)
-         as a plain em multiple, close enough to real for older engines.
-         Overridden by the exact, truly-synced version below wherever
-         `1lh` itself is supported. */
-      background-image: linear-gradient(
-        to bottom,
-        transparent calc(1.6em - 1px),
-        color-mix(in oklab, var(--line-strong) 85%, transparent) calc(1.6em - 1px)
-      );
-      background-size: 100% 1.6em;
-    }
-    @supports (background-size: 1lh) {
-      .resume-summary,
-      .experience-bullets li,
-      .proj-item-bullets li,
-      .additional-row,
-      .skill-value {
-        background-image: linear-gradient(
-          to bottom,
-          transparent calc(1lh - 1px),
-          color-mix(in oklab, var(--line-strong) 85%, transparent) calc(1lh - 1px)
-        );
-        background-size: 100% 1lh;
-      }
-    }
-    /* Margin rule, notebook-style, offset from the ruled lines. */
-    .resume-wrap::before {
-      content: '';
-      position: absolute;
-      top: 0; bottom: 0;
-      left: calc(var(--sp-9) - 4px);
-      width: 1.5px;
-      background: color-mix(in oklab, var(--purple-bright) 65%, transparent);
-    }
-    /* Binding holes down the far left edge. */
-    .resume-wrap::after {
-      content: '';
-      position: absolute;
-      top: var(--sp-9); bottom: var(--sp-9);
-      left: 10px;
-      width: 8px;
-      background-image: radial-gradient(circle, var(--surface-1) 3.5px, transparent 3.6px);
-      background-size: 8px 56px;
-      background-repeat: repeat-y;
-      border-radius: 4px;
-      box-shadow: inset 0 0 0 1.5px var(--line-strong);
-    }
-    .resume-header {
-      display: grid; grid-template-columns: 1fr auto; gap: var(--sp-8); align-items: end;
-      padding-bottom: var(--sp-8); border-bottom: 1px solid var(--line);
-      margin-bottom: var(--sp-9);
-    }
-    @media (max-width: 760px) { .resume-header { grid-template-columns: 1fr; gap: var(--sp-6); } }
-    .resume-name {
-      font-family: var(--font-display);
-      font-size: clamp(48px, 7vw, 76px);
-      font-weight: 400; font-style: italic;
-      letter-spacing: -0.025em; line-height: 1.02;
-      margin-bottom: var(--sp-4);
-    }
-    .resume-role {
-      font-family: var(--font-display);
-      font-size: clamp(16px, 1.6vw, 20px);
-      color: var(--muted);
-      margin-bottom: var(--sp-6);
-    }
-    .resume-role em { font-style: italic; color: var(--purple-bright); font-weight: 500; }
-    .resume-meta {
-      display: grid; grid-template-columns: repeat(2, 1fr);
-      gap: var(--sp-3) var(--sp-7);
-      font-family: var(--font-display); font-size: var(--text-sm);
-      color: var(--muted);
-    }
-    @media (max-width: 640px) { .resume-meta { grid-template-columns: 1fr; } }
-    .meta-item { display: flex; flex-direction: column; gap: 2px; }
-    .meta-label {
-      font-family: var(--font-mono); font-size: 10px;
-      letter-spacing: var(--tracking-eyebrow); text-transform: uppercase;
-      color: var(--muted-2);
-    }
-    .meta-item a { color: var(--text); border-bottom: 1px solid transparent; transition: border-color var(--dur) var(--ease-out); }
-    .meta-item a:hover { border-bottom-color: var(--purple-bright); color: var(--purple-bright); }
-    .resume-header-actions {
-      display: flex; flex-direction: column; gap: var(--sp-3); align-items: flex-end;
-    }
-    @media (max-width: 760px) { .resume-header-actions { flex-direction: row; flex-wrap: wrap; } }
-    .resume-dl {
-      display: inline-flex; align-items: center; gap: var(--sp-2);
-      padding: var(--sp-3) var(--sp-5); border-radius: var(--radius-pill);
-      border: 1px solid var(--line-strong);
-      background: color-mix(in oklab, var(--purple) 5%, transparent);
-      color: var(--text); font-family: var(--font-display); font-size: var(--text-sm);
-      transition: border-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
-    }
-    .resume-dl:hover { border-color: var(--purple-bright); color: var(--purple-bright); }
-    .resume-dl svg { width: 14px; height: 14px; }
-    .resume-updated {
-      font-family: var(--font-mono); font-size: var(--text-xxs);
-      letter-spacing: var(--tracking-eyebrow); text-transform: uppercase;
-      color: var(--muted-2);
-      padding: 3px 8px;
-      border: 1px solid var(--line);
-      border-radius: 3px;
-      transform: rotate(-1.2deg);
-    }
-    .resume-summary {
-      max-width: var(--wrap-narrow);
-      color: var(--muted); font-size: var(--text-md);
-      line-height: var(--leading-body);
-      margin-bottom: var(--sp-11);
-    }
-    .resume-summary strong { color: var(--text); font-weight: 500; }
-    .experience-block { padding-bottom: var(--sp-5); }
-    .experience-block + .experience-block { margin-top: var(--sp-5); padding-top: var(--sp-5); border-top: 1px solid var(--line); }
-    .experience-org { font-family: var(--font-display); font-size: var(--text-md); font-weight: 500; }
-    .experience-period { font-family: var(--font-mono); font-size: var(--text-xxs); color: var(--muted-2); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; margin: 2px 0 var(--sp-3); }
-    .experience-bullets { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--sp-2); max-width: var(--wrap-narrow); }
-    .experience-bullets li { color: var(--muted); font-size: var(--text-sm); line-height: var(--leading-body); padding-left: var(--sp-4); position: relative; }
-    .experience-bullets li::before { content: ''; position: absolute; left: 0; top: 10px; width: 8px; height: 1px; background: var(--purple-bright); }
-
-    .proj-list { display: flex; flex-direction: column; gap: var(--sp-5); }
-    .proj-item { padding: var(--sp-6); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-1); }
-    .proj-item-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); margin-bottom: var(--sp-3); flex-wrap: wrap; }
-    .proj-item-name { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 500; }
-    .proj-item-tagline { font-weight: 400; color: var(--muted); font-size: var(--text-sm); }
-    .proj-item-period { font-family: var(--font-mono); font-size: var(--text-xxs); letter-spacing: var(--tracking-mono); text-transform: uppercase; color: var(--purple-bright); white-space: nowrap; max-width: 100%; }
-    @media (max-width: 400px) { .proj-item { padding: var(--sp-5) var(--sp-4); } .proj-item-period { white-space: normal; } }
-    .proj-item-bullets { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
-    .proj-item-bullets li { color: var(--muted); font-size: var(--text-sm); line-height: var(--leading-body); padding-left: var(--sp-4); position: relative; }
-    .proj-item-bullets li::before { content: ''; position: absolute; left: 0; top: 10px; width: 8px; height: 1px; background: var(--purple-bright); }
-
-    .additional-list { margin-top: var(--sp-6); padding-top: var(--sp-5); border-top: 1px solid var(--line); }
-    .additional-label { font-family: var(--font-mono); font-size: var(--text-xxs); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--muted-2); margin-bottom: var(--sp-3); }
-    .additional-row { color: var(--muted); font-size: var(--text-sm); line-height: 1.8; }
-    .additional-row strong { color: var(--text); font-weight: 500; }
-
-    .skills-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-5); }
-    @media (max-width: 760px) { .skills-grid { grid-template-columns: 1fr; } }
-    .skill-block { padding: var(--sp-5); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-1); }
-    .skill-label { font-family: var(--font-mono); font-size: var(--text-xxs); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--muted-2); margin-bottom: var(--sp-3); }
-    .skill-value { color: var(--text); font-size: var(--text-sm); line-height: var(--leading-body); }
-
-    .education-line { color: var(--muted); font-size: var(--text-sm); }
-  </style>
-</BaseLayout>
+  <script>
+    // the downloads fan out like sheets from a stack; Escape or a click elsewhere puts them back
+    const button = document.getElementById('dl') as HTMLButtonElement;
+    const menu = document.getElementById('dl-menu') as HTMLUListElement;
+    const set = (open: boolean, focus = false) => {
+      menu.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+      if (open) menu.querySelector('a')?.focus({ preventScroll: true });
+      else if (focus) button.focus();
+    };
+    button.addEventListener('click', () => set(menu.hidden));
+    document.addEventListener('pointerdown', (e) => {
+      if (!menu.hidden && !(e.target as Element).closest('.cv-get')) set(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (menu.hidden) return;
+      const links = [...menu.querySelectorAll('a')];
+      const at = links.indexOf(document.activeElement as HTMLAnchorElement);
+      if (e.key === 'Escape') set(false, true);
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); links[(at + 1) % links.length].focus(); }
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); links[(at - 1 + links.length) % links.length].focus(); }
+    });
+    menu.addEventListener('click', () => set(false));
+  </script>
+</SiteLayout>

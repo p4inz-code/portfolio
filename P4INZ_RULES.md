@@ -136,6 +136,34 @@ says which version it was written for. Old plans that are no longer true are cor
 Use the available skills for the work (design critique, code review, testing, documentation, release
 checklist, security review). The short list is in `docs/SKILLS_TOP5.md` where it exists.
 
+## 14. Clean up after every job
+
+When a job is done, remove everything it made only to get the job done: temp folders, scratch files,
+screenshots and video frames, logs, caches from test runs, test browser profiles, tools or browsers
+downloaded for one use, and build output that is not part of the repo. Never commit that kind of file.
+
+- Look before deleting (rule 10). Delete only what this job made, by its exact path. Never touch the
+  owner's files, repos, settings or anything that was there before the job started.
+- Stop every server and program the job started, by its own process id, and nothing else.
+- Heavy work (video, renders, large captures) checks free disk space first, goes on a drive with plenty
+  of room, runs at low priority and never fills C: or risks crashing the PC. If it cannot be done
+  safely, it is not done.
+- The last message says what was removed and what was kept on purpose (for example a final file the
+  owner asked for), and where it is.
+
+## 15. When the owner says AFK
+
+When the owner says "IM AFK" (away from keyboard), or says to run unattended:
+
+- Keep working without stopping to ask. Do not leave the work waiting on a question.
+- Decide small things yourself, pick the safer and reversible choice, and write each decision down so the
+  owner can change it later.
+- Use the available skills, test in the real app, and audit your own work before calling it done.
+- The other rules still hold. Nothing is pushed or released without the owner's word, nothing is deleted
+  that you did not make, and nothing private is published.
+- Anything that truly needs the owner (a password, a permission dialog, a file only they have, a design
+  choice that cannot be undone) waits. Do the rest, and list what is waiting in the last message.
+
 ---
 
-*Version 2, 2026-12-05 (rule 1 now covers previews and a shared custom part set, added on the owner's word). Owner: Atharva Patil | P4inz. This file is the same in every p4inz-code repo.*
+*Version 4, 2026-12-16 (rule 15, working while the owner is away, added on the owner's word; version 3 of 2026-12-15 added rule 14, cleaning up after every job; version 2 of 2026-12-05 made rule 1 cover previews and a shared custom part set). Owner: Atharva Patil | P4inz. This file is the same in every p4inz-code repo.*

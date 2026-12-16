@@ -1,0 +1,463 @@
+/* The main page. The plain layout is the base; html[data-home='3d'] turns on the walkthrough. */
+.stage,
+#curtain,
+.label {
+  display: none;
+}
+body[data-page='home'] {
+  padding-right: 0;
+}
+
+/* ------------------------------------------------------------ plain: phones, upright tablets, no WebGL */
+/* a column: the picture takes whatever height the sentence leaves */
+.intro {
+  display: flex;
+  flex-direction: column;
+  height: calc(100svh - var(--top) - 60px);
+  min-height: 500px;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 20px 44px;
+  overflow: hidden;
+}
+.intro .art {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.intro .word {
+  margin-top: 8px;
+  font:
+    400 26vw/0.8 'Commune',
+    Impact,
+    sans-serif;
+}
+.intro .word svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: var(--text);
+  overflow: visible;
+}
+.intro .disc {
+  flex: 1 1 0;
+  height: 0;
+  min-height: 0;
+  max-height: 360px;
+  width: 100%;
+  margin: -40px 0 0;
+  object-fit: contain;
+  object-position: center top;
+  position: relative;
+}
+.intro h1 {
+  flex: none;
+  margin-top: 24px;
+  background: var(--s1);
+  clip-path: var(--cut);
+  padding: 20px 22px 22px;
+  font:
+    400 1.3rem/1.4 'Fliege Mono',
+    ui-monospace,
+    monospace;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@media (min-width: 600px) {
+  .intro .disc {
+    max-height: 560px;
+    margin-top: -56px;
+  }
+  .intro h1 {
+    font-size: 1.6rem;
+  }
+}
+
+.rail {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 48px 20px 56px;
+}
+.rail h2 {
+  font:
+    400 0.875rem/1.4 'Fliege Mono',
+    ui-monospace,
+    monospace;
+  color: var(--muted);
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--text);
+}
+.rail ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  column-gap: 28px;
+}
+.rail li {
+  padding: 28px 0 32px;
+  border-bottom: 1px solid var(--faint);
+}
+.rail li a {
+  display: block;
+}
+.rail .shot {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top left;
+  clip-path: var(--cut);
+  background: var(--s1);
+}
+.rail .name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  font:
+    400 2.6rem/1 'Commune',
+    Impact,
+    sans-serif;
+}
+.rail .name .n {
+  font:
+    400 0.8125rem/1 'Fliege Mono',
+    ui-monospace,
+    monospace;
+  color: var(--accent);
+}
+.rail .name .appi {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.rail .line {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted);
+}
+.rail .note2 {
+  display: block;
+  margin-top: 6px;
+  color: var(--faint);
+  font-size: 0.8125rem;
+}
+.rail .all {
+  margin-top: 32px;
+}
+:root[data-home='flat'] .rail li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* ------------------------------------------------------------ walkthrough */
+:root[data-home='3d'] body[data-page='home'] {
+  padding-top: 0;
+}
+:root[data-home='3d'] .stage {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: var(--bg);
+}
+.stage #metal,
+.stage #gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: auto;
+}
+/* a fine engineering grid above the metal, one pixel lines, kept faint */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96'><path d='M96 0V96M0 96H96' fill='none' stroke='%23808080' stroke-width='1'/></svg>");
+  background-size: 96px 96px;
+}
+:root[data-home='3d'] main.home {
+  height: 1900vh; /* five screens of scroll for the title sequence, then about two for each project */
+}
+:root[data-home='3d'] .top {
+  background: transparent;
+  border-bottom-color: transparent;
+}
+:root[data-home='3d'] body[data-walk] .top > * {
+  background: var(--bg);
+  padding-left: 8px;
+  padding-right: 8px;
+}
+:root[data-home='3d'] .foot {
+  position: relative;
+  z-index: 6;
+}
+
+:root[data-home='3d'] .intro {
+  position: fixed;
+  left: 28px;
+  bottom: 54px;
+  z-index: 10;
+  display: block;
+  width: min(560px, 80vw);
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 14px 20px 16px;
+  overflow: visible;
+  background: var(--bg);
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+  opacity: var(--io, 1);
+  transform: translateY(calc((1 - var(--io, 1)) * 24px));
+  pointer-events: none;
+}
+:root[data-home='3d'] .intro .art {
+  display: none;
+}
+/* no index box over the walk (owner, 15 December): the header, the screen's own button and scrolling are enough */
+:root[data-home='3d'] body[data-page='home'] #rail {
+  display: none;
+}
+:root[data-home='3d'] .intro h1 {
+  margin: 0;
+  padding: 0;
+  background: none;
+  clip-path: none;
+  font-size: clamp(1.375rem, 2.3vw, 2.1rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+/* the project index, like an instrument list, clear of the side rail */
+:root[data-home='3d'] .rail {
+  position: fixed;
+  right: 76px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 15;
+  width: 232px;
+  max-width: none;
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--bg);
+  opacity: var(--ro, 0);
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+}
+:root[data-home='3d'] .rail:focus-within {
+  opacity: 1;
+} /* never focus something invisible */
+:root[data-home='3d'] .rail h2 {
+  padding: 0 0 8px;
+  border-bottom-width: 1px;
+}
+:root[data-home='3d'] .rail ol {
+  display: block;
+}
+:root[data-home='3d'] .rail li {
+  padding: 0;
+  border-bottom: 1px solid var(--s2);
+}
+:root[data-home='3d'] .rail .shot,
+:root[data-home='3d'] .rail .line,
+:root[data-home='3d'] .rail .note2 {
+  display: none;
+}
+:root[data-home='3d'] .rail a {
+  position: relative;
+  display: block;
+  padding: 9px 14px 9px 0;
+  color: var(--faint);
+}
+:root[data-home='3d'] .rail .name {
+  margin: 0;
+  gap: 8px;
+  font:
+    400 0.9375rem/1.2 'Fliege Mono',
+    ui-monospace,
+    monospace;
+}
+:root[data-home='3d'] .rail .name .appi {
+  width: 18px;
+  height: 18px;
+}
+:root[data-home='3d'] .rail a:hover,
+:root[data-home='3d'] .rail a[aria-current='true'] {
+  color: var(--text);
+}
+:root[data-home='3d'] .rail a[aria-current='true']::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  margin-top: -4px;
+  width: 9px;
+  height: 9px;
+  background: var(--accent2);
+  clip-path: polygon(0 0, 70% 0, 100% 30%, 100% 100%, 0 100%);
+}
+:root[data-home='3d'] .rail .all {
+  margin-top: 10px;
+}
+:root[data-home='3d'] .rail .all .act {
+  min-height: 36px;
+  width: 100%;
+  justify-content: center;
+}
+
+:root[data-home='3d'] .label {
+  position: fixed;
+  left: clamp(20px, 2.4vw, 48px);
+  bottom: clamp(36px, 5vh, 72px);
+  z-index: 10;
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  max-width: min(46vw, 620px);
+  padding: 20px 32px 22px 24px;
+  background: var(--bg);
+  clip-path: var(--cut);
+  opacity: var(--lo, 0);
+  transform: translateY(calc((1 - var(--lo, 0)) * 18px));
+  visibility: hidden;
+}
+:root[data-home='3d'] .label[data-on],
+:root[data-home='3d'] .label:focus-within {
+  visibility: visible;
+}
+.label span {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.label strong {
+  font:
+    400 clamp(3rem, 6.4vw, 7rem)/0.88 'Commune',
+    Impact,
+    sans-serif;
+}
+/* the card is a scene title: the name lands first, then what it is, then the facts */
+.label #labelTag {
+  max-width: 30ch;
+  font-size: clamp(1rem, 1.35vw, 1.3rem);
+  line-height: 1.4;
+}
+.label #labelFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  max-width: 56ch;
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.label #labelFacts li {
+  padding-right: 12px;
+  margin-right: 12px;
+  border-right: 2px solid var(--accent);
+}
+.label #labelFacts li:last-child {
+  border-right: 0;
+}
+.label em {
+  font-size: 0.75rem;
+  font-style: normal;
+  color: var(--muted);
+}
+.label a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 0 20px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.875rem;
+}
+.label strong,
+.label #labelTag,
+.label #labelFacts {
+  opacity: 0;
+  translate: 0 14px;
+  transition:
+    opacity 0.32s cubic-bezier(0.2, 0.7, 0.2, 1),
+    translate 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.label[data-on] strong,
+.label[data-on] #labelTag,
+.label[data-on] #labelFacts {
+  opacity: 1;
+  translate: 0 0;
+  transition-duration: 0.5s;
+}
+.label[data-on] #labelTag {
+  transition-delay: 90ms;
+}
+.label[data-on] #labelFacts {
+  transition-delay: 160ms;
+}
+:root[data-motion='off'] .label * {
+  transition: none;
+}
+
+:root[data-home='3d'] #curtain {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 50;
+  touch-action: none;
+}
+:root[data-home='3d'] body[data-curtain='done'] #curtain {
+  display: none;
+}
+:root[data-home='3d'] body[data-curtain='fade'] #curtain {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-home='3d'] #curtain {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  :root[data-home='3d'] .rail:not(:focus-within) {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* the chooser for the P4INZ variants, preview only */
+.fxpick {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 45;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  background: var(--bg);
+  border: 1px solid var(--text);
+}
+.fxpick button {
+  min-height: 40px;
+  padding: 0 14px;
+  background: none;
+  border: 1px solid var(--faint);
+  font-size: 0.8125rem;
+  text-transform: capitalize;
+}
+.fxpick button[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--bg);
+}

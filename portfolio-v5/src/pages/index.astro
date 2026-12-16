@@ -1,66 +1,62 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import EditorialHero from '../components/features/EditorialHero.astro';
-import Section from '../components/layout/Section.astro';
-import ProjectCard from '../components/features/ProjectCard.astro';
-import ObscuraCard from '../components/features/ObscuraCard.astro';
-import FeaturedShowcase from '../components/features/FeaturedShowcase.astro';
-import Button from '../components/ui/Button.astro';
-import ProofStrip from '../components/features/ProofStrip.astro';
-import ShippingRail from '../components/features/ShippingRail.astro';
-import { FEATURED_PROJECTS, SUPPORTING_PROJECTS, PRODUCT_COUNT } from '../data/projects';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/site/home.css';
+import { PROJECTS } from '../data/projects';
 import { SITE } from '../data/site';
 
-const projectCount = PRODUCT_COUNT;
-const NUM = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
-const featuredWord = NUM[FEATURED_PROJECTS.length] ?? String(FEATURED_PROJECTS.length);
+// The owner's five for the main page, in the order of the walkthrough in scripts/site/home.js.
+const notes: Record<string, string> = { 'painz-browser': 'Prototype capture, not a built browser.' };
+const five = ['kanvaz', 'beamdrop', 'mink', 'ascent', 'painz-browser'].map((slug) => PROJECTS.find((p) => p.slug === slug)!);
+const href = (p: (typeof five)[number]) => (p.isExternal ? p.href : `${p.href}/`);
 ---
-<BaseLayout title={`${SITE.title}: Software · 3D · VFX · P4inz`} keywords="Atharva Patil, p4inz, P4INZ, painz, p4inz web dev, p4inz app dev, p4inz cli dev, p4inz game dev, P4inz Interactive Labs">
-  <EditorialHero
-    scrub
-    eyebrow={`Atharva Patil · ${SITE.location}`}
-    text="I identify *unmet needs* in software and turn them into *products.*"
-    steps={[
-      { label: 'Spot the gap', sub: 'Something people keep working around' },
-      { label: 'Build it', sub: 'Alone, end to end' },
-      { label: 'Ship it', sub: 'A real version, a real download' },
-    ]}
-    intro={`I'm Atharva, a solo founder in Navi Mumbai, and a second-year 3D animation student on the side. ${projectCount} products so far, each one starting from something that annoyed me or someone I know. No marketing team, nothing phoning home. Every case study links to a real repository or download, and the version numbers say so when something is still rough.`}
-  >
-    <div class="hero-actions">
-      <Button href="/work" variant="primary">See selected work →</Button>
-      <Button href="/contact" variant="ghost">Get in touch</Button>
+<SiteLayout home page="home" title={`${SITE.title}: Software · 3D · VFX · P4inz`} keywords="Atharva Patil, p4inz, P4INZ, painz, p4inz web dev, p4inz app dev, p4inz cli dev, p4inz game dev, P4inz Interactive Labs">
+  <script is:inline slot="head">
+    // the 3D walkthrough is for wide screens; phones and upright tablets get the plain page
+    document.documentElement.dataset.home = matchMedia('(max-width: 700px), (max-width: 900px) and (orientation: portrait)').matches ? 'flat' : '3d';
+  </script>
+
+  <Fragment slot="stage">
+    <div class="stage" aria-hidden="true">
+      <canvas id="metal"></canvas>
+      <canvas id="gl"></canvas>
     </div>
-  </EditorialHero>
+    <canvas id="curtain" aria-hidden="true"></canvas>
+  </Fragment>
 
-  <ProofStrip projectCount={projectCount} />
+  <div id="intro" class="intro">
+    <div class="art" aria-hidden="true">
+      <div class="word" id="word">P4INZ</div>
+      <img class="disc" src="/assets/home/disc-cut.webp" alt="" width="406" height="406" />
+    </div>
+    <h1>I find gaps in software and turn them into products.</h1>
+  </div>
 
-  <Section eyebrow="Featured work" heading={`${featuredWord} projects to start with.`}>
-    <FeaturedShowcase projects={FEATURED_PROJECTS} />
-  </Section>
-
-  <ShippingRail projects={FEATURED_PROJECTS} />
-
-  <Section eyebrow="Also on the shelf" heading="Open source, on hold, or maintained." intro="Smaller work, older projects, and things that don't need a case study of their own.">
-    <div class="secondary-grid">
-      {SUPPORTING_PROJECTS.map((p) => (
-        p.slug === 'obscura' ? <ObscuraCard project={p} /> : <ProjectCard project={p} variant="compact" />
+  <nav id="rail" class="rail" aria-labelledby="rail-h">
+    <h2 id="rail-h">Selected work</h2>
+    <ol id="railList">
+      {five.map((p, i) => (
+        <li>
+          <a href={href(p)} data-tag={p.tagline} data-facts={[p.status.label.replace(/ · (?!v\d)/, ', ').replace(' · ', ' '), (p.platforms ?? []).join(', '), p.license].filter(Boolean).join('|')}>
+            <img class="shot" src={p.shot} alt="" loading="lazy" decoding="async" />
+            <span class="name"><span class="n">{String(i + 1).padStart(2, '0')}</span><img class="appi" src={p.icon} alt="" width="20" height="20" />{p.name}</span>
+            <span class="line">{p.tagline}</span>
+            {notes[p.slug] && <span class="note2">{notes[p.slug]}</span>}
+          </a>
+        </li>
       ))}
-    </div>
-  </Section>
+    </ol>
+    <p class="all"><a class="act" href="/work/">All the work</a></p>
+  </nav>
 
-  <style>
-    .hero-actions {
-      margin-top: var(--sp-8);
-      display: flex; flex-wrap: wrap; gap: var(--sp-3);
-    }
-    .secondary-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: var(--sp-4);
-    }
-    @media (max-width: 900px) {
-      .secondary-grid { grid-template-columns: 1fr; }
-    }
-  </style>
-</BaseLayout>
+  <div id="label" class="label">
+    <span id="labelN" aria-hidden="true">01 / 05</span><strong id="labelName" aria-hidden="true">Kanvaz</strong>
+    <p id="labelTag" aria-hidden="true"></p>
+    <ul id="labelFacts" aria-hidden="true"></ul>
+    <em id="labelSub" aria-hidden="true">Real capture, dark theme</em>
+    <a id="labelGo" href="/kanvaz/">Open Kanvaz</a>
+  </div>
+
+  <script>
+    import '../scripts/site/home.js';
+  </script>
+</SiteLayout>

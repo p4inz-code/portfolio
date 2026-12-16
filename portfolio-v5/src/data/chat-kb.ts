@@ -72,6 +72,14 @@ const ALIASES: Record<string, string[]> = {
   draft: ['draft'],
   'reference-engineering': ['reference engineering'],
   'painz-browser': ['painz browser', 'p4inz browser', 'painzbrowser', 'private browser'],
+  beamdrop: ['beamdrop', 'beam drop'],
+  kinoz: ['kinoz'],
+  'repose-vault': ['repose vault', 'repose', 'reposevault'],
+  textrepairo: ['textrepairo', 'text repairo', 'text fixer'],
+  velvetglass: ['velvetglass', 'velvet glass'],
+  'repo-map': ['repo map', 'repomap', 'rpeo map'],
+  skyprism: ['skyprism', 'sky prism'],
+  docflow: ['docflow', 'doc flow'],
 };
 
 const INTENTS = {
@@ -313,7 +321,7 @@ function globalEntries(): KbEntry[] {
 
   const pick = (slug: string, label: string) => `${label}: ${nameOf(slug)}`;
   const whichFor = [
-    `VFX / 3D artist: ${nameOf('kanvaz')} (reference workspace), ${nameOf('3d-ref-skills')} (AI skills for the reference stage)`,
+    `Creative work: ${nameOf('kanvaz')} (reference workspace), ${nameOf('3d-ref-skills')} (AI skills for the reference stage of 3D)`,
     `Privacy: ${nameOf('nexus')} (encrypted vault, Windows), ${nameOf('mission-os')} (Linux OS)`,
     `Investigation / OSINT: ${nameOf('pursue-os')} (Linux OS), ${nameOf('veris')} (CLI scanner)`,
     `Developer tools: ${nameOf('mink')} (language), ${nameOf('obscura')} (Luau toolkit), ${nameOf('veris')}`,
@@ -706,7 +714,7 @@ function extraEntries(): KbEntry[] {
         'Current handle: p4inz (GitHub: p4inz-code)',
         'Retired handles: PainZ and Grim',
         '"painz" (no 4) is also a common misspelling of p4inz',
-        'Studio names: Obsidian Labs (2025), P4inz Interactive Labs (now)',
+        'Studio: P4inz Interactive Labs',
       ]),
     },
     {
@@ -755,7 +763,7 @@ function extraEntries(): KbEntry[] {
       answer: bullets('About this site:', [
         'A static Astro 5 site on Cloudflare Pages, built and maintained by Atharva alone',
         'Source: https://github.com/p4inz-code/portfolio',
-        'Fonts come from Fontshare; no analytics scripts and no tracking cookies',
+        'Fonts are Commune and Fliege Mono, hosted on the site; no tracking cookies',
       ]),
     },
     {
@@ -837,7 +845,7 @@ const ADD_TERMS: Record<string, string[]> = {
   'best-work': ['what should i see first', 'where to start', 'start here', 'what to look at', 'show me something', 'favorite project', 'favourite project', 'favorite work', 'favourite work', 'proudest work'],
   resume: ['download resume', 'resume pdf', 'cv pdf'],
   profiles: ['p4inz code', 'find him online', 'find you online', 'online presence', 'github link', 'linkedin link', 'links'],
-  studio: ['obsidian', 'obsidian labs', 'formerly', 'p4inz labs'],
+  studio: ['formerly', 'p4inz labs'],
   'privacy-overview': ['cookies', 'cookie', 'gdpr', 'data collection', 'ads'],
   'coming-soon': ['roadmap', 'road map', 'plans', 'future', 'soon', 'upcoming projects'],
   'working-now': ['building now', 'working these days', 'latest project', 'newest project', 'recent project', 'recently', 'kya kar rahe'],
@@ -1020,12 +1028,12 @@ function buildGrounding(): string {
   ];
   for (const p of [...PROJECTS].sort(byOrder)) {
     lines.push(
-      `- ${p.name}: ${firstSentences(p.description)} Status: ${p.status.label}. ` +
+      `- ${p.name}: ${firstSentences(p.description, 0)} Status: ${p.status.label}. ` +
         `License: ${p.license ?? (isClientOrEvent(p) ? 'client/event site' : 'none listed')}.` +
         (p.platforms?.length ? ` Runs on: ${p.platforms.join(', ')}.` : '') +
         (p.stack?.length ? ` Stack: ${p.stack.join(', ')}.` : '') +
         (p.started ? ` Started: ${p.started}.` : '') +
-        (p.nextMilestone ? ` Next: ${p.nextMilestone}` : '')
+        (p.nextMilestone && p.nextMilestone.length > 40 ? ` Next: ${p.nextMilestone}` : '')
     );
   }
   return lines.join('\n');

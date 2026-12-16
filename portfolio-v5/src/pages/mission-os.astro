@@ -1,8 +1,11 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import CaseHero from '../components/layout/CaseHero.astro';
-import Section from '../components/layout/Section.astro';
-import RelatedProjects from '../components/features/RelatedProjects.astro';
+/**
+ * Mission OS case study. Quiet, hardened Linux: Debian and KDE Plasma are the references, so the page is calm and graphite and
+ * avoids terminal green. Its one signature is the installer: seven screens, walked through step by step.
+ */
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/site/mission.css';
+import { HEADS, PROBLEM, DESIGN, WHO, PILLARS, STEPS, INSTALLER, STATUS } from '../data/mission-case';
 import { PROJECTS } from '../data/projects';
 
 const project = PROJECTS.find((p) => p.slug === 'mission-os')!;
@@ -26,246 +29,64 @@ const breadcrumbJsonLd = {
     { '@type': 'ListItem', position: 3, name: 'Mission OS', item: 'https://atharvapatil.tech/mission-os/' },
   ],
 };
+const stats: [string, string][] = [['Product pillars', '4'], ['Rust system services', '2'], ['Installer screens', '7'], ['Telemetry calls', '0']];
 ---
-<BaseLayout scene="mission" title="Mission OS: Privacy-first Linux OS · Atharva Patil" description="Privacy-first Linux distribution on Debian Stable and KDE Plasma, hardened automatically at install. GPLv3, open source, Open Beta (on hold)." keywords="Mission OS, Mission OS p4inz, p4inz Linux OS, painz Linux distro, privacy Linux distro" extraJsonLd={[softwareJsonLd, breadcrumbJsonLd]}>
-  <CaseHero project={project} />
+<SiteLayout
+  page="work"
+  title="Mission OS: Privacy-First Linux, Designed | Atharva Patil"
+  description="Mission OS: a privacy-first Debian Stable and KDE Plasma desktop with no telemetry, automatic hardening and Rust system services. Open Beta, on hold. GPLv3."
+  keywords="Mission OS, Mission OS p4inz, privacy Linux, Debian KDE Plasma"
+  extraJsonLd={[softwareJsonLd, breadcrumbJsonLd]}
+>
+  <div class="mo" id="mo">
+    <section class="mo-hero">
+      <div class="mo-wrap">
+        {project.icon && <img class="cs-mark" src={project.icon} alt="" width="72" height="72" decoding="async" />}
+        <h1>Mission OS</h1>
+        <p class="mo-tag">{project.tagline}</p>
+        <dl class="mo-stats">{stats.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </div>
+    </section>
 
-  <section class="demo-cta-wrap">
-    <div class="wrap">
-      <a href="/mission-os/demo" class="demo-cta">
-        <span class="demo-cta-eyebrow">Concept demo · playable</span>
-        <span class="demo-cta-title">Try Mission OS in your browser <span aria-hidden="true">→</span></span>
-        <span class="demo-cta-help">Boots into a desktop with a concept installer walkthrough. Not a live OS, and the shipped installer works differently (see below).</span>
-      </a>
+    <div class="mo-wrap">
+      <section class="mo-two">
+        <h2>{HEADS[0]}</h2>
+        <div>{PROBLEM.map((p) => <p>{p}</p>)}</div>
+      </section>
+
+      <section class="mo-two">
+        <h2>{HEADS[1]}</h2>
+        <div>{DESIGN.map((p) => <p>{p}</p>)}</div>
+      </section>
+
+      <section>
+        <h2>{HEADS[2]}</h2>
+        <div class="mo-who">{WHO.map(([r, t]) => <article><h3>{r}</h3><p>{t}</p></article>)}</div>
+      </section>
+
+      <section>
+        <h2>Four pillars.</h2>
+        <ul class="mo-pillars">{PILLARS.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ul>
+      </section>
+
+      <section id="installer">
+        <h2>{HEADS[4]}</h2>
+        <div class="mo-inst" id="mo-inst">
+          <ol class="mo-steps" role="tablist" aria-label="The seven installer screens">
+            {STEPS.map((s, i) => <li><button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-i={i}><span>{s}</span></button></li>)}
+          </ol>
+          <div class="mo-note" id="mo-note" aria-live="polite"></div>
+        </div>
+        {INSTALLER.map((p, i) => <p class={i ? 'mo-p' : 'mo-p first'}>{p}</p>)}
+      </section>
+
+      <section class="mo-two">
+        <h2>{HEADS[5]}</h2>
+        <div>{STATUS.map((p) => <p>{p}</p>)}</div>
+      </section>
     </div>
-  </section>
-
-  <section class="stat-row-wrap">
-    <div class="wrap">
-      <dl class="stat-row">
-        <div class="stat-cell"><dt>Product pillars</dt><dd>4</dd></div>
-        <div class="stat-cell"><dt>Rust system services</dt><dd>2</dd></div>
-        <div class="stat-cell"><dt>Installer screens</dt><dd>7</dd></div>
-        <div class="stat-cell"><dt>Telemetry calls</dt><dd>0</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <Section eyebrow="The problem" heading="Privacy-focused OSes look like they were built for hackers, not people.">
-    <div class="body-copy">
-      <p>Most privacy-oriented Linux distributions signal intent through aesthetics: dark terminals, green text, cyberpunk imagery. That's a signal to the wrong audience. It reads as "for experts only," and the UX usually lives up to it: unexplained toggles, dense options, security features you enable without understanding the trade-offs.</p>
-      <p>If you want a well-designed, modern desktop OS that also treats your privacy as the default rather than an add-on, the market is thin.</p>
-    </div>
-  </Section>
-
-  <Section heading="Product-grade design applied to a serious operating system.">
-    <div class="body-copy">
-      <p>Mission OS is designed around the principles of any modern product: clarity, consistency, careful defaults, honest explanations.</p>
-      <p>Security hardening happens automatically: sysctl hardening and Mission OS's Rust system services are enabled during install, with no manual post-install script required. <strong>A separate Mission Hub app, for reviewing and adjusting security, privacy, and storage settings after install, is in early development.</strong></p>
-    </div>
-  </Section>
-
-  <Section eyebrow="Who it's for" heading="Three people it's built with in mind.">
-    <div class="persona-grid">
-      <article class="persona-card">
-        <p class="persona-role">The developer</p>
-        <p class="persona-body">
-          Wants a Linux laptop that doesn't phone home. Mission OS is Debian Stable with a real KDE Plasma (Wayland) desktop, no telemetry, and hardening applied automatically during install. <strong>There's no post-install hardening script to run.</strong>
-        </p>
-      </article>
-      <article class="persona-card">
-        <p class="persona-role">The designer</p>
-        <p class="persona-body">
-          Wants privacy without giving up a desktop that looks considered. Mission OS ships KDE Plasma with its own design language, Mission Graphite. <strong>The desktop is treated as part of the product.</strong>
-        </p>
-      </article>
-      <article class="persona-card">
-        <p class="persona-role">The systems engineer</p>
-        <p class="persona-body">
-          Wants an audit-friendly Debian base and to read the diff between vanilla Debian and Mission OS. The system services are written in Rust (mission-securityd and mission-driverd) over D-Bus. <strong>Mission OS is GPLv3</strong>, so every change is inspectable.
-        </p>
-      </article>
-    </div>
-  </Section>
-
-  <Section eyebrow="Four pillars">
-    <div class="feature-grid">
-      <article class="feature-card">
-        <h3 class="feature-name">Privacy-first</h3>
-        <p class="feature-desc">Sensible defaults and honest choices: no telemetry and no mandatory data collection.</p>
-      </article>
-      <article class="feature-card">
-        <h3 class="feature-name">Security-conscious</h3>
-        <p class="feature-desc">Layered security in the system services: D-Bus fail-closed, PolKit authorization, systemd sandboxing, capability bounding and kernel hardening. sysctl hardening is applied automatically after install.</p>
-      </article>
-      <article class="feature-card">
-        <h3 class="feature-name">Portable-first</h3>
-        <p class="feature-desc">Designed to run reliably from portable storage (USB-first), while also supporting traditional installs.</p>
-      </article>
-      <article class="feature-card">
-        <h3 class="feature-name">Offline-first</h3>
-        <p class="feature-desc">Core functionality should keep working without a network whenever practical.</p>
-      </article>
-    </div>
-  </Section>
-
-  <Section eyebrow="Installer experience" heading="Calamares, customized, with hardening applied automatically.">
-    <div class="body-copy">
-      <p>Welcome → Locale → Keyboard → Partition → Users → Summary → Finished. Seven screens, built on Calamares (the same installer framework used by several major Linux distributions) rather than a fully bespoke installer application.</p>
-      <p>Mission OS-specific work happens after the visible flow: a post-install step applies sysctl hardening and enables Mission OS's Rust system services automatically, so there's no manual hardening script to run after first boot.</p>
-    </div>
-    <div class="screenshot-placeholder">
-      <div class="ph-title">Installer: Partition screen</div>
-      <div class="ph-sub">Concept installer prototype. A real capture isn't published yet.</div>
-    </div>
-  </Section>
-
-  <Section eyebrow="Current status" heading="Open Beta, on hold.">
-    <div class="body-copy">
-      <p>Mission OS shipped its Open Beta in August 2026, installable today via the Calamares-based installer above. Development is on hold while other products take priority; the separate Mission Hub app for post-install management (settings, updates, recovery, driver management, diagnostics) stayed in early implementation when work paused.</p>
-    </div>
-  </Section>
-
-  <RelatedProjects currentSlug="mission-os" slugs={['nexus', 'pursue-os', 'kanvaz', 'ascent']} />
-
-  <style>
-    .demo-cta-wrap { padding: var(--sp-6) 0 var(--sp-4); }
-    .demo-cta {
-      display: grid;
-      gap: 6px;
-      padding: var(--sp-6) var(--sp-7);
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius-lg);
-      background:
-        radial-gradient(ellipse 60% 100% at 90% 50%, color-mix(in oklab, var(--purple) 12%, transparent), transparent 70%),
-        color-mix(in oklab, var(--surface-1) 92%, transparent);
-      color: var(--text);
-      text-decoration: none;
-      transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
-    }
-    .demo-cta:hover, .demo-cta:focus-visible {
-      transform: translateY(-2px);
-      border-color: var(--purple-bright);
-      outline: none;
-    }
-    .demo-cta:focus-visible { outline: 2px solid var(--purple-bright); outline-offset: 3px; }
-    .demo-cta-eyebrow {
-      font-family: var(--font-mono); font-size: var(--text-xxs);
-      letter-spacing: var(--tracking-eyebrow); text-transform: uppercase;
-      color: var(--purple-bright);
-    }
-    .demo-cta-title {
-      font-family: var(--font-display);
-      font-style: italic;
-      font-size: var(--text-xl);
-      font-weight: 400;
-      color: var(--text);
-      letter-spacing: -0.02em;
-    }
-    .demo-cta-help { color: var(--muted); font-size: var(--text-sm); }
-
-    .stat-row-wrap { padding: 0 0 var(--sp-8); }
-    .stat-row {
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      gap: 1px;
-      background: var(--line);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-xl);
-      overflow: hidden;
-    }
-    @media (max-width: 760px) {
-      .stat-row { grid-template-columns: 1fr 1fr; }
-    }
-    .stat-cell {
-      background: var(--surface-1);
-      padding: var(--sp-6);
-      display: flex; flex-direction: column-reverse; gap: var(--sp-2);
-    }
-    .stat-cell dt {
-      font-family: var(--font-mono);
-      font-size: var(--text-xxs);
-      letter-spacing: var(--tracking-eyebrow);
-      text-transform: uppercase;
-      color: var(--muted-2);
-    }
-    .stat-cell dd {
-      font-family: var(--font-display);
-      font-size: var(--text-xl);
-      font-weight: 400;
-      color: var(--text);
-      letter-spacing: -0.01em;
-    }
-    .body-copy {
-      max-width: var(--wrap-narrow);
-      color: var(--muted);
-      font-size: var(--text-md);
-      line-height: var(--leading-body);
-    }
-    .body-copy p + p { margin-top: var(--sp-4); }
-    .body-copy strong { color: var(--text); font-weight: 500; }
-    .body-copy em { color: var(--purple-bright); font-style: italic; }
-    /* Persona grid (v5.10.1 add), "who this is for" cards */
-    .persona-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: var(--sp-4);
-    }
-    @media (max-width: 900px) { .persona-grid { grid-template-columns: 1fr; } }
-    .persona-card {
-      padding: var(--sp-6);
-      border-top: 2px solid var(--purple-bright);
-      background: color-mix(in oklab, var(--surface-1) 60%, transparent);
-    }
-    .persona-role {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: var(--tracking-eyebrow);
-      text-transform: uppercase;
-      color: var(--purple-bright);
-      margin-bottom: var(--sp-3);
-    }
-    .persona-body {
-      color: var(--muted);
-      font-size: var(--text-sm);
-      line-height: var(--leading-body);
-    }
-    .persona-body strong { color: var(--text); font-weight: 500; }
-    .persona-body code {
-      font-family: var(--font-mono);
-      background: color-mix(in oklab, var(--purple) 12%, transparent);
-      color: var(--purple-bright);
-      padding: 1px 5px;
-      border-radius: 2px;
-      font-size: 12px;
-    }
-
-    .feature-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr);
-      gap: var(--sp-4);
-    }
-    @media (max-width: 760px) { .feature-grid { grid-template-columns: 1fr; } }
-    .feature-card {
-      padding: var(--sp-6);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      background: var(--surface-1);
-    }
-    .feature-name {
-      font-family: var(--font-display);
-      font-size: var(--text-md);
-      font-weight: 500;
-      margin-bottom: var(--sp-3);
-    }
-    .feature-desc { color: var(--muted); font-size: var(--text-sm); line-height: var(--leading-body); }
-    .screenshot-placeholder {
-      margin-top: var(--sp-7);
-      min-height: 280px;
-      border: 1px dashed var(--line-strong);
-      border-radius: var(--radius-xl);
-      background: var(--aurora), var(--surface-1);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: var(--sp-2); padding: var(--sp-7);
-    }
-    .ph-title { font-family: var(--font-display); font-style: italic; font-size: var(--text-lg); color: var(--text); }
-    .ph-sub { font-family: var(--font-mono); font-size: var(--text-xxs); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--muted-2); text-align: center; }
-  </style>
-</BaseLayout>
+  </div>
+  <script>
+    import '../scripts/site/case-mission.js';
+  </script>
+</SiteLayout>

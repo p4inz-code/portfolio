@@ -11,13 +11,12 @@ export const SITE = {
   // naturally, not stuffed. Homepage <title> stays clean/short on purpose;
   // this is the room to state the alias.
   description:
-    'Atharva Patil (p4inz), solo founder of P4inz Interactive Labs. Privacy-first software, two Linux OSes, encrypted vault, dev tools, 3D/VFX.',
+    'Atharva Patil (p4inz), founder of P4inz Interactive Labs. Maker of Kanvaz, the free reference board for artists, plus Outlinedesk, BeamDrop and Kinoz.',
   location: 'Navi Mumbai, India',
-  // Named since Sept 2026. The first studio (2025) was Obsidian Labs.
-  // see about.astro's timeline/identity sections for the full history.
+  // Named since Sept 2026.
   studio: 'P4inz Interactive Labs',
   studioFounded: '2026',
-  currentVersion: 'v5.65.2',
+  currentVersion: 'v6.0.0',
   domain: 'atharvapatil.tech',
   // Sitewide meta-keywords fallback, covers name/handle variants people
   // actually type (including the retired "painz" spelling and the
@@ -54,16 +53,22 @@ export const SERVICES: Service[] = [
   {
     slug: 'product',
     name: 'Product & Web Development',
-    short: 'Full-stack builds for products and marketing sites, from the first line of code to a deployed system you can maintain.',
-    bullets: ['Marketing & portfolio sites', 'Product dashboards & internal tools', 'Astro, Next.js and TypeScript builds'],
+    short:
+      'Full-stack builds for products and marketing sites, from the first line of code to a deployed system you can maintain.',
+    bullets: [
+      'Marketing & portfolio sites',
+      'Product dashboards & internal tools',
+      'Astro, Next.js and TypeScript builds',
+    ],
     cta: { label: 'See it in Kanvaz →', href: '/kanvaz' },
   },
   {
     slug: 'ui-ux',
     name: 'UI, UX & Product Design',
-    short: 'Interfaces designed for clarity first, from wireframes to high-fidelity screens and design systems that are ready for production.',
+    short:
+      'Interfaces designed for clarity first, from wireframes to high-fidelity screens and design systems that are ready for production.',
     bullets: ['Product & marketing interfaces', 'Design systems + tokens', 'User flows and prototypes'],
-    cta: { label: 'See it in Nexus →', href: '/nexus' },
+    cta: { label: 'See it in Painz Browser →', href: '/painz-browser' },
   },
   {
     slug: 'brand',
@@ -86,11 +91,26 @@ export const SERVICES: Service[] = [
  * renders it as FAQPage schema, and the chat answers from it verbatim.
  */
 export const SERVICE_FAQ = [
-  { q: 'Do you sign NDAs?', a: "Yes, for real client work. Not for portfolio reviews or evaluation calls: those aren't confidential." },
-  { q: 'Do you subcontract?', a: "No. Everything I ship is me. If a project needs specialists I can't cover (native mobile, specific 3D shots), I recommend, not resell." },
-  { q: 'Who owns the code?', a: 'You do, on delivery. I keep the right to reference the work in this portfolio unless you specifically ask me not to.' },
-  { q: 'What if something breaks after launch?', a: '30 days of free bug-fixes on any build I ship. Beyond that, small retainer or per-fix.' },
-  { q: 'Are you available right now?', a: "Selective: taking one or two new projects at a time. If timing is tight, ask; I'll be honest about whether I can hit it." },
+  {
+    q: 'Do you sign NDAs?',
+    a: "Yes, for real client work. Not for portfolio reviews or evaluation calls: those aren't confidential.",
+  },
+  {
+    q: 'Do you subcontract?',
+    a: "No. Everything I ship is me. If a project needs specialists I can't cover (native mobile, specific 3D shots), I recommend, not resell.",
+  },
+  {
+    q: 'Who owns the code?',
+    a: 'You do, on delivery. I keep the right to reference the work in this portfolio unless you specifically ask me not to.',
+  },
+  {
+    q: 'What if something breaks after launch?',
+    a: '30 days of free bug-fixes on any build I ship. Beyond that, small retainer or per-fix.',
+  },
+  {
+    q: 'Are you available right now?',
+    a: "Selective: taking one or two new projects at a time. If timing is tight, ask; I'll be honest about whether I can hit it.",
+  },
 ] as const;
 
 /** Billing model as stated on the services page. */
@@ -188,10 +208,43 @@ export const SKILLS: SkillGroup[] = [
 
 /** Popular technologies that are NOT on his list, so "does he know X?" gets an honest answer. */
 export const NOT_LISTED_TECH = [
-  'java', 'php', 'swift', 'kotlin', 'golang', 'ruby', 'scala', 'perl', 'dart', 'flutter',
-  'react native', 'angular', 'vue', 'svelte', 'nextjs', 'django', 'flask', 'spring', 'laravel',
-  'docker', 'kubernetes', 'aws', 'azure', 'mongodb', 'postgres', 'postgresql', 'mysql', 'redis', 'graphql',
-  'unity', 'unreal', 'figma', 'houdini', 'nuke', 'davinci resolve', 'cinema 4d', 'c4d',
+  'java',
+  'php',
+  'swift',
+  'kotlin',
+  'golang',
+  'ruby',
+  'scala',
+  'perl',
+  'dart',
+  'flutter',
+  'react native',
+  'angular',
+  'vue',
+  'svelte',
+  'nextjs',
+  'django',
+  'flask',
+  'spring',
+  'laravel',
+  'docker',
+  'kubernetes',
+  'aws',
+  'azure',
+  'mongodb',
+  'postgres',
+  'postgresql',
+  'mysql',
+  'redis',
+  'graphql',
+  'unity',
+  'unreal',
+  'figma',
+  'houdini',
+  'nuke',
+  'davinci resolve',
+  'cinema 4d',
+  'c4d',
 ] as const;
 
 /** From the resume's Education block. */

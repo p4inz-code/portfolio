@@ -1,0 +1,103 @@
+---
+/**
+ * The redesign's shell: every page except the case studies, which keep BaseLayout.
+ * Header, footer, phone bar, the still metal, and the data the windows need (chat, search).
+ */
+import '../styles/site/site.css';
+import Seo from '../components/Seo.astro';
+import { SITE } from '../data/site';
+import { PROJECTS } from '../data/projects';
+import { SUGGESTIONS } from '../data/chat-kb.ts';
+
+interface Props {
+  title: string;
+  page: string;
+  description?: string;
+  keywords?: string;
+  ogImage?: string;
+  extraJsonLd?: object[];
+  /** The main page draws its own metal and cells behind everything. */
+  home?: boolean;
+}
+const { page, home = false, ...seo } = Astro.props;
+
+// the five shards that cover the phone menu: a polygon each, and where it starts from
+const SHARDS = [
+  ['0 0, 62% 0, 38% 46%, 0 38%', -120, -80, -9],
+  ['62% 0, 100% 0, 100% 40%, 38% 46%', 140, -90, 8],
+  ['0 38%, 38% 46%, 54% 100%, 0 100%', -130, 120, 6],
+  ['38% 46%, 100% 40%, 100% 78%, 70% 100%, 54% 100%', 120, 90, -7],
+  ['70% 100%, 100% 78%, 100% 100%', 90, 140, 12],
+];
+const MENU = [
+  ['work', 'Work', '/work/'],
+  ['3d', '3D and VFX', '/3d/'],
+  ['about', 'About and Resume', '/about/'],
+  ['status', 'Status', '/status/'],
+  ['contact', 'Contact', '/contact/'],
+];
+const MORE = [['services', 'Services'], ['resume', 'Resume'], ['support', 'Support'], ['privacy', 'Privacy'], ['terms', 'Terms'],
+  ['accessibility', 'Accessibility'], ['editorial', 'Editorial policy']];
+
+const data = {
+  projects: [...PROJECTS].sort((a, b) => a.order - b.order).map((p) => ({ slug: p.slug, name: p.name, tagline: p.tagline, url: p.href })),
+  suggestions: SUGGESTIONS.map((s) => s.q),
+};
+---
+<!doctype html>
+<html lang="en" data-theme="light" data-motion="on">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Seo {...seo} themeColor="#F9F2D8" />
+    <link rel="preload" href="/fonts/commune.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/fliege-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      // Before first paint, so there is no flash. The same two stored choices as the case study pages.
+      (function () {
+        var r = document.documentElement, theme = null, still = null;
+        try { theme = localStorage.getItem('nb-theme'); still = localStorage.getItem('nb-still'); } catch (e) { /* storage blocked */ }
+        if (theme === 'dark') { r.setAttribute('data-theme', 'dark'); document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1A0C3A'); }
+        var off = still === '1' || (still !== '0' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+        r.setAttribute('data-motion', off ? 'off' : 'on');
+      })();
+    </script>
+    <slot name="head" />
+  </head>
+  <body data-page={page}>
+    {!home && <canvas id="metal" aria-hidden="true"></canvas>}
+    <a class="skip" href="#content">Skip to the written content</a>
+    <slot name="stage" />
+    <header class="top">
+      <a class="mark" href="/" aria-label="P4INZ, home">P4INZ</a>
+      <nav aria-label="Main">
+        {MENU.map(([id, name, href]) => <a href={href} aria-current={id === page ? 'page' : undefined}>{name}</a>)}
+      </nav>
+      <button type="button" class="motionsw" id="motion" role="switch" aria-checked="true"><span>Motion</span><i aria-hidden="true"></i><b>On</b></button>
+      <button type="button" class="themesw" id="theme" role="switch" aria-checked="false"><span>Dark</span><i aria-hidden="true"></i><b>Off</b></button>
+    </header>
+    <main id="content" tabindex="-1" class={home ? 'home' : undefined}>
+      <slot />
+    </main>
+    <footer class="foot">
+      <nav aria-label="More">{MORE.map(([id, name]) => <a href={`/${id}/`} aria-current={id === page ? 'page' : undefined}>{name}</a>)}</nav>
+      <p>{SITE.studio}, Navi Mumbai</p>
+    </footer>
+    <div class="sheet" id="sheet" hidden>
+      <div class="shards" aria-hidden="true">
+        {SHARDS.map(([poly, x, y, r], i) => <div class="shard" style={`--poly:polygon(${poly});--fx:${x}px;--fy:${y}px;--fr:${r}deg;--d:${i * 45}ms`}></div>)}
+      </div>
+      <nav aria-label="Main, phone">
+        {MENU.map(([id, name, href], i) => <a href={href} style={`--i:${i}`} aria-current={id === page ? 'page' : undefined}>{name}</a>)}
+      </nav>
+    </div>
+    <div class="taskbar"><button type="button" id="menu" aria-expanded="false" aria-controls="sheet">Menu</button></div>
+    <p id="live" class={home || page === 'work' ? 'sr' : 'note'} role="status"></p>
+    <script type="application/json" id="site-data" is:inline set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+    <script>
+      import '../scripts/site/shell.js';
+      import '../scripts/site/parts.js';
+      import '../scripts/site/magnet.js';
+    </script>
+  </body>
+</html>

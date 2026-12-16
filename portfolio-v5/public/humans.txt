@@ -20,8 +20,9 @@
   Framework:                       Astro 5.18 (static output)
   Styling:                         Design tokens + component-scoped CSS
   Type checking:                   TypeScript (astro/tsconfigs/strict)
-  Fonts:                           Clash Display, General Sans, Azeret Mono
-                                   (all Fontshare)
+  Fonts:                           Commune and Fliege Mono, hosted here. The case
+                                   study pages use Clash Display, General Sans and
+                                   Azeret Mono from Fontshare.
   Hosting:                         Cloudflare Pages
   Server side:                     Two Pages Functions: contact form (Resend +
                                    Turnstile) and chat assistant (knowledge

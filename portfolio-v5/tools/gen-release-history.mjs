@@ -22,6 +22,14 @@ const REPOS = {
   outlinedesk: 'outlinedesk',
   ropework: 'ropework',
   'painz-browser': 'painz-browser',
+  beamdrop: 'beamdrop',
+  kinoz: 'kinoz',
+  'repose-vault': 'repose-vault',
+  textrepairo: 'TextRepairo',
+  velvetglass: 'velvetglass',
+  'repo-map': 'repo-map',
+  skyprism: 'Skyprism',
+  docflow: 'docflow',
 };
 
 const gh = (path) => JSON.parse(execSync(`gh api --paginate "${path}"`, { encoding: 'utf8', maxBuffer: 1 << 26 }).replace(/\]\s*\[/g, ','));

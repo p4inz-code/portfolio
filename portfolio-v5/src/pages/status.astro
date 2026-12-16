@@ -1,119 +1,58 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Section from '../components/layout/Section.astro';
-import StatusPill from '../components/ui/StatusPill.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
 import { PROJECTS } from '../data/projects';
 import { SITE } from '../data/site';
 import { CHANGELOG } from '../data/changelog';
+import { projectFacts, CHECKED_AT } from '../lib/machine-docs.ts';
+
+const day = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const rows = [...PROJECTS].sort((a, b) => a.order - b.order).map((p) => ({ p, f: projectFacts(p) }));
+// the page carries the newest ten; the whole history is in changelog.json and the feed
+const latest = CHANGELOG.slice(0, 10);
 ---
-<BaseLayout title={`Status | ${SITE.title}`} description="Live status and full version history for atharvapatil.tech and every product: a real changelog, no fabricated uptime claims.">
-  <Section headingLevel="h1" eyebrow="Site status" heading="Real status, not a fixed claim." intro="This page tracks what's shipped, what's in flight, and every version-bump reasoning. No fabricated uptime figures.">
-    <div class="site-status">
-      <div class="site-status-row">
-        <div class="site-status-name"><span class="dot"></span> atharvapatil.tech · build {SITE.currentVersion}</div>
-        <span class="site-status-tag">Operational</span>
-      </div>
-      <p class="site-status-desc">0 known critical issues. Static Astro site on Cloudflare Pages, deployed from the main branch. Per-product status is below.</p>
-    </div>
-  </Section>
-
-  <Section eyebrow="Products" heading="Every product, current status." intro="Each repo on GitHub is the real source of truth and can move faster than this page does. This site is checked against those repos and refreshed roughly weekly, so a release from the last few days may not have landed here yet.">
-    <div class="product-status-list">
-      {PROJECTS.map((p) => (
-        <div class="product-row">
-          <div class="product-head">
-            <StatusPill status={p.status} size="sm" />
-            <h3 class="product-name">{p.name}</h3>
+<SiteLayout page="status" title={`Status | ${SITE.title}`} description="Live status and full version history for atharvapatil.tech and every product: a real changelog, no fabricated uptime claims.">
+  <div class="doc-head"><h1>Where every product stands.</h1><p>What has shipped, what is being built, and why each version number changed.</p></div>
+  <div class="pad"><p class="plate state"><b>atharvapatil.tech, build {SITE.currentVersion}</b><br />Static site on Cloudflare Pages, deployed from the main branch. Per-product status is below.</p></div>
+  <section class="band">
+    <h2>Every product</h2>
+    <table class="board-t">
+      <thead><tr><th scope="col">Product</th><th scope="col">Status</th><th scope="col">Version</th><th scope="col">Released</th><th scope="col">License</th></tr></thead>
+      <tbody>
+        {rows.map(({ p, f }) => (
+          <tr>
+            <th scope="row"><a href={p.href}>{p.name}</a></th>
+            <td data-k="Status">{p.status.label.split(' · ')[0]}</td>
+            <td data-k="Version">{f.version ?? 'None yet'}</td>
+            <td data-k="Released">{f.versionDate ? day(f.versionDate) : 'Not listed'}</td>
+            <td data-k="License">{p.license ?? 'Not listed'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="small">Checked against GitHub on {day(CHECKED_AT)}. Each repository can move faster than this page.</p>
+  </section>
+  <section class="band">
+    <h2>Changelog</h2>
+    <ol class="ledger" id="log">
+      {latest.map((entry, i) => (
+        <li>
+          <span class="when">{entry.version}</span>
+          <div>
+            {entry.kind !== 'released' && <p class="small">In progress</p>}
+            <p>{entry.summary}</p>
+            {entry.body.length > 0 && <Fragment><button type="button" class="more" aria-expanded="false" aria-controls={`d${i}`}>Details</button><div class="details" id={`d${i}`} hidden>{entry.body.map((p) => <p>{p}</p>)}</div></Fragment>}
           </div>
-          <p class="product-desc">{p.description}</p>
-        </div>
+        </li>
       ))}
-    </div>
-  </Section>
-
-  <Section eyebrow="Changelog" intro={`${CHANGELOG.length} entries. Newest three expanded by default; click any older row to open.`}>
-    <div class="changelog">
-      {CHANGELOG.map((entry, i) => (
-        <details class="cl-entry" open={i < 3}>
-          <summary class="cl-summary">
-            <span class="cl-version">{entry.version}</span>
-            <span class="cl-text">{entry.summary}</span>
-          </summary>
-          <div class="cl-body">
-            {entry.body.map((p) => <p>{p}</p>)}
-          </div>
-        </details>
-      ))}
-    </div>
-  </Section>
-
-  <style>
-    .site-status {
-      padding: var(--sp-6);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-xl);
-      background: var(--surface-1);
-    }
-    .site-status-row {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: var(--sp-4); margin-bottom: var(--sp-3);
-    }
-    .site-status-name {
-      display: inline-flex; align-items: center; gap: var(--sp-3);
-      font-family: var(--font-display); font-size: var(--text-md);
-    }
-    .site-status-name .dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: var(--green); box-shadow: 0 0 10px var(--green);
-    }
-    .site-status-tag {
-      font-family: var(--font-mono); font-size: var(--text-xxs);
-      letter-spacing: var(--tracking-mono); text-transform: uppercase;
-      color: var(--green-live);
-      padding: 4px 10px; border-radius: var(--radius-pill);
-      border: 1px solid color-mix(in oklab, var(--green) 30%, transparent);
-    }
-    :global(:root[data-theme='light']) .site-status-tag { color: #0E6B37; }
-    .site-status-desc { color: var(--muted); font-size: var(--text-sm); line-height: var(--leading-body); }
-
-    .product-status-list { display: flex; flex-direction: column; gap: var(--sp-4); }
-    .product-row {
-      padding: var(--sp-5) var(--sp-6);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      background: var(--surface-1);
-    }
-    .product-head {
-      display: flex; align-items: center; gap: var(--sp-3);
-      margin-bottom: var(--sp-3);
-    }
-    .product-name { font-family: var(--font-display); font-size: var(--text-md); font-weight: 500; }
-    .product-desc { color: var(--muted); font-size: var(--text-sm); line-height: var(--leading-body); }
-
-    .changelog { display: flex; flex-direction: column; gap: var(--sp-3); }
-    .cl-entry {
-      padding: var(--sp-5) var(--sp-6);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      background: var(--surface-1);
-    }
-    .cl-summary {
-      display: flex; align-items: center; gap: var(--sp-4);
-      cursor: pointer; list-style: none; padding: 0;
-    }
-    .cl-summary::-webkit-details-marker { display: none; }
-    .cl-version {
-      font-family: var(--font-mono);
-      font-size: var(--text-xxs);
-      letter-spacing: var(--tracking-mono);
-      text-transform: uppercase;
-      color: var(--purple-bright);
-      border: 1px solid var(--line-strong);
-      padding: 4px 10px; border-radius: var(--radius-pill);
-      flex-shrink: 0;
-    }
-    .cl-text { font-family: var(--font-display); font-size: var(--text-md); color: var(--text); }
-    .cl-body { margin-top: var(--sp-4); color: var(--muted); font-size: var(--text-sm); line-height: var(--leading-body); }
-    .cl-body p + p { margin-top: var(--sp-3); }
-  </style>
-</BaseLayout>
+    </ol>
+    <p class="small" style="margin-top:20px">These are the newest {latest.length} of {CHANGELOG.length}. <a class="link" href="/changelog.json">The whole history</a> is a file, or follow the <a class="link" href="/feed.xml">feed</a>.</p>
+  </section>
+  <script>
+    const log = document.getElementById('log')!;
+    log.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('.more'); if (!b) return;
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Hide details' : 'Details'; document.getElementById(b.getAttribute('aria-controls')!)!.hidden = !open;
+    });
+  </script>
+</SiteLayout>

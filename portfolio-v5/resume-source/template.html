@@ -3,267 +3,71 @@
 <head>
 <meta charset="UTF-8" />
 <title>Atharva Patil: Resume</title>
-<link rel="preconnect" href="https://api.fontshare.com" crossorigin />
-<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
-<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=neue-machina@400,500,700,800&f[]=neue-montreal@400,500,italic&f[]=supply-mono@400,500&display=swap" />
 <style>
+  /* Written by build.py from src/data/resume.json. Edit that file, not this one. */
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; }
-  html, body {
-    margin: 0; padding: 0;
-    background: #F5EEDC;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-  body {
-    width: 210mm;
-    min-height: 296mm;
-    padding: 8mm 14mm 5mm 14mm;
-    font-family: 'Neue Montreal', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    font-size: 8.3pt;
-    line-height: 1.3;
-    color: #161616;
-  }
-  h1, h2, h3 { margin: 0; font-weight: 700; }
-
-  .name {
-    font-family: 'Neue Machina', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    font-size: 30pt;
-    font-weight: 800;
-    letter-spacing: 3px;
-    color: #161616;
-  }
-  .header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16pt;
-  }
-  .header-left { flex: 1; }
-  .role {
-    margin-top: 4pt;
-    font-size: 10.5pt;
-    color: #5B5B5B;
-  }
-  .header-right {
-    text-align: right;
-    font-size: 9pt;
-    color: #5B5B5B;
-    white-space: nowrap;
-    padding-top: 6pt;
-  }
-  .rule {
-    border: none;
-    border-top: 2px solid #161616;
-    margin: 6pt 0 8pt;
-  }
-
-  .section { margin-top: 5pt; page-break-inside: avoid; }
-  .section-label {
-    font-family: 'Supply Mono', 'SFMono-Regular', ui-monospace, monospace;
-    font-size: 8.5pt;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: #5A32C4;
-    margin-bottom: 5pt;
-  }
-  .section p { margin: 0 0 6pt; }
-  .section p:last-child { margin-bottom: 0; }
-
-  .block { margin-bottom: 4pt; page-break-inside: avoid; }
-  .block:last-child { margin-bottom: 0; }
-  .block-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 10pt;
-  }
-  .block-title { font-size: 10pt; font-weight: 700; color: #161616; }
-  .block-title .tagline { font-weight: 400; color: #161616; }
-  .block-period {
-    font-size: 8.5pt;
-    color: #5B5B5B;
-    white-space: nowrap;
-  }
-  .bullets { margin: 1pt 0 0; padding-left: 12pt; }
-  .bullets li { margin-bottom: 1pt; }
-  .bullets li:last-child { margin-bottom: 0; }
-
-  .divider {
-    border: none;
-    border-top: 1px solid #e2d9be;
-    margin: 6pt 0;
-  }
-  .additional-label {
-    font-family: 'Supply Mono', 'SFMono-Regular', ui-monospace, monospace;
-    font-size: 7.5pt;
-    font-weight: 400;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    color: #5B5B5B;
-    margin-bottom: 5pt;
-  }
-  .additional-row { margin: 0 0 3pt; font-size: 9.5pt; }
-  .additional-row:last-child { margin-bottom: 0; }
-  .additional-row strong { font-weight: 700; }
-
-  .skills-grid {
-    display: grid;
-    grid-template-columns: 90pt 1fr;
-    row-gap: 4pt;
-    column-gap: 10pt;
-  }
-  .skill-label {
-    font-family: 'Supply Mono', 'SFMono-Regular', ui-monospace, monospace;
-    font-size: 8pt;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: #5A32C4;
-    padding-top: 1pt;
-  }
-  .skill-value { font-size: 9.5pt; color: #161616; }
-
-  .education-line { font-size: 9.5pt; }
-  .education-title { font-weight: 700; }
-
-  .footer {
-    margin-top: 4pt;
-    font-family: 'Supply Mono', 'SFMono-Regular', ui-monospace, monospace;
-    font-size: 7.5pt;
-    color: #5B5B5B;
-  }
+  html, body { margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { width: 210mm; height: 297mm; overflow: hidden; background: #fbf7e9; color: #180d32;
+    font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.3pt; line-height: 1.42; }
+  h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+  header { background: #2a1466; color: #f9f2d8; padding: 11mm 13mm 6mm; position: relative; }
+  header::after { content: ''; position: absolute; right: 0; top: 0; width: 34mm; height: 34mm; background: #552f9f;
+    clip-path: polygon(100% 0, 100% 100%, 0 0); }
+  h1 { font: 800 33pt/1 'Segoe UI Black', 'Arial Black', sans-serif; letter-spacing: -0.2pt; }
+  .role { margin-top: 4pt; font-size: 10.6pt; font-weight: 600; }
+  .head { margin-top: 6pt; font-size: 12.5pt; line-height: 1.3; color: #fbcb2f; max-width: 150mm; }
+  .contact { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 2pt 16pt;
+    list-style: none; margin-top: 9pt; font-size: 8.3pt; color: #e8e0f8; }
+  .contact b { color: #c19fe9; font-weight: 600; margin-right: 3pt; }
+  .stats { display: grid; grid-template-columns: 1.4fr 1fr 1fr; background: #552f9f; color: #f9f2d8; }
+  .stats div { padding: 6pt 13mm; display: flex; align-items: baseline; gap: 7pt; }
+  .stats div + div { padding-left: 0; }
+  .stats b { font: 800 19pt/1 'Segoe UI Black', 'Arial Black', sans-serif; color: #fbcb2f; }
+  .stats span { font-size: 8pt; line-height: 1.2; }
+  main { padding: 6mm 13mm 0; }
+  h2 { font-size: 11.5pt; color: #552f9f; margin: 8pt 0 4pt; padding-bottom: 2pt; border-bottom: 1.6pt solid #180d32; }
+  h2:first-child { margin-top: 0; }
+  .lead { font-size: 9.6pt; line-height: 1.45; }
+  .look { margin-top: 4pt; padding: 4pt 8pt; background: #ede5cb; border-left: 3pt solid #552f9f; }
+  .work { display: grid; grid-template-columns: 1fr 1fr; gap: 6pt 12pt; }
+  h3 { font: 700 10.6pt/1.2 'Segoe UI', Arial, sans-serif; }
+  h3 span { font-weight: 400; color: #443e62; }
+  .line { color: #552f9f; font-weight: 600; margin-top: 1pt; }
+  .meta { color: #5e577b; font-size: 7.9pt; margin: 1pt 0; }
+  article ul { padding-left: 10pt; margin-top: 1.5pt; }
+  article li { margin-bottom: 1pt; }
+  article li::marker { color: #552f9f; }
+  .p { border-top: 0.8pt solid #cfc4a4; padding-top: 4pt; }
+  .also { margin-top: 4pt; color: #443e62; }
+  .two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0 14pt; }
+  .two article + article { margin-top: 5pt; }
+  dl { display: grid; grid-template-columns: 58pt 1fr; gap: 2pt 6pt; }
+  dt { font-weight: 700; }
+  footer { position: absolute; left: 13mm; bottom: 6mm; font-size: 7pt; color: #6a6480; }
 </style>
 </head>
 <body>
-
-  <div class="header">
-    <div class="header-left">
-      <div class="name">ATHARVA PATIL</div>
-      <div class="role">Software Engineer · Founder · Product Builder</div>
-    </div>
-    <div class="header-right">
-      atharva.patil.cg@gmail.com &nbsp;·&nbsp; Discord: p4inz<br />
-      github.com/p4inz-code &nbsp;·&nbsp; linkedin.com/in/p4inz
-    </div>
+<header>
+  <h1>Atharva Patil</h1>
+  <p class="role">Software engineer. Founder, P4inz Interactive Labs.</p>
+  <p class="head">I find gaps in software and turn them into products.</p>
+  <ul class="contact"><li><b>Email</b> atharva.patil.cg@gmail.com</li><li><b>Website</b> atharvapatil.tech</li><li><b>GitHub</b> github.com/p4inz-code</li><li><b>LinkedIn</b> linkedin.com/in/p4inz</li><li><b>Instagram</b> @p4inzinteractivelabs</li><li><b>Discord</b> p4inz</li></ul>
+</header>
+<div class="stats"><div><b>98</b><span>releases of Kanvaz in six months</span></div><div><b>4,000+</b><span>downloads</span></div><div><b>60</b><span>GitHub stars</span></div></div>
+<main>
+  <h2>Summary</h2>
+  <p class="lead">Kanvaz started because I needed a reference board and could not find the right one. Six months and 98 releases later it has been downloaded more than 4,000 times. I run P4inz Interactive Labs on my own and study 3D animation and VFX, so I know the people I am building for.</p>
+  <p class="look"><b>Looking for:</b> Game development, technical art in VFX and 3D, product work with a small team, and freelance web and design.</p>
+  <h2>Projects</h2>
+  <div class="work"><article class='p first'><h3>Kanvaz</h3><p class='line'>A reference board I built because I needed one</p><p class='meta'>Jun 2026 to present, Electron, MIT</p><ul><li>Images, video, PDFs and live 3D models on one canvas, linked in a node-graph Map View, for Windows, macOS and Linux.</li><li>A local-only MCP Bridge lets an AI agent read and edit a board. It is off by default and every change can be undone.</li></ul></article><article class='p'><h3>Outlinedesk</h3><p class='line'>Plan a whole production and see what slips</p><p class='meta'>2026, Windows and Linux, beta v1.6.0</p><ul><li>Offline planner for animation, VFX and game studios. Mark what depends on what and it works out dates, the critical path and risks.</li><li>Graph, table, board and timeline views, Excel and CSV import and export, and a Blender add-on.</li></ul></article><article class='p'><h3>BeamDrop</h3><p class='line'>Send a 2 GB video to your phone without the cloud</p><p class='meta'>2026, Electron and Node.js, GPL-3.0, v4.0.1</p><ul><li>Windows, iOS and Android app that moves large files over your own Wi-Fi.</li></ul></article><article class='p'><h3>Project Ascent</h3><p class='line'>A platformer that rebuilds the level every time you die</p><p class='meta'>2026, Godot 4, free on itch.io</p><ul><li>Directed and built 40 levels and 8 bosses, backed by more than 100 automated test scripts.</li></ul></article></div>
+  <p class="also"><b>Also made:</b> Kinoz, Kanvaz Mini, CrossPort, TextRepairo, Obscura, Glint, Veris.</p>
+  <div class="two">
+    <section><h2>Experience</h2><article><h3>Founder <span>P4inz Interactive Labs</span></h3><p class='meta'>2026 to present, Navi Mumbai and remote</p><ul><li>Design, build, test and release every product myself, from the first sketch to the installer.</li><li>No telemetry, free wherever the studio can afford it, and trade-offs explained on screen instead of buried in docs.</li></ul></article><article><h3>Freelance <span>web, design and 3D</span></h3><p class='meta'>2025 to present</p><ul><li>Websites, interfaces and 3D visualisation for clients, including the full production site for Kalasadhana Academy (kalasadhana-navimumbai.in).</li></ul></article></section>
+    <section><h2>Skills</h2><dl><dt>Game and 3D</dt><dd>Godot 4, GDScript, Maya, ZBrush, Substance 3D, After Effects</dd><dt>Languages</dt><dd>C#, TypeScript, JavaScript, Rust, C and C++</dd><dt>Product</dt><dd>.NET and WPF, Electron, Node.js, Astro, Qt</dd><dt>Workflow</dt><dd>Git and GitHub Actions, FFmpeg, Cloudflare Pages</dd></dl>
+      <h2>Education</h2><p><b>B.Sc. Animation (VFX and 3D)</b><br />D. Y. Patil University, Nerul, Navi Mumbai<br />2025 to 2028, second year now</p></section>
   </div>
-  <hr class="rule" />
-
-  <div class="section">
-    <div class="section-label">Summary</div>
-    <p>Software engineer and product builder focused on desktop applications, developer tools, and systems programming. Founder of P4inz Interactive Labs, where I independently design, build, test, and ship privacy-first software: currently an encrypted vault, two Linux distributions, and a compiled programming language.</p>
-  </div>
-
-  <div class="section">
-    <div class="section-label">Experience</div>
-    <div class="block">
-      <div class="block-head">
-        <span class="block-title">P4inz Interactive Labs: Founder &amp; Independent Software Studio</span>
-        <span class="block-period">2026 to Present · Navi Mumbai (remote-friendly)</span>
-      </div>
-      <ul class="bullets">
-        <li>Own the full product cycle myself on every project below: direction, architecture, engineering, UI/UX, testing, and release.</li>
-        <li>Every product ships on the same principles: no telemetry, trade-offs explained on-screen, free wherever the studio can afford it to be.</li>
-      </ul>
-    </div>
-    <div class="block">
-      <div class="block-head">
-        <span class="block-title">Freelance: Web, UX &amp; Brand</span>
-        <span class="block-period">2025 to Present</span>
-      </div>
-      <ul class="bullets">
-        <li>Independent client work in web development, UI/UX, and 3D/VFX visualization, including a full production website build for a performing-arts academy (kalasadhana-navimumbai.in).</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="section">
-    <div class="section-label">Selected Projects</div>
-
-    <div class="block">
-      <div class="block-head">
-        <span class="block-title">Kanvaz: <span class="tagline">Visual Reference Workspace (Flagship, Free)</span></span>
-        <span class="block-period">Jun 2026 to Present · Electron, MIT</span>
-      </div>
-      <ul class="bullets">
-        <li>Built and maintain a free, MIT-licensed reference workspace for VFX and 3D artists: live 3D model preview (glTF, OBJ, FBX, STL, USD), a typed connection graph with a node-editor Map View, a Scratch Board drawing layer, and board templates, shipped for Windows, macOS, and Linux.</li>
-        <li>Designed a local-only MCP Bridge that lets an AI agent read and edit the active board through a scoped tool set, off by default and fully undo-reversible.</li>
-        <li>Shipped seven releases in about a week during one update cycle in September 2026 (v9.0.0 to v9.6.0), all backward-compatible with the free, open-source core.</li>
-      </ul>
-    </div>
-
-    <div class="block">
-      <div class="block-head">
-        <span class="block-title">Nexus: <span class="tagline">Encrypted Personal Vault</span></span>
-        <span class="block-period">Mar 2026 · Windows Desktop · release on hold</span>
-      </div>
-      <ul class="bullets">
-        <li>Engineered a Windows encrypted vault using AES-256-GCM authenticated encryption and Argon2id key derivation, with Windows Hello as a secondary unlock.</li>
-        <li>Zero telemetry, zero cloud: content stays encrypted at rest and exists decrypted only in memory while the vault is unlocked.</li>
-        <li>Rebuilt the entire v11 interface (lock screen, media browser, credentials, notes, settings, updater) without touching the cryptographic core underneath it.</li>
-      </ul>
-    </div>
-
-    <div class="block">
-      <div class="block-head">
-        <span class="block-title">MINK: <span class="tagline">Programming Language</span></span>
-        <span class="block-period">2026 · Released v1.0.4 · Rust, Apache 2.0</span>
-      </div>
-      <ul class="bullets">
-        <li>Designed and built a compiler from scratch: lexer, parser, type system, optimizer, and native code generator, producing standalone executables with no external toolchain.</li>
-        <li>Added a second native backend (Linux ELF, alongside Windows PE), real threads, an async runtime, and a package manager, growing the regression suite to just under 3,000 native-execution tests.</li>
-      </ul>
-    </div>
-
-    <div class="block">
-      <div class="block-head">
-        <span class="block-title">Pursue OS: <span class="tagline">Investigation-Focused Linux OS</span></span>
-        <span class="block-period">2026 to Present · Linux, Apache 2.0</span>
-      </div>
-      <ul class="bullets">
-        <li>Built a Linux OS for OSINT, DFIR, and evidence-driven investigation work: two flagship surfaces (an Investigation Terminal and a Tor-integrated Investigation Browser), content-addressed evidence storage, and an append-only cryptographic audit trail.</li>
-        <li>Reached V1 Beta: core implementation complete, 348/348 and 310/310 workspace tests passing across two validation phases, a 19-case adversarial security suite, and a candidate ISO verified via automated QEMU cold-boot and live investigation-flow testing. Hardware testing is the current phase.</li>
-      </ul>
-    </div>
-
-    <div class="block">
-      <div class="block-head">
-        <span class="block-title">Mission OS: <span class="tagline">Privacy-First Linux Distribution</span></span>
-        <span class="block-period">2026 · Open Beta, on hold · Linux, GPLv3</span>
-      </div>
-      <ul class="bullets">
-        <li>Designed a privacy-first Linux distribution on Debian Stable and KDE Plasma, hardened automatically at install with no manual post-install script needed.</li>
-        <li>Shipped an Open Beta in August 2026 using a customized Calamares installer with Rust-based system services applied automatically after install. Development is paused while other products take priority.</li>
-      </ul>
-    </div>
-
-    <hr class="divider" />
-    <div class="additional-label">Additional Projects</div>
-    <p class="additional-row"><strong>Project Ascent</strong>: 25-level 2D precision platformer, Godot 4 · shipped to itch.io with an 18-suite automated test process</p>
-    <p class="additional-row"><strong>Obscura</strong>: Luau AST toolkit for Roblox developers · MIT · v1.0.0, 340/340 tests passing</p>
-  </div>
-
-  <div class="section">
-    <div class="section-label">Technical Skills</div>
-    <div class="skills-grid">
-      <div class="skill-label">Languages</div>
-      <div class="skill-value">C#, Rust, TypeScript, C / C++, JavaScript, Lua / Luau</div>
-      <div class="skill-label">Frameworks</div>
-      <div class="skill-value">.NET 8, WPF, Node.js, Astro, Qt / QML, Debian Linux</div>
-      <div class="skill-label">Security</div>
-      <div class="skill-value">AES-256-GCM, Argon2id, LUKS2, TPM, Secure Boot, Windows Hello</div>
-      <div class="skill-label">Tools</div>
-      <div class="skill-value">Git / GitHub Actions, VS Code, FFmpeg, Cloudflare Pages</div>
-    </div>
-  </div>
-
-  <div class="section">
-    <div class="section-label">Education</div>
-    <div class="education-line"><span class="education-title">B.Sc. Animation</span>: D. Y. Patil University, Nerul, Navi Mumbai &nbsp;·&nbsp; 2025 to 2028, second year in progress</div>
-  </div>
-
-  <div class="footer">atharvapatil.tech/resume, updated 1 October 2026.</div>
-
+</main>
+<footer>Release, download and star counts from GitHub, 16 December 2026.</footer>
 </body>
 </html>

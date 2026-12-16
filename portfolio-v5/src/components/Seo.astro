@@ -1,0 +1,197 @@
+---
+/**
+ * The head every page shares: title, description, social cards, icons, feeds and the
+ * structured data graph. Used by BaseLayout (case studies) and SiteLayout (everything else).
+ */
+import { SITE, CONTACT, SKILLS, SERVICES, EDUCATION } from '../data/site';
+
+interface Props { title: string; description?: string; keywords?: string; ogImage?: string; themeColor?: string; extraJsonLd?: object[] }
+const {
+  title,
+  description = SITE.description,
+  keywords = SITE.keywords,
+  extraJsonLd = [],
+  ogImage = '/og.png',
+  themeColor = '#180D32',
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const currentPath = Astro.url.pathname;
+
+// Structured data (JSON-LD): helps Google, Bing, and LLM crawlers
+// resolve "p4inz" / "p4inz github" queries back to Atharva Patil, and
+// ties the site + person + studio + external repos together as one
+// entity graph. The Person node is the anchor; WebSite + Organization
+// reference it via @id. Emitted on every page so social/AI previews
+// on any deep link resolve correctly.
+const person = {
+  '@type': 'Person',
+  '@id': 'https://atharvapatil.tech/#person',
+  name: 'Atharva Patil',
+  // 'painz' (no "4") is a retired spelling of the handle. See about.astro
+  // but people still search it, so it stays here for entity resolution
+  // even though it's not used as an active brand name anywhere on-site.
+  alternateName: ['p4inz', 'P4INZ', 'painz', 'p4inz-code'],
+  url: 'https://atharvapatil.tech/',
+  image: 'https://atharvapatil.tech/og.png',
+  jobTitle: SITE.role,
+  worksFor: { '@id': 'https://atharvapatil.tech/#studio' },
+  email: `mailto:${CONTACT.email}`,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Navi Mumbai',
+    addressRegion: 'Maharashtra',
+    addressCountry: 'IN',
+  },
+  alumniOf: {
+    '@type': 'EducationalOrganization',
+    name: 'D. Y. Patil University',
+    description: `${EDUCATION.degree}, ${EDUCATION.years}, ${EDUCATION.status}`,
+  },
+  description: SITE.description,
+  makesOffer: SERVICES.map((sv) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: sv.name, description: sv.short } })),
+  knowsAbout: [
+    ...SKILLS.flatMap((g) => g.items.map((i) => i.name)),
+    'Software engineering',
+    'Web development',
+    'App development',
+    'CLI tool development',
+    'Game development',
+    'Windows desktop development',
+    'Linux systems',
+    '3D animation',
+    'Visual effects',
+    'Privacy-first design',
+    'Applied cryptography',
+  ],
+  sameAs: [
+    CONTACT.github,
+    CONTACT.linkedin,
+    CONTACT.discordInvite,
+    'https://instagram.com/p4inzinteractivelabs',
+    'https://www.npmjs.com/~p4inz-code',
+    'https://github.com/p4inz-code/mission-os',
+    'https://github.com/p4inz-code/kanvaz',
+    'https://p4inz-code.github.io/kanvaz/',
+    'https://github.com/p4inz-code/kanvaz-mini',
+    'https://p4inz-code.github.io/outlinedesk/',
+    'https://github.com/p4inz-code/outlinedesk',
+    'https://p4inz-code.github.io/mink/',
+    'https://p4inz-code.github.io/ropework/',
+    'https://github.com/p4inz-code/pursue-os',
+    'https://github.com/p4inz-code/obscura',
+    'https://github.com/p4inz-code/mink',
+    'https://github.com/p4inz-code/project-ascent',
+    'https://p4inz-code.itch.io/project-ascent',
+  ],
+};
+
+const studio = {
+  '@type': 'Organization',
+  '@id': 'https://atharvapatil.tech/#studio',
+  name: SITE.studio,
+  alternateName: ['P4inz', 'P4INZ', 'P4inz Labs'],
+  url: 'https://atharvapatil.tech/',
+  logo: 'https://atharvapatil.tech/favicon-512.png',
+  image: 'https://atharvapatil.tech/og.png',
+  description: 'A one-person software studio in Navi Mumbai making free, offline desktop tools and apps for artists and developers, led by Atharva Patil.',
+  sameAs: [CONTACT.instagram, CONTACT.github, 'https://p4inz-code.github.io/kanvaz/', 'https://p4inz-code.itch.io/project-ascent'],
+  email: CONTACT.email,
+  founder: { '@id': 'https://atharvapatil.tech/#person' },
+  foundingDate: SITE.studioFounded,
+  location: {
+    '@type': 'Place',
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Navi Mumbai',
+      addressCountry: 'IN',
+    },
+  },
+};
+
+const website = {
+  '@type': 'WebSite',
+  '@id': 'https://atharvapatil.tech/#website',
+  url: 'https://atharvapatil.tech/',
+  name: `${SITE.title}: ${SITE.tagline}`,
+  description: SITE.description,
+  inLanguage: 'en',
+  author: { '@id': 'https://atharvapatil.tech/#person' },
+  publisher: { '@id': 'https://atharvapatil.tech/#studio' },
+  // v5.17.8, sitelinks searchbox. The command palette IS a real
+  // client-side search; this just tells Google it exists. q={q} maps to
+  // the palette's query param the same way any query-string search would.
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: 'https://atharvapatil.tech/?q={search_term_string}',
+    },
+    'query-input': 'required name=search_term_string',
+  },
+};
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [person, studio, website, ...extraJsonLd],
+};
+---
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="keywords" content={keywords} />
+    <!-- v5.22.0: explicit crawl signal, full indexing, and ask for large
+         image previews in results (Google/Bing image-rich snippets). -->
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href={canonicalURL} />
+
+    <!-- 2026-12-07: the site opens in the light theme for everyone. The script below swaps this to the dark colour for visitors who chose dark. -->
+    <meta name="theme-color" content="#F3EDDD" data-dark={themeColor} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={new URL(ogImage, Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE.title}: ${SITE.tagline}`} />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <!-- v5.12.0 fix: explicit twitter:image, don't rely on X falling
+         back to og:image (unreliable). -->
+    <meta name="twitter:image" content={new URL(ogImage, Astro.site)} />
+    <meta name="twitter:image:alt" content={`${SITE.title}: ${SITE.tagline}`} />
+
+    <!-- v5.20.0: favicon.svg was an older, simpler line-art mark, replaced
+         sitewide by the real AP badge artwork. No vector source for the new
+         design exists yet, so favicons are PNG-only until one does. -->
+    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
+    <link rel="icon" href="/favicon-512.png" type="image/png" sizes="512x512" />
+    <!-- Real 180x180 PNG with an opaque background (iOS renders transparent
+         areas black on home-screen icons). -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <link rel="me" href={CONTACT.github} />
+    <link rel="me" href={`mailto:${CONTACT.email}`} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.title}, changelog`} href="/feed.xml" />
+    <link rel="alternate" type="text/plain" title="llms.txt: AI-readable content index" href="/llms.txt" />
+    <link rel="search" type="application/opensearchdescription+xml" title="Atharva Patil" href="/opensearch.xml" />
+    <link rel="author" href="/humans.txt" />
+    <link rel="license" href="/LICENSE" />
+    <meta name="application-name" content={SITE.title} />
+    <meta name="apple-mobile-web-app-title" content={SITE.title} />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="msapplication-TileColor" content="#0A0517" />
+    <meta name="msapplication-config" content="/browserconfig.xml" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="author" content={SITE.title} />
+
+    <!-- Structured data: Person / Organization / WebSite entity graph.
+         Ties p4inz / p4inz-code / Atharva Patil / P4inz Interactive Labs into
+         one linked graph so search + LLM crawlers resolve consistently. -->
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

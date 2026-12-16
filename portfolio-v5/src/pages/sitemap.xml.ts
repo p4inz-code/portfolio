@@ -17,7 +17,7 @@ const routes: Array<{ path: string; priority: number; changefreq: string }> = [
   { path: '/work/',             priority: 0.9, changefreq: 'weekly' },
   { path: '/mission-os/',       priority: 0.9, changefreq: 'weekly' },
   { path: '/mission-os/demo/',  priority: 0.8, changefreq: 'monthly' },
-  { path: '/nexus/',            priority: 0.9, changefreq: 'weekly' },
+  { path: '/nexus/',            priority: 0.4, changefreq: 'yearly' },
   { path: '/kanvaz/',           priority: 0.8, changefreq: 'monthly' },
   { path: '/ascent/',           priority: 0.9, changefreq: 'monthly' },
   { path: '/pursue-os/',        priority: 0.8, changefreq: 'weekly' },

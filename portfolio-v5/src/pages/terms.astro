@@ -1,6 +1,5 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Section from '../components/layout/Section.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
 import { SITE, CONTACT } from '../data/site';
 import { PROJECTS } from '../data/projects';
 
@@ -11,45 +10,25 @@ const licenseSentence =
   licensed.map((p) => `${p.name} is ${p.license === 'Proprietary' ? 'proprietary' : p.license === 'Source-available' ? 'source-available (free to use, not open source)' : p.license}`).join('. ') + '.' +
   (unlicensed.length ? ` ${unlicensed.join(', ')} has no license listed yet.` : '');
 ---
-<BaseLayout title={`Terms | ${SITE.title}`} description="Terms of use for atharvapatil.tech, plain terms covering what you can and can't do with the site's content.">
-  <Section
-    wide
-    headingLevel="h1"
-    heading="Plain terms, no lawyer padding."
-    headingEmphasis="Terms of use."
-    intro="This is a portfolio site. It exists to show what Atharva Patil builds. These terms cover what you can and can't do with the site itself."
-  >
-    <div class="prose">
-      <h2>The site</h2>
+<SiteLayout page="terms" title={`Terms | ${SITE.title}`} description="Terms of use for atharvapatil.tech, plain terms covering what you can and can't do with the site's content.">
+  <div class="doc-head"><h1>The terms, in plain words.</h1><p>This is a portfolio site. It exists to show what Atharva Patil builds. These terms cover what you can and can't do with the site itself.</p></div>
+  <div class="doc">
+    <nav class="toc" aria-label="On this page"><ol><li><a href="#s1">The site</a></li><li><a href="#s2">Downloads on this site</a></li><li><a href="#s3">Warranty</a></li><li><a href="#s4">Liability</a></li><li><a href="#s5">Contact & disclosure</a></li><li><a href="#s6">Changes</a></li></ol></nav>
+    <article>
+      <h2 id="s1">The site</h2>
       <p><strong>Content is All Rights Reserved.</strong> The design, code, copy, screenshots, and case-study writing on <a href="https://atharvapatil.tech">atharvapatil.tech</a> are the intellectual property of Atharva Patil, P4inz Interactive Labs. You may read, share, link to, and cite this site freely. You may not copy substantial portions of the content or design and republish them as your own work.</p>
       <p><strong>Products showcased here have their own licenses.</strong> {licenseSentence} Each product's own repository is the authoritative source for its license terms, respect them.</p>
-
-      <h2>Downloads on this site</h2>
+      <h2 id="s2">Downloads on this site</h2>
       <p>The resume PDF/Markdown at <a href="/resume/">/resume</a> is for personal review, printing, and forwarding in a professional context (hiring, collaboration, evaluation). Not for republication.</p>
-
-      <h2>Warranty</h2>
+      <h2 id="s3">Warranty</h2>
       <p>The site is provided <strong>as is</strong>. No warranty of accuracy, fitness for purpose, or uninterrupted availability. Product status and version numbers are updated against real releases in good faith. If you spot drift, tell me and I'll fix it, but I can't guarantee real-time accuracy.</p>
-
-      <h2>Liability</h2>
+      <h2 id="s4">Liability</h2>
       <p>To the maximum extent permitted by law, Atharva Patil, P4inz Interactive Labs is not liable for indirect, consequential, or incidental damages arising from your use of this site or reliance on its content.</p>
-
-      <h2>Contact & disclosure</h2>
+      <h2 id="s5">Contact & disclosure</h2>
       <p>General contact: <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>. Security disclosure follows <a href="/.well-known/security.txt">RFC 9116</a> (30-day coordinated disclosure preferred).</p>
-
-      <h2>Changes</h2>
+      <h2 id="s6">Changes</h2>
       <p>Meaningful changes to these terms land in the site's <a href="/status/">changelog</a> with a version bump.</p>
-
-      <p class="meta">Last updated: 2026-09-30.</p>
-    </div>
-  </Section>
-
-  <style>
-    .prose { max-width: 720px; color: var(--muted); font-size: var(--text-md); line-height: var(--leading-body); }
-    .prose h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 500; color: var(--text); letter-spacing: -0.01em; margin-top: var(--sp-8); margin-bottom: var(--sp-3); }
-    .prose h2:first-of-type { margin-top: var(--sp-6); }
-    .prose p + p { margin-top: var(--sp-4); }
-    .prose strong { color: var(--text); font-weight: 500; }
-    .prose a { color: var(--purple-bright); border-bottom: 1px solid currentColor; }
-    .meta { margin-top: var(--sp-8); font-family: var(--font-mono); font-size: var(--text-xxs); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--muted); }
-  </style>
-</BaseLayout>
+      <p class="small">Last updated: 2026-09-30.</p>
+    </article>
+  </div>
+</SiteLayout>

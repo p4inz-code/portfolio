@@ -1,8 +1,6 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Section from '../components/layout/Section.astro';
-import Button from '../components/ui/Button.astro';
-import { SERVICES, CONTACT, SERVICE_FAQ } from '../data/site';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { SERVICES, CONTACT, SERVICE_FAQ, BILLING } from '../data/site';
 
 // v5.17.6 SEO push, real FAQ content already exists below; mirroring it
 // as FAQPage schema is a genuine rich-snippet opportunity, not padding.
@@ -16,186 +14,39 @@ const faqJsonLd = {
   })),
 };
 ---
-<BaseLayout title="Services | Atharva Patil" description="Product development, UI/UX design, branding, and 3D/VFX visualization: one person covering all three disciplines." keywords="p4inz web dev, p4inz freelance developer, hire p4inz, painz web developer, p4inz app dev, p4inz cli dev" extraJsonLd={[faqJsonLd]}>
-
-  <Section
-    wide
-    headingLevel="h1"
-    heading="fewer handoffs and one visual language."
-    headingEmphasis="One person, three disciplines:"
-    intro="Most clients hire a developer, a designer and a 3D artist separately. I cover all three, so the instinct that shapes a lock screen also shapes a landing page, and the eye that lights a 3D scene also picks the type on a hero. That means fewer handoffs, fewer mismatches between the pieces, and one consistent look from the code to the render."
-  >
-    <div class="s-lede-meta">
-      <div class="s-lede-item">
-        <span class="s-lede-key">How to start</span>
-        <span class="s-lede-val">Use the <a href="/contact/">contact form</a> or email <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> with the shape of what you want built. First response inside 24-48h.</span>
-      </div>
-      <div class="s-lede-item">
-        <span class="s-lede-key">How I bill</span>
-        <span class="s-lede-val">Fixed price for short-loop work. Weekly for longer builds. Never per-hour: nobody wins that arrangement.</span>
-      </div>
-      <div class="s-lede-item">
-        <span class="s-lede-key">Where I'm based</span>
-        <span class="s-lede-val">Navi Mumbai, India. Every client so far has been remote, and I'm fine working async in any time zone.</span>
-      </div>
-    </div>
-  </Section>
-
-  <!-- Editorial rows. Each service is a substantive row, not a card in a grid.
-       Kills the "01 / 02 / 03 / 04 bento" AI pattern in favour of an
-       editorial-magazine layout. -->
-  <Section eyebrow="What I take on" heading="Four kinds of work, all done by me.">
-    <div class="s-rows">
-      {SERVICES.map((s, i) => (
-        <article class="s-row" style={`--i:${i}`}>
-          <div class="s-row-body">
-            <h3 class="s-row-name">{s.name}</h3>
-            <p class="s-row-short">{s.short}</p>
-
-            <ul class="s-row-bullets" role="list">
-              {s.bullets.map((b) => <li>{b}</li>)}
-            </ul>
-
-            {s.cta && (
-              <a href={s.cta.href} class="s-row-cta">
-                {s.cta.label}
-              </a>
-            )}
+<SiteLayout page="services" title="Services | Atharva Patil" description="Product development, UI/UX design, branding, and 3D/VFX visualization: one person covering all three disciplines." keywords="p4inz web dev, p4inz freelance developer, hire p4inz, painz web developer, p4inz app dev, p4inz cli dev" extraJsonLd={[faqJsonLd]}>
+  <div class="doc-head">
+    <h1>One person does the code, the design and the 3D.</h1>
+    <p>Most clients hire a developer, a designer and a 3D artist separately. I cover all three, so the instinct that shapes a lock screen also shapes a landing page, and the eye that lights a 3D scene also picks the type on a hero. That means fewer handoffs, fewer mismatches between the pieces, and one consistent look from the code to the render.</p>
+  </div>
+  <div class="pad">
+    <table class="sheet-table">
+      <caption class="sr">Before you start</caption>
+      <tbody>
+        <tr><th scope="row">How to start</th><td>Use the <a class="link" href="/contact/">contact form</a> or email <a class="link" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> with the shape of what you want built. {BILLING.reply}</td></tr>
+        <tr><th scope="row">How I bill</th><td>Fixed price for short-loop work. Weekly for longer builds. Never per-hour: nobody wins that arrangement.</td></tr>
+        <tr><th scope="row">Where I'm based</th><td>Navi Mumbai, India. Every client so far has been remote, and I'm fine working async in any time zone.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <section class="band">
+    <h2>Four kinds of work, all done by me.</h2>
+    <div class="svcs">
+      {SERVICES.map((s) => (
+        <article class="svc">
+          <h3>{s.name}</h3>
+          <div>
+            <p>{s.short}</p>
+            <ul>{s.bullets.map((b) => <li>{b}</li>)}</ul>
+            {s.cta && <a class="link" href={s.cta.href}>{s.cta.label.replace(' →', '')}</a>}
           </div>
         </article>
       ))}
     </div>
-  </Section>
-
-  <!-- FAQ-style trust anchor, actual answers to actual client questions. -->
-  <Section eyebrow="Before you write" heading="Questions clients ask.">
-    <dl class="faq-list">
-      {SERVICE_FAQ.map((f) => (
-        <div class="faq-item">
-          <dt>{f.q}</dt>
-          <dd>{f.a}</dd>
-        </div>
-      ))}
-    </dl>
-  </Section>
-
-  <Section>
-    <div class="s-final-cta">
-      <Button href="/contact/" variant="primary">Start a project →</Button>
-      <p class="s-final-note">A short form that goes straight to my inbox. No account, no sales funnel.</p>
-    </div>
-  </Section>
-
-  <style>
-    /* ============ Lede meta ============ */
-    .s-lede-meta {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 1px;
-      background: var(--line);
-      border: 1px solid var(--line);
-      border-radius: 4px;
-      overflow: hidden;
-      margin-top: var(--sp-6);
-    }
-    @media (max-width: 760px) { .s-lede-meta { grid-template-columns: 1fr; } }
-    .s-lede-item {
-      background: var(--surface-1);
-      padding: var(--sp-5);
-      display: flex; flex-direction: column; gap: 6px;
-    }
-    .s-lede-key {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: var(--tracking-eyebrow);
-      text-transform: uppercase;
-      color: var(--purple-bright);
-    }
-    .s-lede-val { color: var(--text); font-size: var(--text-sm); line-height: 1.6; }
-    .s-lede-val a { color: var(--purple-bright); border-bottom: 1px solid currentColor; }
-
-    /* ============ Editorial rows ============ */
-    /* v5.36.0, --line is a ~10-12%-opacity token built for subtle card
-       borders, not a divider meant to be seen at a glance between full
-       sections of body copy; reported as barely visible, same root cause
-       as the resume's ruled lines and the header contrast fix earlier.
-       --line-strong here and on the FAQ dividers below, for the same
-       reason in both places. */
-    .s-rows { display: flex; flex-direction: column; border-top: 1px solid var(--line-strong); }
-    .s-row {
-      padding: var(--sp-8) 0;
-      border-bottom: 1px solid var(--line-strong);
-    }
-    .s-row-body { display: flex; flex-direction: column; gap: var(--sp-4); }
-    .s-row-name {
-      font-family: var(--font-display);
-      font-size: clamp(24px, 3vw, 32px);
-      font-weight: 500;
-      color: var(--text);
-      letter-spacing: -0.015em;
-      line-height: 1.1;
-    }
-    .s-row-short {
-      color: var(--muted);
-      font-size: var(--text-md);
-      line-height: var(--leading-body);
-      max-width: 620px;
-    }
-    .s-row-bullets {
-      list-style: none;
-      display: flex; flex-direction: column; gap: var(--sp-2);
-    }
-    .s-row-bullets li {
-      font-size: var(--text-sm);
-      color: var(--text);
-      padding-left: var(--sp-4);
-      position: relative;
-    }
-    .s-row-bullets li::before {
-      content: '';
-      position: absolute; left: 0; top: 10px;
-      width: 8px; height: 1px; background: var(--purple-bright);
-    }
-    .s-row-cta {
-      align-self: flex-start;
-      color: var(--purple-bright);
-      font-family: var(--font-display);
-      font-size: var(--text-sm);
-      padding-bottom: 3px;
-      border-bottom: 1px solid var(--purple-bright);
-    }
-    .s-row-cta:hover { color: var(--text); border-bottom-color: var(--text); }
-
-    /* ============ FAQ ============ */
-    .faq-list { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
-    .faq-item {
-      display: grid;
-      grid-template-columns: 240px 1fr;
-      gap: var(--sp-6);
-      padding: var(--sp-4) 0;
-      border-bottom: 1px solid var(--line);
-      align-items: baseline;
-    }
-    @media (max-width: 760px) { .faq-item { grid-template-columns: 1fr; gap: 4px; } }
-    .faq-item dt {
-      color: var(--text);
-      font-family: var(--font-display);
-      font-size: var(--text-md);
-      font-weight: 500;
-    }
-    .faq-item dd {
-      color: var(--muted);
-      font-size: var(--text-sm);
-      line-height: var(--leading-body);
-    }
-
-    /* ============ Final CTA ============ */
-    .s-final-cta { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-3); }
-    .s-final-note {
-      color: var(--muted);
-      font-family: var(--font-mono);
-      font-size: var(--text-xxs);
-      letter-spacing: var(--tracking-eyebrow);
-      text-transform: uppercase;
-    }
-  </style>
-</BaseLayout>
+  </section>
+  <section class="band">
+    <h2>Questions clients ask.</h2>
+    <dl class="faq">{SERVICE_FAQ.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}</dl>
+  </section>
+  <a class="cta" href="/contact/"><span>Start a project</span><small>A short form that goes straight to my inbox. No account, no sales funnel.</small></a>
+</SiteLayout>

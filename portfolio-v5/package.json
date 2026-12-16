@@ -1,18 +1,23 @@
 {
   "name": "atharvapatil-portfolio-v5",
-  "version": "5.59.0",
+  "version": "6.0.0",
   "private": true,
   "type": "module",
-  "description": "atharvapatil.tech — Astro static site. Neue Machina + Neue Montreal + Supply Mono, dual-theme Ultraviolet Cathedral + Parchment Manuscript, ⌘K palette, Mission OS interactive demo, JSON-LD identity graph.",
+  "description": "atharvapatil.tech — Astro static site. Commune and Fliege Mono, light and dark, WebGL main page and Work library, Mission OS interactive demo, JSON-LD identity graph.",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "test": "node --test \"../tests/*.test.ts\"",
-    "astro": "astro"
+    "astro": "astro",
+    "format": "prettier --write \"src/scripts/site/*.js\" \"src/styles/site/*.css\"",
+    "format:check": "prettier --check \"src/scripts/site/*.js\" \"src/styles/site/*.css\""
   },
   "dependencies": {
     "astro": "^5.0.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
   }
 }

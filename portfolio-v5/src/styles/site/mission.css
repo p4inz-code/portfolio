@@ -1,0 +1,248 @@
+/* The Mission OS case study. Quiet, hardened Linux. Debian and KDE Plasma are the references, so the page is calm graphite with
+   a Breeze blue, and it avoids terminal green. Its one signature is the seven-screen installer, walked through step by step. */
+.mo {
+  --mbg: #eff0f1;
+  --mpanel: #fcfcfc;
+  --mline: #bdc3c7;
+  --mtext: #232629;
+  --mmute: #4d5459;
+  --macc: #1d6fa5;
+  background: var(--mbg);
+  color: var(--mtext);
+  padding-bottom: 96px;
+  font:
+    0.9375rem/1.72 'Fliege Mono',
+    ui-monospace,
+    monospace;
+}
+:root[data-theme='dark'] .mo {
+  --mbg: #232629;
+  --mpanel: #31363b;
+  --mline: #4d5459;
+  --mtext: #eff0f1;
+  --mmute: #b0b8bd;
+  --macc: #3daee9;
+}
+.mo * {
+  box-sizing: border-box;
+}
+.mo h1,
+.mo h2,
+.mo h3 {
+  font-family: 'Commune', Impact, 'Arial Narrow', sans-serif;
+  font-weight: 400;
+  margin: 0;
+}
+.mo h2 {
+  max-width: 19ch;
+  font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+  line-height: 0.97;
+}
+.mo :focus-visible {
+  outline: 2px solid var(--macc);
+  outline-offset: 3px;
+}
+.mo-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 var(--side);
+}
+.mo-wrap > section {
+  padding-top: 90px;
+}
+.mo-hero {
+  padding: 66px 0 48px;
+  border-bottom: 1px solid var(--mline);
+}
+.mo h1 {
+  font-size: clamp(4.6rem, 12vw, 10rem);
+  line-height: 0.84;
+  margin-left: -0.03em;
+}
+.mo-tag {
+  max-width: 36ch;
+  margin: 22px 0 0;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+.mo-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 38px 0 0;
+  border-top: 1px solid var(--mline);
+}
+.mo-stats div {
+  padding: 14px 14px 0 0;
+}
+.mo-stats dt {
+  font-size: 0.75rem;
+  color: var(--mmute);
+}
+.mo-stats dd {
+  margin: 2px 0 0;
+  font:
+    400 2.6rem/1 'Commune',
+    Impact,
+    sans-serif;
+}
+.mo-two {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 46px;
+}
+.mo-two p {
+  max-width: 60ch;
+  margin: 0 0 16px;
+}
+.mo-two p:first-child {
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+.mo-who {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+  margin-top: 30px;
+}
+.mo-who article {
+  padding: 22px 0 0;
+  border-top: 2px solid var(--macc);
+}
+.mo-who h3 {
+  margin-bottom: 10px;
+  font-size: 1.8rem;
+  line-height: 1;
+}
+.mo-who p {
+  margin: 0;
+  color: var(--mmute);
+  font-size: 0.875rem;
+}
+.mo-pillars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--mline);
+  border-left: 1px solid var(--mline);
+}
+.mo-pillars li {
+  padding: 22px 18px 24px;
+  background: var(--mpanel);
+  border-right: 1px solid var(--mline);
+  border-bottom: 1px solid var(--mline);
+}
+.mo-pillars h3 {
+  margin-bottom: 8px;
+  font-size: 1.55rem;
+  line-height: 1;
+}
+.mo-pillars p {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--mmute);
+}
+/* the installer: seven screens on a tick scale, one selected at a time */
+.mo-inst {
+  margin: 30px 0 26px;
+  padding: 26px 24px 24px;
+  background: var(--mpanel);
+  border: 1px solid var(--mline);
+}
+.mo-steps {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mo-steps li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.mo-steps li::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--mline);
+}
+.mo-steps button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 24px 4px 0 0;
+  text-align: left;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: var(--mmute);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.mo-steps button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  background: var(--mpanel);
+  border: 2px solid var(--mmute);
+}
+.mo-steps button[aria-selected='true'] {
+  color: var(--mtext);
+}
+.mo-steps button[aria-selected='true']::before {
+  background: var(--macc);
+  border-color: var(--macc);
+}
+.mo-steps li.past button::before {
+  border-color: var(--macc);
+}
+.mo-steps li.past::before {
+  background: var(--macc);
+}
+.mo-note {
+  min-height: 3.4em;
+  margin-top: 22px;
+  font-size: 0.9375rem;
+}
+.mo-p {
+  max-width: 70ch;
+  margin: 0 0 16px;
+  color: var(--mmute);
+}
+.mo-p.first {
+  color: var(--mtext);
+}
+@media (max-width: 960px) {
+  .mo-two {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .mo-who {
+    grid-template-columns: 1fr;
+  }
+  .mo-pillars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .mo-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mo-pillars {
+    grid-template-columns: 1fr;
+  }
+  .mo-steps {
+    flex-wrap: wrap;
+  }
+  .mo-steps li {
+    flex: 0 0 50%;
+    margin-bottom: 12px;
+  }
+}

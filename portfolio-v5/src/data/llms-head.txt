@@ -1,0 +1,37 @@
+# Atharva Patil
+
+> Solo founder of P4inz Interactive Labs, based in Navi Mumbai, India. Also known online
+> as **p4inz** (`github.com/p4inz-code`, Discord `p4inz`).
+> Builds Windows desktop security/privacy/utility software, an
+> open-source privacy-first Linux OS, an investigation-focused Linux OS,
+> developer tools, and freelance web development. Second-year VFX and 3D
+> animation student at D. Y. Patil University (2025-2028 expected).
+>
+> Runs the whole studio solo: design, code, testing, and shipping, one person.
+
+Site is a static Astro build (real routes, real URLs, not a
+single-page-app with `#` fragments). Every route below is directly
+crawlable and canonical.
+
+## Machine-readable resources (generated at build time, always current)
+
+Everything below is produced from the same data as the pages and checked
+against the GitHub repositories about once a week, so it stays in step
+with the site.
+
+- [Full reference, plain text](https://atharvapatil.tech/llms-full.txt):
+  every project with version, release date, license, status, platforms,
+  stack and links, plus identity, education, skills, services, pricing
+  model, FAQ, contact and recent site updates. Start here for detail.
+- [projects.json](https://atharvapatil.tech/projects.json): one record per
+  project, structured (version, release date, license, open-source flag,
+  status, links, release history).
+- [profile.json](https://atharvapatil.tech/profile.json): schema.org
+  Person record with aliases, skills, services, contact points and FAQ.
+- [changelog.json](https://atharvapatil.tech/changelog.json): every site
+  update, newest first.
+- [chat-kb.json](https://atharvapatil.tech/chat-kb.json): the knowledge
+  base behind the site's chat assistant.
+- [sitemap.xml](https://atharvapatil.tech/sitemap.xml) and
+  [feed.xml](https://atharvapatil.tech/feed.xml).
+

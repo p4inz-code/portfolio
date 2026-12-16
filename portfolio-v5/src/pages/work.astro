@@ -1,39 +1,85 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Section from '../components/layout/Section.astro';
-import WorkDeck from '../components/features/WorkDeck.astro';
-import WorkIndex from '../components/features/WorkIndex.astro';
-import WorkByCategory from '../components/features/WorkByCategory.astro';
-import ProjectConstellation from '../components/features/ProjectConstellation.astro';
-import { FEATURED_PROJECTS, SUPPORTING_PROJECTS } from '../data/projects';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/site/library.css';
+import { PROJECTS, SHELVES } from '../data/projects';
+import { SITE } from '../data/site';
+import { projectFacts } from '../lib/machine-docs.ts';
 
-// Client and event sites aren't part of the "how does my own work connect"
-// story the constellation is telling, same population PRODUCT_COUNT uses.
-const constellationProjects = [...FEATURED_PROJECTS, ...SUPPORTING_PROJECTS].filter(
-  (p) => !p.tags.includes('Client work') && !p.tags.includes('Event site')
-);
+const day = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const own = [...PROJECTS].sort((a, b) => SHELVES.indexOf(a.shelf) - SHELVES.indexOf(b.shelf) || a.order - b.order).map((p) => {
+  const f = projectFacts(p);
+  const url = p.isExternal ? p.href : p.slug === 'painfree-vault' ? '' : `${p.href}/`;
+  const source = f.repository ?? p.links.find((l) => l.href.startsWith('https://github.com/'))?.href ?? '';
+  return {
+    slug: p.slug, name: p.name, shelf: p.shelf as string, status: p.status.label.split(' · ')[0], line: p.tagline,
+    version: f.version && /^v\d/.test(f.version) ? f.version : '', date: f.versionDate ? day(f.versionDate) : '',
+    platforms: p.platforms ?? [], license: p.license ?? '', url, repo: source === url ? '' : source,
+    picture: p.shot ?? '', icon: p.icon ?? '',
+    // only a real capture of the product counts as its design: a banner, or nothing at all, does not
+    real: Boolean(p.shot) && !/banner/.test(p.shot ?? ''),
+  };
+});
+// The 3D work is not made yet, so it stands on its own shelf and says so.
+// The screens and the shelves show the apps that have a design to show. The rest are listed by name underneath.
+const items = own.filter((x) => x.real);
+const rest = own.filter((x) => !x.real);
+const shelves = SHELVES.filter((shelf) => items.some((x) => x.shelf === shelf));
+const states = ['All', 'Ready', 'Beta', 'Building', 'Paused'].filter((s) => s === 'All' || items.some((x) => x.status === s));
 ---
-<BaseLayout title="Selected Work | Atharva Patil" description="Selected case studies: two Linux OSes, an encrypted vault, developer tools. Every project links to a real repository or download." keywords="p4inz projects, painz projects, p4inz portfolio, software portfolio p4inz, p4inz web dev, p4inz app dev, p4inz game dev, p4inz cli dev">
+<SiteLayout page="work" title={`Work | ${SITE.title}`} description="Everything Atharva Patil (p4inz) has made: apps, developer tools, Linux systems, a browser, games, tools for artists and websites, each with its real version and status." keywords="p4inz projects, atharva patil work, Kanvaz, BeamDrop, MINK, Project Ascent, Painz Browser, Outlinedesk, Pursue OS">
+  <script is:inline slot="head">
+    // the curved screens are for wide windows with motion on; everyone else gets the shelf list
+    document.documentElement.dataset.lib = matchMedia('(max-width: 900px)').matches || document.documentElement.getAttribute('data-motion') === 'off' ? 'flat' : '3d';
+  </script>
 
-  <Section
-    wide
-    headingLevel="h1"
-    heading="designed, built, and shipped by one person."
-    headingEmphasis="Every project below:"
-    intro="One operating system on hold after a real release, another close to its public release, an encrypted vault back in development, a reference workspace that ships most weeks, and a platformer you can play now. Every case study links to real code, real screenshots or a live download."
-  >
-    <WorkDeck projects={FEATURED_PROJECTS} />
-  </Section>
+  <div class="lib-head">
+    <h1>Work</h1>
+    <p>Everything I've made, on its shelves.</p>
+    <div class="filters" role="group" aria-label="Show by status" id="filters">
+      {states.map((s) => <button type="button" data-f={s} aria-pressed={s === 'All' ? 'true' : 'false'}>{s} {s === 'All' ? items.length : items.filter((x) => x.status === s).length}</button>)}
+    </div>
+  </div>
 
-  <Section eyebrow="The whole roster" heading="Everything, in one list." intro="The cards above are the big projects. This list has everything, including the smaller tools and older work. Each row opens a case study or the repository.">
-    <WorkIndex projects={[...FEATURED_PROJECTS, ...SUPPORTING_PROJECTS]} />
-  </Section>
+  <div class="lib-run" id="run">
+    <div class="lib-stage" id="stage">
+      <canvas id="lib-gl" aria-hidden="true"></canvas>
+      <canvas id="lib-cloud" aria-hidden="true"></canvas>
+      <nav class="lib-index" aria-label="All projects" id="index"></nav>
+      <div class="lib-cap" id="cap"></div>
+      <div class="lib-room" id="room" hidden></div>
+    </div>
+  </div>
 
-  <Section eyebrow="Same work, sorted differently" heading="By type." intro="Web, app, CLI or OS. A few projects don't fit one of those four and aren't repeated here.">
-    <WorkByCategory projects={[...FEATURED_PROJECTS, ...SUPPORTING_PROJECTS]} />
-  </Section>
+  <div class="shelves" id="shelves">
+    {shelves.map((shelf) => (
+      <section class="shelf">
+        <h2>{shelf}</h2>
+        <ul>
+          {items.filter((x) => x.shelf === shelf).map((x) => (
+            <li data-status={x.status}>
+              <div class="pic" aria-hidden="true"><img src={x.picture} alt="" loading="lazy" decoding="async" /></div>
+              <h3>{x.icon && <img class="appi" src={x.icon} alt="" width="30" height="30" loading="lazy" />}{x.name}</h3>
+              <p>{x.line}</p>
+              <p class="facts"><span class="st" data-s={x.status}><i aria-hidden="true"></i>{x.status}</span>{x.version && <span>{x.version}{x.date && `, ${x.date}`}</span>}{x.platforms.length > 0 && <span>{x.platforms.join(', ')}</span>}{x.license && <span>{x.license}</span>}</p>
+              <div class="go">{x.url && <a class="act" href={x.url}>Open {x.name}</a>}{x.repo && <a class="act" href={x.repo}>Source</a>}</div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
 
-  <Section eyebrow="Same work, one more way" heading="How it connects." intro="Each project is linked to the others it shares something with: a category, a technology, a license. Drag the nodes around.">
-    <ProjectConstellation projects={constellationProjects} />
-  </Section>
-</BaseLayout>
+  <section class="also-made" aria-labelledby="also-h">
+    <h2 id="also-h">Also made</h2>
+    <p>No screens to show for these yet, so they are just listed.</p>
+    <ul>
+      {rest.map((x) => <li>{x.url || x.repo ? <a class="link" href={x.url || x.repo}>{x.name}</a> : <span>{x.name}</span>} <small>{x.status}</small></li>)}
+      <li><a class="link" href="/3d/">3D and VFX</a> <small>Soon</small></li>
+    </ul>
+  </section>
+
+  <script type="application/json" id="library" is:inline set:html={JSON.stringify(items).replace(/</g, '\\u003c')} />
+  <script>
+    import '../scripts/site/library.js';
+  </script>
+</SiteLayout>

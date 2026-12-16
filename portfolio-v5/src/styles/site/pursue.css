@@ -1,0 +1,279 @@
+/* The Pursue OS case study. A case file: paper and ink in light, a graphite board in dark. One red thread is pulled through
+   the core areas as they are pinned to the board. */
+.pu {
+  --pbg: #e6dcc3;
+  --ppaper: #f2ead6;
+  --pline: #b9ad8f;
+  --pink: #1c1a17;
+  --pmute: #5a5242;
+  --pred: #a82a22;
+  background: var(--pbg);
+  color: var(--pink);
+  padding-bottom: 96px;
+  font:
+    0.9375rem/1.72 'Fliege Mono',
+    ui-monospace,
+    monospace;
+}
+:root[data-theme='dark'] .pu {
+  --pbg: #1c1e21;
+  --ppaper: #26292d;
+  --pline: #3a3e44;
+  --pink: #e8e6e1;
+  --pmute: #a9a79f;
+  --pred: #ef6a63;
+}
+.pu * {
+  box-sizing: border-box;
+}
+.pu h1,
+.pu h2,
+.pu h3 {
+  font-family: 'Commune', Impact, 'Arial Narrow', sans-serif;
+  font-weight: 400;
+  margin: 0;
+}
+.pu h2 {
+  max-width: 17ch;
+  font-size: clamp(2.2rem, 4.8vw, 3.8rem);
+  line-height: 0.96;
+}
+.pu b {
+  font-weight: 500;
+}
+.pu :focus-visible {
+  outline: 2px solid var(--pred);
+  outline-offset: 3px;
+}
+.pu-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 var(--side);
+}
+.pu-wrap > section {
+  padding-top: 90px;
+}
+.pu-hero {
+  padding: 64px 0 52px;
+  border-bottom: 1px solid var(--pline);
+}
+.pu h1 {
+  font-size: clamp(4.6rem, 12.5vw, 10.5rem);
+  line-height: 0.84;
+  margin-left: -0.03em;
+}
+.pu-tag {
+  max-width: 34ch;
+  margin: 22px 0 0;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+/* the development notice is a note taped to the folder */
+.pu-note {
+  position: relative;
+  max-width: 66ch;
+  margin: 30px 0 0;
+  padding: 18px 22px 20px;
+  background: var(--ppaper);
+  border: 1px solid var(--pline);
+  border-left: 4px solid var(--pred);
+}
+.pu-note b {
+  color: var(--pred);
+}
+.pu-note::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 28px;
+  width: 64px;
+  height: 18px;
+  background: color-mix(in srgb, var(--pline) 70%, transparent);
+}
+.pu-idea,
+.pu-ai {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 46px;
+}
+.pu-idea p,
+.pu-ai p {
+  max-width: 60ch;
+  margin: 0 0 16px;
+}
+.pu-idea p:first-child,
+.pu-ai p:first-child {
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+.pu-ai em {
+  color: var(--pred);
+  font-style: normal;
+}
+.pu-two {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pu-two li {
+  padding: 14px 18px;
+  background: var(--ppaper);
+  border: 1px solid var(--pline);
+}
+
+/* the board and its thread */
+.pu-board {
+  position: relative;
+  margin-top: 34px;
+  padding: 30px 28px 34px;
+  background: var(--ppaper);
+  border: 1px solid var(--pline);
+}
+.pu-board ul {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pu-board li {
+  position: relative;
+  padding: 18px 16px 12px;
+  font-size: 0.8125rem;
+  background: var(--pbg);
+  border: 1px solid var(--pline);
+}
+.pu-board li i {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  background: var(--pred);
+  border-radius: 50%;
+}
+.pu-thread {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.pu-thread path {
+  fill: none;
+  stroke: var(--pred);
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.pu-board.on .pu-thread path {
+  animation: pu-pull 2200ms cubic-bezier(0.3, 0.6, 0.2, 1) forwards;
+}
+@keyframes pu-pull {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+html[data-motion='off'] .pu-thread path {
+  animation: none;
+  stroke-dashoffset: 0;
+}
+.pu-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 30px;
+  border-top: 1px solid var(--pline);
+  border-left: 1px solid var(--pline);
+}
+.pu-cards article {
+  padding: 22px 18px 24px;
+  background: var(--ppaper);
+  border-right: 1px solid var(--pline);
+  border-bottom: 1px solid var(--pline);
+}
+.pu-cards h3 {
+  margin-bottom: 8px;
+  font-size: 1.55rem;
+  line-height: 1;
+}
+.pu-cards p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--pmute);
+}
+/* the status of the file: a word and a shape for every line, never colour alone */
+.pu-status ul {
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--pline);
+}
+.pu-status li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--pline);
+}
+.pu-status li i {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--pink);
+}
+.pu-status li[data-m='done'] i {
+  background: var(--pink);
+}
+.pu-status li[data-m='doing'] i {
+  background: linear-gradient(135deg, var(--pred) 50%, transparent 50%);
+  border-color: var(--pred);
+}
+.pu-status li[data-m='none'] i {
+  border-style: dashed;
+  border-color: var(--pmute);
+}
+.pu-status li b {
+  font-weight: 400;
+  text-align: right;
+}
+.pu-status li[data-m='doing'] b {
+  color: var(--pred);
+}
+.pu-small {
+  max-width: 76ch;
+  margin: 26px 0 0;
+  font-size: 0.8125rem;
+  color: var(--pmute);
+}
+@media (max-width: 960px) {
+  .pu-idea,
+  .pu-ai {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .pu-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .pu-cards {
+    grid-template-columns: 1fr;
+  }
+  .pu-status li {
+    grid-template-columns: 22px 1fr;
+  }
+  .pu-status li b {
+    grid-column: 2;
+    text-align: left;
+  }
+}

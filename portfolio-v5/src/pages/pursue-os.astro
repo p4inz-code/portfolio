@@ -1,8 +1,11 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import CaseHero from '../components/layout/CaseHero.astro';
-import Section from '../components/layout/Section.astro';
-import RelatedProjects from '../components/features/RelatedProjects.astro';
+/**
+ * Pursue OS case study. A case file: paper and ink in light, a graphite board in dark. The one movement is a red evidence
+ * thread that is pulled through the core areas as they are pinned. The page has no screenshots because there are none yet.
+ */
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/site/pursue.css';
+import { NOTICE, AREAS, STATUS, NOT_ADVICE } from '../data/pursue-case';
 import { PROJECTS } from '../data/projects';
 
 const project = PROJECTS.find((p) => p.slug === 'pursue-os')!;
@@ -26,130 +29,73 @@ const breadcrumbJsonLd = {
     { '@type': 'ListItem', position: 3, name: 'Pursue OS', item: 'https://atharvapatil.tech/pursue-os/' },
   ],
 };
+const mark = (v: string) => (v.startsWith('Complete') || v.startsWith('Passed') ? 'done' : v.startsWith('In progress') ? 'doing' : 'none');
 ---
-<BaseLayout scene="pursue" title="Pursue OS: Investigation Linux OS · Atharva Patil" description="Investigation-focused Linux OS for OSINT and DFIR work: Investigation Terminal, Investigation Browser with Tor. Apache 2.0. V1 core complete, hardware testing underway." keywords="Pursue OS, Pursue OS p4inz, p4inz OSINT tool, investigation Linux OS, painz DFIR tool" extraJsonLd={[softwareJsonLd, breadcrumbJsonLd]}>
-  <CaseHero project={project} />
+<SiteLayout
+  page="work"
+  title="Pursue OS: Investigation Linux OS | Atharva Patil"
+  description="Investigation-focused Linux OS for OSINT and DFIR work: Investigation Terminal, Investigation Browser with Tor. Apache 2.0. V1 core complete, hardware testing underway."
+  keywords="Pursue OS, Pursue OS p4inz, p4inz OSINT tool, investigation Linux OS, painz DFIR tool"
+  extraJsonLd={[softwareJsonLd, breadcrumbJsonLd]}
+>
+  <div class="pu" id="pu">
+    <section class="pu-hero">
+      <div class="pu-wrap">
+        {project.icon && <img class="cs-mark" src={project.icon} alt="" width="72" height="72" decoding="async" />}
+        <h1>Pursue OS</h1>
+        <p class="pu-tag">{project.tagline}</p>
+        <p class="pu-note"><b>Development notice.</b> {NOTICE.replace(/^Development notice\.\s*/, '')}</p>
+      </div>
+    </section>
 
-  <section class="notice-wrap">
-    <div class="wrap">
-      <p class="notice">
-        <strong>Development notice.</strong> PURSUE OS is V1 Beta: core implementation is complete and a candidate ISO has passed automated QEMU boot and live investigation-flow validation. It is not yet production-certified and has no public release download, hardware and manual testing on real devices is the current phase.
-      </p>
+    <div class="pu-wrap">
+      <section class="pu-idea">
+        <h2>One operating system for the investigation workflow.</h2>
+        <div>
+          <p>Instead of assembling a large collection of unrelated tools, PURSUE aims to provide a coherent environment where investigators can research, collect, analyze, connect, preserve, and report information from one system.</p>
+          <p>Two flagship interfaces sit alongside the broader investigation platform:</p>
+          <ul class="pu-two">
+            <li><b>Investigation Terminal</b>, a purpose-built command-line environment for investigators.</li>
+            <li><b>Investigation Browser</b>, secure, configurable browsing and research workflows with integrated Tor capabilities.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="pu-areas">
+        <h2>What it's being designed to support.</h2>
+        <div class="pu-board" id="pu-board">
+          <svg class="pu-thread" id="pu-thread" aria-hidden="true"><path pathLength="1" /></svg>
+          <ul>{AREAS.map((a) => <li><i aria-hidden="true"></i>{a}</li>)}</ul>
+        </div>
+      </section>
+
+      <section class="pu-ai">
+        <h2>The assistant helps. You decide.</h2>
+        <div>
+          <p>AI in PURSUE may help with: <b>organizing information</b>, <b>summarizing investigator-selected material</b>, <b>explaining technical output</b>, <b>assisting terminal workflows</b>, and <b>helping navigate supported tasks</b>.</p>
+          <p>AI must not silently manipulate evidence or replace the investigator's judgment. <em>The source remains the source of truth.</em> AI functionality is optional and configurable.</p>
+        </div>
+      </section>
+
+      <section class="pu-sec">
+        <h2>Privacy and security.</h2>
+        <div class="pu-cards">
+          <article><h3>Privacy-first workflows</h3><p>Sensible defaults that respect investigator autonomy.</p></article>
+          <article><h3>Integrated Tor</h3><p>First-class Tor capabilities across the browser and research tooling.</p></article>
+          <article><h3>Evidence integrity</h3><p>Provenance and traceability built into the case system.</p></article>
+          <article><h3>Minimal telemetry</h3><p>Strong defaults, user-controlled environment. Nothing hidden.</p></article>
+        </div>
+      </section>
+
+      <section class="pu-status">
+        <h2>V1 build complete. Hardware testing underway.</h2>
+        <ul>{STATUS.map(([k, v]) => <li data-m={mark(v)}><i aria-hidden="true"></i><span>{k}</span><b>{v}</b></li>)}</ul>
+        <p class="pu-small">Apache 2.0. Third-party software distributed with future releases may use separate licenses. An independent project created and maintained by <b>P4inz</b>.</p>
+        <p class="pu-small">{NOT_ADVICE}</p>
+      </section>
     </div>
-  </section>
-
-  <Section eyebrow="The idea" heading="One operating system for the investigation workflow.">
-    <div class="body-copy">
-      <p>Instead of assembling a large collection of unrelated tools, PURSUE aims to provide a coherent environment where investigators can research, collect, analyze, connect, preserve, and report information from one system.</p>
-      <p>Two flagship interfaces sit alongside the broader investigation platform:</p>
-      <ul class="dash-list">
-        <li><strong>Investigation Terminal</strong>, a purpose-built command-line environment for investigators.</li>
-        <li><strong>Investigation Browser</strong>, secure, configurable browsing and research workflows with integrated Tor capabilities.</li>
-      </ul>
-    </div>
-  </Section>
-
-  <Section eyebrow="Core areas" heading="What it's being designed to support.">
-    <div class="tag-grid">
-      {['OSINT + intelligence gathering', 'Secure investigation browsing', 'Integrated Tor workflows', 'Investigation-focused terminal', 'Case management', 'Evidence storage + provenance', 'Investigation graphs', 'Timelines + org', 'DFIR workflows', 'GEOINT', 'Infrastructure intelligence', 'CTI workflows', 'Media analysis', 'Reporting + export', 'Modular investigation tools', 'Plugin extensibility', 'Optional local AI'].map((t) => <span class="area-chip">{t}</span>)}
-    </div>
-  </Section>
-
-  <Section eyebrow="AI policy" heading="Assistant, not authority.">
-    <div class="body-copy">
-      <p>AI in PURSUE may help with: <strong>organizing information</strong>, <strong>summarizing investigator-selected material</strong>, <strong>explaining technical output</strong>, <strong>assisting terminal workflows</strong>, and <strong>helping navigate supported tasks</strong>.</p>
-      <p>AI must not silently manipulate evidence or replace the investigator's judgment. <em>The source remains the source of truth.</em> AI functionality is optional and configurable.</p>
-    </div>
-  </Section>
-
-  <Section eyebrow="Privacy + security">
-    <div class="feature-grid">
-      <article class="feature-card"><h3 class="feature-name">Privacy-first workflows</h3><p class="feature-desc">Sensible defaults that respect investigator autonomy.</p></article>
-      <article class="feature-card"><h3 class="feature-name">Integrated Tor</h3><p class="feature-desc">First-class Tor capabilities across the browser and research tooling.</p></article>
-      <article class="feature-card"><h3 class="feature-name">Evidence integrity</h3><p class="feature-desc">Provenance and traceability built into the case system.</p></article>
-      <article class="feature-card"><h3 class="feature-name">Minimal telemetry</h3><p class="feature-desc">Strong defaults, user-controlled environment. Nothing hidden.</p></article>
-    </div>
-  </Section>
-
-  <Section eyebrow="Development status" heading="V1 build complete. Hardware testing underway.">
-    <div class="status-grid">
-      <div class="status-cell"><span class="status-label">Planning</span><span class="status-value">Complete</span></div>
-      <div class="status-cell"><span class="status-label">Repository foundation</span><span class="status-value">Complete</span></div>
-      <div class="status-cell"><span class="status-label">Core implementation</span><span class="status-value">Complete</span></div>
-      <div class="status-cell"><span class="status-label">Automated validation</span><span class="status-value">Passed · QEMU + full test suite</span></div>
-      <div class="status-cell"><span class="status-label">Hardware testing</span><span class="status-value warn">In progress</span></div>
-      <div class="status-cell"><span class="status-label">Public release download</span><span class="status-value">Not available yet</span></div>
-    </div>
-    <p class="body-copy" style="margin-top: var(--sp-6)">
-      Apache 2.0. Third-party software distributed with future releases may use separate licenses.
-      An independent project created and maintained by <strong>P4inz</strong>.
-    </p>
-  </Section>
-
-  <div class="ymyl-note wrap">
-    <p><strong>Not investigation advice.</strong> This page describes an in-progress operating system designed to support OSINT & DFIR and evidence-collection workflows. It is not a substitute for training or professional standards in those fields. Verify capabilities and legal fitness for your jurisdiction against the source repository before relying on any component for real casework.</p>
   </div>
-
-  <RelatedProjects currentSlug="pursue-os" slugs={['painz-browser', 'mission-os', 'kanvaz', 'ascent']} />
-
-  <style>
-    .notice-wrap { padding: 0 0 var(--sp-7); }
-    .notice {
-      max-width: var(--wrap-narrow);
-      padding: var(--sp-4) var(--sp-6);
-      border-left: 3px solid var(--warn);
-      background: color-mix(in oklab, var(--warn) 6%, transparent);
-      border-radius: var(--radius-sm);
-      color: var(--text); font-size: var(--text-sm); line-height: var(--leading-body);
-    }
-    .notice strong { color: var(--warn-text); }
-    .body-copy { max-width: var(--wrap-narrow); color: var(--muted); font-size: var(--text-md); line-height: var(--leading-body); }
-    .body-copy p + p { margin-top: var(--sp-4); }
-    .body-copy strong { color: var(--text); font-weight: 500; }
-    .body-copy em { color: var(--purple-bright); font-style: italic; }
-    .dash-list { list-style: none; margin-top: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-3); }
-    .dash-list li { padding-left: var(--sp-5); position: relative; }
-    .dash-list li::before { content: ''; position: absolute; left: 0; top: 14px; width: 12px; height: 1px; background: var(--purple-bright); }
-    .tag-grid { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-    .area-chip {
-      font-family: var(--font-mono);
-      font-size: var(--text-xxs);
-      letter-spacing: 0.06em;
-      color: var(--text);
-      background: var(--surface-1);
-      border: 1px solid var(--line);
-      padding: var(--sp-2) var(--sp-3);
-      border-radius: var(--radius-sm);
-    }
-    .feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-4); }
-    @media (max-width: 760px) { .feature-grid { grid-template-columns: 1fr; } }
-    .feature-card { padding: var(--sp-6); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-1); }
-    .feature-name { font-family: var(--font-display); font-size: var(--text-md); font-weight: 500; margin-bottom: var(--sp-3); }
-    .feature-desc { color: var(--muted); font-size: var(--text-sm); line-height: var(--leading-body); }
-    .status-grid {
-      display: grid; grid-template-columns: repeat(5, 1fr);
-      gap: 1px; background: var(--line);
-      border: 1px solid var(--line); border-radius: var(--radius-xl);
-      overflow: hidden;
-    }
-    @media (max-width: 900px) { .status-grid { grid-template-columns: 1fr 1fr; } }
-    .status-cell { background: var(--surface-1); padding: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-2); }
-    .status-label { font-family: var(--font-mono); font-size: var(--text-xxs); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--muted-2); }
-    .status-value { font-family: var(--font-display); font-size: var(--text-md); color: var(--text); }
-    .status-value.warn { color: var(--warn-text); }
-    :global(:root[data-theme='light']) .status-value.warn { color: #6B4500; }
-
-    /* v5.16.0 YMYL disclaimer */
-    .ymyl-note {
-      margin: var(--sp-8) auto;
-      max-width: var(--wrap-narrow);
-      padding: var(--sp-4) var(--sp-5);
-      border-left: 3px solid var(--warn);
-      background: color-mix(in oklab, var(--warn) 6%, transparent);
-      color: var(--muted);
-      font-size: var(--text-xs);
-      line-height: var(--leading-body);
-    }
-    .ymyl-note strong { color: var(--warn-text); }
-  </style>
-</BaseLayout>
+  <script>
+    import '../scripts/site/case-pursue.js';
+  </script>
+</SiteLayout>

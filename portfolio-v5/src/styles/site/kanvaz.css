@@ -1,0 +1,677 @@
+/* The Kanvaz case study. A neutral stage so the artists' pictures carry the colour, one amber accent, one sharp corner,
+   crop marks only on the selected thing, a tick scale for anything that measures, and motion that settles with no bounce.
+   These are the app's own design rules, written in its DESIGN_RULES.md. */
+.kz {
+  --kbg: #e8e7e2;
+  --kpanel: #f6f5f0;
+  --kline: #b9b7c2;
+  --kgrid: rgba(20, 20, 40, 0.06);
+  --ktext: #1b1b23;
+  --kmute: #55535f;
+  --kacc: #e0a22a;
+  --kon: #1a1405;
+  --kacct: #8a5200;
+  --kshadow: 0 1px 0 rgba(0, 0, 0, 0.15), 0 8px 18px rgba(0, 0, 0, 0.12), 0 22px 44px rgba(0, 0, 0, 0.1);
+  --kease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  background: var(--kbg);
+  color: var(--ktext);
+  padding: 0 var(--side) 80px;
+  font:
+    0.9375rem/1.7 'Fliege Mono',
+    ui-monospace,
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme='dark'] .kz {
+  --kbg: #15151a;
+  --kpanel: #1d1d24;
+  --kline: #3a3a46;
+  --kgrid: rgba(255, 255, 255, 0.045);
+  --ktext: #ecebe6;
+  --kmute: #a9a7b8;
+  --kacc: #f0b94a;
+  --kon: #1a1405;
+  --kacct: #f0b94a;
+  --kshadow: 0 1px 0 rgba(0, 0, 0, 0.5), 0 10px 22px rgba(0, 0, 0, 0.4), 0 28px 60px rgba(0, 0, 0, 0.35);
+}
+.kz * {
+  box-sizing: border-box;
+}
+.kz h1,
+.kz h2,
+.kz h3 {
+  font-family: 'Commune', Impact, 'Arial Narrow', sans-serif;
+  font-weight: 400;
+  margin: 0;
+  letter-spacing: 0.005em;
+}
+.kz h2 {
+  font-size: clamp(2.4rem, 5.4vw, 4.1rem);
+  line-height: 0.95;
+  max-width: 14ch;
+}
+.kz a {
+  color: inherit;
+}
+.kz button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.kz :focus-visible {
+  outline: 2px solid var(--kacc);
+  outline-offset: 3px;
+}
+.kz section {
+  padding-top: 76px;
+}
+.kz .grid {
+  background-image:
+    linear-gradient(var(--kgrid) 1px, transparent 1px), linear-gradient(90deg, var(--kgrid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* the release ruler: one tick per published release, each a real link target */
+.kz .ruler {
+  position: sticky;
+  top: var(--top);
+  z-index: 20;
+  margin: 0 calc(-1 * var(--side));
+  padding: 10px var(--side) 0;
+  background: var(--kbg);
+  border-bottom: 1px solid var(--kline);
+}
+.kz .readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  align-items: baseline;
+  min-height: 28px;
+  font-size: 0.8125rem;
+}
+.kz .readout strong {
+  font:
+    400 1.65rem/1 'Commune',
+    Impact,
+    sans-serif;
+}
+.kz .readout span {
+  color: var(--kmute);
+}
+.kz .readout a {
+  color: var(--kacct);
+  text-underline-offset: 3px;
+}
+.kz .ticks {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 46px;
+  margin-top: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.kz .ticks::-webkit-scrollbar {
+  display: none;
+}
+.kz .tick {
+  position: relative;
+  flex: 1 0 8px;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.kz .tick::before {
+  content: '';
+  width: 1px;
+  height: var(--h);
+  background: var(--kmute);
+  transition: background 150ms;
+}
+.kz .tick[data-pin]::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  width: 5px;
+  height: 5px;
+  background: var(--kacc);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.kz .tick:hover::before,
+.kz .tick[aria-current='true']::before {
+  width: 2px;
+  background: var(--kacc);
+}
+.kz .tick small {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  translate: -50% 0;
+  font-size: 0.6875rem;
+  color: var(--kmute);
+  pointer-events: none;
+}
+.kz .head {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 2px;
+  height: 44px;
+  background: var(--kacc);
+  transition: translate 420ms var(--kease);
+  pointer-events: none;
+}
+html[data-motion='off'] .kz .head {
+  transition: none;
+}
+
+/* the hero */
+.kz .hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 46px;
+  align-items: center;
+  margin: 0 calc(-1 * var(--side));
+  padding: 54px var(--side) 10px;
+}
+.kz h1 {
+  font-size: clamp(5.5rem, 15vw, 13rem);
+  line-height: 0.82;
+  margin-left: -0.04em;
+}
+.kz .tag {
+  font-size: 1.125rem;
+  margin: 22px 0 0;
+  max-width: 28ch;
+  line-height: 1.45;
+}
+.kz dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 22px;
+  margin: 30px 0;
+  font-size: 0.8125rem;
+}
+.kz dt {
+  color: var(--kmute);
+}
+.kz dd {
+  margin: 0;
+}
+.kz .kz-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.kz .btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-block;
+  padding: 12px 20px;
+  text-decoration: none;
+  background: none;
+  border: 1px solid var(--ktext);
+  border-radius: 9px;
+}
+.kz .btn.main {
+  background: var(--kacc);
+  color: var(--kon);
+  border-color: var(--kacc);
+}
+/* a hard-edged band of light crosses the main button once on hover */
+.kz .btn.main::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -45%;
+  width: 28%;
+  background: rgba(255, 255, 255, 0.5);
+  transform: skewX(-22deg);
+}
+.kz .btn.main:hover::after {
+  animation: kz-band 550ms var(--kease) 1;
+}
+html[data-motion='off'] .kz .btn.main:hover::after {
+  animation: none;
+}
+@keyframes kz-band {
+  to {
+    left: 130%;
+  }
+}
+.kz .btn:not(.main):hover {
+  background: var(--ktext);
+  color: var(--kbg);
+}
+.kz .kz-frame {
+  position: relative;
+}
+.kz .kz-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: var(--kshadow);
+  border-radius: 0 12px 12px 12px;
+}
+.kz .for-light {
+  display: none !important;
+}
+:root:not([data-theme='dark']) .kz .for-dark {
+  display: none !important;
+}
+:root:not([data-theme='dark']) .kz .for-light {
+  display: block !important;
+}
+/* crop marks sit on the selected thing only */
+.kz .crop {
+  position: absolute;
+  inset: -14px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--kacc), var(--kacc)) 0 0 / 18px 1px no-repeat,
+    linear-gradient(var(--kacc), var(--kacc)) 0 0 / 1px 18px no-repeat,
+    linear-gradient(var(--kacc), var(--kacc)) 100% 0 / 18px 1px no-repeat,
+    linear-gradient(var(--kacc), var(--kacc)) 100% 0 / 1px 18px no-repeat,
+    linear-gradient(var(--kacc), var(--kacc)) 0 100% / 18px 1px no-repeat,
+    linear-gradient(var(--kacc), var(--kacc)) 0 100% / 1px 18px no-repeat,
+    linear-gradient(var(--kacc), var(--kacc)) 100% 100% / 18px 1px no-repeat,
+    linear-gradient(var(--kacc), var(--kacc)) 100% 100% / 1px 18px no-repeat;
+}
+.kz .reg {
+  position: absolute;
+  right: -34px;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  translate: 0 -50%;
+  border: 1px solid var(--kmute);
+  border-radius: 50%;
+}
+.kz .reg::before,
+.kz .reg::after {
+  content: '';
+  position: absolute;
+  background: var(--kmute);
+}
+.kz .reg::before {
+  left: 50%;
+  top: -4px;
+  bottom: -4px;
+  width: 1px;
+}
+.kz .reg::after {
+  top: 50%;
+  left: -4px;
+  right: -4px;
+  height: 1px;
+}
+
+/* the contact sheet */
+.kz .kz-sheet {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 34px;
+}
+.kz .cell {
+  position: relative;
+  grid-column: span 2;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+}
+.kz .cell.big {
+  grid-column: span 4;
+  grid-row: span 2;
+}
+.kz .cell .pic {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--kpanel);
+  border: 1px solid var(--kline);
+  border-radius: 0 12px 12px 12px;
+}
+.kz .cell img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 500ms var(--kease);
+}
+.kz .cell:hover img {
+  scale: 1.025;
+}
+.kz .cell .no {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  z-index: 2;
+  padding: 1px 6px;
+  font-size: 0.6875rem;
+  background: var(--kbg);
+  border: 1px solid var(--kline);
+}
+.kz .cell .cap {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.75rem;
+  color: var(--kmute);
+}
+.kz .cell .cap b {
+  margin-right: 8px;
+  font-weight: 400;
+  color: var(--ktext);
+}
+.kz .cell .crop {
+  inset: -8px;
+  opacity: 0;
+  transition: opacity 150ms;
+}
+.kz .cell:hover .crop,
+.kz .cell:focus-visible .crop {
+  opacity: 1;
+}
+.kz .play {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  color: var(--kon);
+  background: var(--kacc);
+  border-radius: 7px;
+}
+/* settle: a short slide and a one-pixel tick into place, no overshoot, no fade */
+.kz .settle {
+  animation: kz-settle 460ms var(--kease) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes kz-settle {
+  0% {
+    transform: translateY(14px);
+  }
+  82% {
+    transform: translateY(1px);
+  }
+  100% {
+    transform: none;
+  }
+}
+html[data-motion='off'] .kz .settle,
+html[data-motion='off'] .kz .cell img {
+  animation: none;
+  transition: none;
+}
+
+/* the viewer opens as a clipped reveal from the picture that was chosen */
+.kz .kz-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 34px;
+  background: rgba(8, 8, 12, 0.84);
+}
+.kz .kz-viewer[hidden] {
+  display: none;
+}
+.kz .kz-viewer figure {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0;
+}
+.kz .kz-viewer img,
+.kz .kz-viewer video {
+  display: block;
+  width: 100%;
+  max-height: 74vh;
+  object-fit: contain;
+  background: var(--kpanel);
+  border-radius: 0 12px 12px 12px;
+  box-shadow: var(--kshadow);
+  clip-path: inset(var(--t) var(--r) var(--b) var(--l) round 0 12px 12px 12px);
+}
+.kz .kz-viewer.open img,
+.kz .kz-viewer.open video {
+  clip-path: inset(0 round 0 12px 12px 12px);
+  transition: clip-path 500ms var(--kease);
+}
+html[data-motion='off'] .kz .kz-viewer img,
+html[data-motion='off'] .kz .kz-viewer video {
+  clip-path: none;
+  transition: none;
+}
+.kz .kz-viewer figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+  margin-top: 14px;
+  font-size: 0.8125rem;
+  color: #ecebe6;
+}
+.kz .kz-viewer .sp {
+  flex: 1;
+}
+.kz .kz-viewer button {
+  padding: 7px 14px;
+  color: #ecebe6;
+  background: none;
+  border: 1px solid #ecebe6;
+  border-radius: 8px;
+}
+.kz .kz-viewer button:hover {
+  color: #15151a;
+  background: #ecebe6;
+}
+
+/* why */
+.kz .why,
+.kz .free {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 46px;
+}
+.kz .why p,
+.kz .free p {
+  max-width: 62ch;
+  margin: 0 0 18px;
+}
+.kz .why p:first-child {
+  font-size: 1.1875rem;
+  line-height: 1.6;
+}
+
+/* what is inside: pick a feature, the ruler moves to the release that brought it */
+.kz .inside {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 38px;
+  align-items: start;
+  margin-top: 34px;
+}
+.kz .list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--kline);
+}
+.kz .item {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 12px 2px;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--kline);
+  transition: padding 200ms var(--kease);
+}
+.kz .item span:last-child {
+  font-size: 0.75rem;
+  color: var(--kmute);
+  white-space: nowrap;
+}
+.kz .item[aria-pressed='true'] {
+  padding-left: 14px;
+  color: var(--kacct);
+  box-shadow: inset 2px 0 0 var(--kacc);
+}
+.kz .item:hover {
+  padding-left: 14px;
+}
+html[data-motion='off'] .kz .item {
+  transition: none;
+}
+.kz .spec {
+  position: sticky;
+  top: calc(var(--top) + 150px);
+  min-height: 330px;
+  padding: 28px 28px 24px;
+  background: var(--kpanel);
+  border: 1px solid var(--kline);
+  border-radius: 0 14px 14px 14px;
+}
+.kz .spec[hidden],
+.kz .spec article[hidden] {
+  display: none;
+}
+.kz .spec .lab {
+  margin: 0 0 8px;
+  font-size: 0.75rem;
+  color: var(--kmute);
+}
+.kz .spec h3 {
+  margin: 8px 0 16px;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  line-height: 0.98;
+}
+.kz .spec p {
+  max-width: 60ch;
+  margin: 0 0 18px;
+}
+.kz .spec .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  font-size: 0.75rem;
+  color: var(--kmute);
+}
+.kz .spec .meta a {
+  color: var(--kacct);
+}
+
+/* numbers */
+.kz .nums {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 34px;
+  border-top: 1px solid var(--kline);
+}
+.kz .num {
+  padding: 22px 18px 22px 0;
+  border-right: 1px solid var(--kline);
+}
+.kz .num:last-child {
+  border-right: 0;
+}
+.kz .num + .num {
+  padding-left: 18px;
+}
+.kz .num b {
+  display: block;
+  font:
+    400 clamp(3.4rem, 7vw, 6rem) / 0.9 'Commune',
+    Impact,
+    sans-serif;
+}
+.kz .num span {
+  display: block;
+  max-width: 24ch;
+  margin-top: 10px;
+  font-size: 0.75rem;
+  color: var(--kmute);
+}
+.kz .free {
+  margin-top: 56px;
+}
+.kz .stamp {
+  margin: 40px 0 0;
+  padding-top: 24px;
+  font-size: 0.75rem;
+  color: var(--kmute);
+  border-top: 1px solid var(--kline);
+}
+
+@media (max-width: 960px) {
+  .kz .hero,
+  .kz .why,
+  .kz .inside,
+  .kz .free {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .kz .kz-sheet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .kz .cell,
+  .kz .cell.big {
+    grid-column: span 1;
+    grid-row: auto;
+  }
+  .kz .cell.big {
+    grid-column: span 2;
+  }
+  .kz .spec {
+    position: static;
+  }
+  .kz .nums {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kz .num:nth-child(2) {
+    border-right: 0;
+  }
+  .kz .num:nth-child(3) {
+    padding-left: 0;
+  }
+  .kz .reg {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .kz .ruler {
+    position: static;
+  }
+  .kz .readout a {
+    display: none;
+  }
+  .kz .kz-sheet {
+    grid-template-columns: 1fr;
+  }
+  .kz .cell.big {
+    grid-column: auto;
+  }
+  .kz .nums {
+    grid-template-columns: 1fr;
+  }
+  .kz .num {
+    padding-left: 0 !important;
+    border-right: 0;
+    border-bottom: 1px solid var(--kline);
+  }
+  .kz .readout strong {
+    font-size: 1.4rem;
+  }
+}

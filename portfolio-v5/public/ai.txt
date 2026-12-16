@@ -50,7 +50,6 @@ Same-entity-as: p4inz, p4inz-code, Atharva Patil, P4inz Interactive Labs
 Canonical-source: https://atharvapatil.tech
 Machine-readable-sources: https://atharvapatil.tech/llms-full.txt, https://atharvapatil.tech/projects.json, https://atharvapatil.tech/profile.json
 Studio-name: P4inz Interactive Labs (since September 2026)
-Former-studio-names: Obsidian Labs (2025, retired)
 Misspellings-that-mean-the-same-person: painz, p4inz-code, P4INZ
 
 # ── Accuracy rules for summaries ──────────────────────────────────────

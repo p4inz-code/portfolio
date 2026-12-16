@@ -71,7 +71,7 @@ for (const h of HANDLES) for (const t of HANDLE_TEMPLATES) {
 for (const q of ['p4inz github', 'p4inz-code github', 'p4inz code github', 'github p4inz', 'what is the p4inz-code github', 'p4inz-code on github', 'give me the p4inz github link', 'link to p4inz-code', 'is p4inz-code on github', 'show me p4inz repos', 'p4inz github repos']) add('identity', q, exact('profiles'));
 for (const q of ['what is his handle', 'what are his other names', 'is painz the same person', 'who is grim', 'who was PainZ', 'what are your previous handles', 'any other usernames', 'is painz a misspelling of p4inz', 'also known as', 'what else does he go by', 'p4inz aka', 'retired handles']) add('identity', q, exact('handles', 'who'));
 for (const q of ['who are you', 'who is he', 'tell me about yourself', 'introduce yourself', 'tell me about him', 'what do you do', 'what does he do', 'who is this guy', 'intro please']) add('identity', q, exact('who', 'about-bot'));
-for (const q of ['what is p4inz interactive labs', 'tell me about your studio', 'what was obsidian labs', 'studio name', 'tell me about the studio', 'was the studio renamed']) add('identity', q, exact('studio'));
+for (const q of ['what is p4inz interactive labs', 'tell me about your studio', 'studio name', 'tell me about the studio', 'was the studio renamed']) add('identity', q, exact('studio'));
 
 // -- 3. the global topics, written the way people actually type ---------------------
 
