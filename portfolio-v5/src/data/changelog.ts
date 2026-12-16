@@ -20,6 +20,12 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v6.1.2',
+    kind: 'released',
+    summary: 'Support is easier to read on phones and tablets.',
+    body: ['The pieces drifting behind the Support page are fainter on narrower screens, so they no longer compete with the text.'],
+  },
+  {
     version: 'v6.1.1',
     kind: 'released',
     summary: 'The Work page moves slower and smoother, and a browser button that showed on the Kanvaz page is gone.',

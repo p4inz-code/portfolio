@@ -111,7 +111,7 @@ function start() {
     gl.uniform3fv(u.a, hex(dark ? '#4b22a0' : '#6a3fd0'));
     gl.uniform3fv(u.b, hex(css.getPropertyValue('--accent').trim() || '#552f9f'));
     gl.uniform3fv(u.edge, hex('#fff8e6'));
-    gl.uniform1f(u.fade, (dark ? 0.82 : 0.5) * (innerWidth < 700 ? 0.55 : 1)); // fainter where text covers the whole width
+    gl.uniform1f(u.fade, (dark ? 0.82 : 0.5) * (innerWidth < 1100 ? 0.42 : 1)); // fainter on phones and tablets, where text covers the whole width
   };
   const size = () => {
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -155,6 +155,7 @@ function start() {
   wake();
   addEventListener('resize', () => {
     size();
+    colours();
     wake();
   });
   addEventListener('scroll', wake, { passive: true });
