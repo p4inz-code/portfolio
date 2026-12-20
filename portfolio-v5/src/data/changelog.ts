@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v6.6.0',
+    kind: 'released',
+    summary: 'The main page after the word is rebuilt as worlds, the pointer opens a gap in the letters like it does in the disc, and the Support bill has its tip line.',
+    body: [
+      'After the P4INZ word, each project has its own world: a flat drawing made for it, a card that turns into view from a different side each time, and a short hold so you can read it before it moves on.',
+      'The last card is a board of the rest of the site. Every card on it shows something true: the Work icons, the real portrait with its first line, the release ticks, the real address, three product pictures. Work leads, and the lines say what each page is for.',
+      'Pointing at the letters now opens a small gap with a ragged edge, the way the pointer pushes the disc apart. The row tearing and the colour fringe are gone, and so are the loose specks that hung in the air.',
+      'On the Support page the bill ends with an amount due of 0.00 and a tip line with a dollar filled in, with a button to the ways to send it.',
+    ],
+  },
+  {
     version: 'v6.5.1',
     kind: 'released',
     summary: 'A feedback form for the site, and fresh BeamDrop screens. Nothing else changed.',

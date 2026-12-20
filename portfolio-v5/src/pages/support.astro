@@ -35,7 +35,9 @@ const day = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB'
         </tfoot>
       </table>
       <p class="bill-foot">Ads: none. Accounts: none. Subscription: none.<br />Releases counted on GitHub, {day(CHECKED_AT)}.</p>
-      <p class="bill-tip">Tip line: _______</p>
+      <p class="bill-due"><span>Amount due</span><b>0.00</b></p>
+      <p class="bill-tip"><span>Tip, if it helped</span><i aria-hidden="true"></i><b>$1</b></p>
+      <p class="bill-pay"><a class="act" href="#give">Send the tip</a></p>
     </div>
   </div>
 

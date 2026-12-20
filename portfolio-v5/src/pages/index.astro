@@ -1,12 +1,28 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../styles/site/home.css';
+import '../styles/site/p2.css';
 import { PROJECTS } from '../data/projects';
-import { SITE } from '../data/site';
+import { SITE, CONTACT } from '../data/site';
+import history from '../data/release-history.json';
 
 // The owner's five for the main page, in the order of the walkthrough in scripts/site/home.js.
 const notes: Record<string, string> = { 'painz-browser': 'Prototype capture, not a built browser.' };
 const five = ['kanvaz', 'beamdrop', 'mink', 'ascent', 'painz-browser'].map((slug) => PROJECTS.find((p) => p.slug === slug)!);
+// What the closing board shows: only things that are true today, read at build time.
+const kanvazReleases = (history as any).projects.kanvaz.releases.slice(-100) as string[][];
+const perDay: Record<string, number> = {};
+kanvazReleases.forEach((r) => (perDay[r[0]] = (perDay[r[0]] || 0) + 1));
+const boardData = {
+  icons: PROJECTS.filter((p) => p.icon && p.status.label !== 'Paused').slice(0, 6).map((p) => p.icon),
+  portrait: '/assets/about/atharva-portrait.webp',
+  note: 'I thought I would have to pick between software and 3D.',
+  shots: five.slice(0, 3).map((p) => p.shot),
+  ticks: kanvazReleases.map((r) => Math.min(100, 28 + perDay[r[0]] * 18)),
+  releases: kanvazReleases.length,
+  version: SITE.currentVersion,
+  email: CONTACT.email,
+};
 const href = (p: (typeof five)[number]) => (p.isExternal ? p.href : `${p.href}/`);
 ---
 <SiteLayout home page="home" title={`${SITE.title}: Software · 3D · VFX · P4inz`} keywords="Atharva Patil, p4inz, P4INZ, painz, p4inz web dev, p4inz app dev, p4inz cli dev, p4inz game dev, P4inz Interactive Labs">
@@ -48,12 +64,15 @@ const href = (p: (typeof five)[number]) => (p.isExternal ? p.href : `${p.href}/`
     <p class="all"><a class="act" href="/work/">All the work</a></p>
   </nav>
 
-  <div id="label" class="label">
-    <span id="labelN" aria-hidden="true">01 / 05</span><strong id="labelName" aria-hidden="true">Kanvaz</strong>
-    <p id="labelTag" aria-hidden="true"></p>
-    <ul id="labelFacts" aria-hidden="true"></ul>
-    <em id="labelSub" aria-hidden="true">Real capture, dark theme</em>
-    <a id="labelGo" href="/kanvaz/">Open Kanvaz</a>
+  <div id="p2" class="p2" aria-label="Selected work">
+    <canvas id="p2bg" aria-hidden="true"></canvas>
+    <div id="p2card" class="p2card">
+      <div class="frame" aria-hidden="true"></div>
+      <nav id="p2board" class="board" aria-label="The rest of the site"></nav>
+      <script type="application/json" id="p2data" set:html={JSON.stringify(boardData)} />
+    </div>
+    <canvas id="p2fg" aria-hidden="true"></canvas>
+    <div id="p2ui" class="p2ui"></div>
   </div>
 
   <script>

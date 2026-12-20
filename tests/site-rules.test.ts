@@ -152,6 +152,19 @@ test('the portfolio standards state the line this site is built on, and the shar
   assert.doesNotMatch(rules, /## 18\. Cinematic|## 19\. Interactive: everything answers|## 20\. Creative and unique|## 21\. Effects have a reason/);
 });
 
+test('the main page after the word (P2) keeps its holds, its stills and its flat look', () => {
+  const home = read('src/scripts/site/home.js'),
+    p2 = read('src/scripts/site/p2.js'),
+    css = read('src/styles/site/p2.css');
+  assert.match(home, /STOP = (2[4-9]\d|3\d\d)/, 'each project needs a long stretch of scroll');
+  assert.match(home, /f < 0\.22 \? 0 : f > 0\.78 \? 1/, 'the plateau around each stop');
+  assert.match(p2, /dwell = 0\.(6|7|8|9)\d*/, 'the card stays about a second once it arrives');
+  assert.doesNotMatch(p2 + home.slice(home.indexOf('const CH = [')), /\.(mp4|webm|gif)\b/, 'stills only');
+  assert.doesNotMatch(css, /blur\(|gradient|box-shadow:[^;]*\b[1-9]\d*px [1-9]\d*px [1-9]\d*px/, 'no blur, gradients or soft shadows');
+  assert.doesNotMatch(p2, /\bspin|\bring\b/i, 'no spinning rings: the solid parts are real objects');
+  assert.match(read('src/scripts/site/mini3d.js'), /MESH = \{/, 'wire and solid objects are built from real meshes');
+});
+
 test('the other pages use the motion graphics kit, and it stays straight edged', () => {
   const mg = read('src/scripts/site/mg.js'),
     css = read('src/styles/site/site.css');

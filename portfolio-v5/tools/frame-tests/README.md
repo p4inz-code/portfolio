@@ -1,0 +1,15 @@
+# Frame by frame tests (rule 17)
+
+Each file starts its own local server for `dist/`, drives headless Edge and prints numbers. Run from a folder you can
+write to, with Windows-style paths:
+
+    node tools/frame-tests/work-steps.mjs <dist> <empty.json containing []> <out folder>
+    node tools/frame-tests/main-steps.mjs <dist> <empty.json> <out folder>
+    node tools/frame-tests/speed-matrix.mjs <dist> <out folder> --devices phone,tablet,laptop,fhd,qhd,4k --pages /,/work/
+
+- `work-steps`: the Work page. Needs `/work/?debug`, which records the position of every frame. Reports peak speed,
+  first speed, overshoot, jerk and how many screens a flick moves.
+- `main-steps`: the main page camera, the same numbers, plus how long it keeps moving after you stop.
+- `speed-matrix`: frame times while scrolling, at six device sizes.
+
+Pass marks: no overshoot, a first-frame speed near zero, jerk in the tens, no frame over 50 ms, 60 fps.

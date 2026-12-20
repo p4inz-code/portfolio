@@ -184,7 +184,7 @@ body[data-page='home'] {
   background-size: 96px 96px;
 }
 :root[data-home='3d'] main.home {
-  height: 2600vh; /* the title sequence, a long dive, then about four screens of scroll for each project */
+  height: 2320vh; /* the word, then a lead in and a stop for each project and the closing board, see PAGE in home.js */
 }
 :root[data-home='3d'] .top {
   background: transparent;

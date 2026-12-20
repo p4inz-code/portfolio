@@ -109,13 +109,44 @@
   color: var(--muted);
   font-size: 0.75rem;
 }
+.bill-due,
 .bill-tip {
-  margin-top: 16px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 14px;
+}
+.bill-due {
+  font-weight: 700;
+  font-size: 1.0625rem;
+}
+.bill-due span,
+.bill-tip span {
+  flex: none;
+}
+.bill-due b {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.bill-tip {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.bill-tip i {
+  flex: 1;
+  min-width: 24px;
+  border-bottom: 2px dotted var(--faint);
+}
+.bill-tip b {
   font:
     400 2rem/1 'Commune',
     Impact,
     sans-serif;
   color: var(--accent);
+  border-bottom: 3px solid var(--accent);
+}
+.bill-pay {
+  margin-top: 16px;
 }
 
 .give {

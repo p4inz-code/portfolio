@@ -1,0 +1,505 @@
+/* P2, the projects after the word. Everything here is flat colour, hard edges and a few solid 3D parts (rules 2 and 21). */
+.p2 {
+  display: none;
+}
+:root[data-home='3d'] .p2[data-on] {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout paint;
+}
+.p2 canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#p2fg {
+  z-index: 3;
+}
+#p2bg {
+  z-index: 1;
+}
+.p2card {
+  position: absolute;
+  z-index: 2;
+  left: var(--cl, 0);
+  top: var(--ct, 0);
+  width: var(--cw, 320px);
+  height: var(--ch, 200px);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.p2card .frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--fill, #000);
+  box-shadow: var(--sh, 12px) var(--sh, 12px) 0 var(--a, currentColor);
+}
+.p2card .frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+/* captions */
+.p2ui {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.p2cap {
+  position: absolute;
+  left: var(--capx);
+  top: var(--capy);
+  width: var(--capw);
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  color: var(--text);
+  will-change: opacity;
+}
+.p2[data-wide='true'] .p2cap {
+  translate: 0 -50%;
+}
+.p2cap .mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.p2cap .mask > * {
+  display: block;
+  will-change: transform;
+}
+.p2cap .n {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.p2cap h2 {
+  margin: 0;
+  font:
+    400 clamp(2.1rem, 4.6vw, 4.4rem) / 0.95 'Commune',
+    Impact,
+    sans-serif;
+  letter-spacing: -0.01em;
+}
+.p2cap .tag {
+  margin: 0;
+  max-width: 30ch;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  line-height: 1.35;
+}
+.p2cap ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.p2cap em {
+  font-style: normal;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.p2cap a {
+  pointer-events: auto;
+  margin-top: 6px;
+}
+.p2[data-short='true'] .p2cap ul,
+.p2[data-short='true'] .p2cap em {
+  display: none;
+}
+.p2[data-short='true'] .p2cap {
+  gap: 6px;
+}
+/* the closing board: the rest of the site, as a graph of cards with their pictures, like the Kanvaz board */
+.board {
+  position: absolute;
+  inset: 0;
+  display: none;
+  color: #f9f2d8;
+  pointer-events: none;
+}
+.p2card[data-end='true'] .board {
+  display: block;
+}
+.board h3 {
+  position: absolute;
+  left: 3.6%;
+  top: 3.2%;
+  margin: 0;
+  font:
+    400 clamp(1rem, 2vw, 1.8rem) / 1 'Commune',
+    Impact,
+    sans-serif;
+}
+.board .links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.board .links path {
+  fill: none;
+  stroke: rgba(249, 242, 216, 0.7);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.board .t {
+  position: absolute;
+  display: block;
+  min-height: 44px;
+  overflow: hidden;
+  background: #f9f2d8;
+  color: #180d32;
+  text-decoration: none;
+  pointer-events: auto;
+  box-shadow: 4px 4px 0 #552f9f;
+}
+.board .t .th {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.6;
+  background: #efe6c4;
+}
+.board .t .th svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.board .t b {
+  display: block;
+  padding: 6px 8px 0;
+  font:
+    400 clamp(0.8rem, 1.35vw, 1.2rem) / 1.1 'Commune',
+    Impact,
+    sans-serif;
+}
+.board .t span {
+  display: block;
+  padding: 2px 8px 7px;
+  font-size: clamp(0.62rem, 0.8vw, 0.75rem);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.85;
+}
+.board .t:focus-visible {
+  outline: 3px solid #f7e785;
+  outline-offset: 2px;
+}
+.board[data-shape='tall'] .t span {
+  display: none;
+}
+.board[data-shape='tall'] .t b {
+  padding-bottom: 7px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .board .t {
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .board .t:hover {
+    background: #552f9f;
+    color: #f9f2d8;
+    box-shadow: 6px 6px 0 #f7e785;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p2cap .mask > *,
+  .p2cap {
+    will-change: auto;
+  }
+}
+
+/* the closing board is a thing with depth: the cards stand off it at different heights and have an edge */
+.p2card,
+.p2card .board {
+  transform-style: preserve-3d;
+}
+.board .t {
+  box-shadow:
+    1px 1px 0 #d9cfae,
+    2px 2px 0 #cfc4a0,
+    3px 3px 0 #c4b992,
+    5px 5px 0 #552f9f;
+}
+.board .links .pk {
+  fill: #fbcb2f;
+}
+@keyframes th-bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes th-pulse {
+  50% {
+    transform: scaleY(0.6);
+  }
+}
+@keyframes th-step {
+  50% {
+    opacity: 0.3;
+  }
+}
+/* the pictures on the cards are made of the real thing, one for each page */
+.board .t .th {
+  position: relative;
+  overflow: hidden;
+  container-type: size;
+}
+.board[data-shape='tall'] .t .th {
+  aspect-ratio: 2.2;
+}
+.board .t .th > div {
+  position: absolute;
+  inset: 0;
+}
+.board .t .th em {
+  font-style: normal;
+  font:
+    400 clamp(0.5rem, 0.72vw, 0.68rem) / 1.2 'Fliege Mono',
+    monospace;
+  color: #180d32;
+}
+.board .t.hub b {
+  font-size: clamp(1.05rem, 1.9vw, 1.7rem);
+}
+.board .t.hub {
+  box-shadow:
+    1px 1px 0 #d9cfae,
+    2px 2px 0 #cfc4a0,
+    3px 3px 0 #c4b992,
+    6px 6px 0 #fbcb2f;
+}
+.board .lab {
+  position: absolute;
+  transform: translate(-50%, -50%) translateZ(60px);
+  padding: 3px 6px;
+  border: 1px solid #180d32;
+  background: #f9f2d8;
+  color: #180d32;
+  font:
+    400 clamp(0.55rem, 0.75vw, 0.7rem) / 1 'Fliege Mono',
+    monospace;
+  text-decoration: none;
+  opacity: 0;
+  pointer-events: none;
+}
+/* Work: the word as a dot matrix, with the real project icons on a three by two grid round it */
+.wk {
+  display: grid;
+  place-items: center;
+}
+.board .t .wk svg {
+  width: 56%;
+  height: auto;
+  fill: #180d32;
+}
+.wk img {
+  position: absolute;
+  left: var(--x);
+  width: 14cqw;
+  height: auto;
+  margin-left: -7cqw;
+  animation: th-bob 3.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.6s);
+}
+.wk img:nth-child(3n + 1) {
+  --x: 20%;
+}
+.wk img:nth-child(3n + 2) {
+  --x: 50%;
+}
+.wk img:nth-child(3n) {
+  --x: 80%;
+}
+.wk img:nth-child(-n + 3) {
+  top: 4cqw;
+}
+.wk img:nth-child(n + 4) {
+  bottom: 4cqw;
+}
+/* About: the real portrait on its note, pinned to the real first line */
+.ab {
+  display: flex;
+  align-items: center;
+  gap: 6%;
+  padding: 0 6%;
+}
+.ab img {
+  flex: none;
+  width: 34%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 2px solid #180d32;
+  background: #f9f2d8;
+  transform: rotate(-5deg);
+  box-shadow: 2px 2px 0 #552f9f;
+}
+.ab p {
+  flex: 1;
+  margin: 0;
+  padding: 6px 7px;
+  border: 2px solid #180d32;
+  background: #f9f2d8;
+  font:
+    400 clamp(0.5rem, 0.72vw, 0.68rem) / 1.3 'Fliege Mono',
+    monospace;
+  transform: rotate(3deg);
+}
+/* Services: three real project pictures on plates */
+.fan img {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 40%;
+  aspect-ratio: 0.8;
+  object-fit: cover;
+  object-position: top left;
+  border: 2px solid #180d32;
+  background: #f9f2d8;
+  transform: translate(-50%, -46%) rotate(var(--r));
+  transform-origin: 50% 130%;
+}
+/* Status: a tick for each real Kanvaz release, newest on the right */
+.tk {
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  padding: 10% 6% 24%;
+}
+.tk i {
+  flex: 1;
+  border-right: 1px solid #efe6c4;
+  background: #552f9f;
+  transform-origin: 50% 100%;
+  animation: th-pulse 2.6s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+.tk em {
+  position: absolute;
+  left: 6%;
+  bottom: 8%;
+}
+/* Contact: the real address, and the form's five cell ruler with its own words */
+.rl {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3cqw;
+  padding: 0 8cqw;
+  font:
+    400 4.4cqw / 1.2 'Fliege Mono',
+    monospace;
+  color: #180d32;
+}
+.rl small {
+  font-size: 3.6cqw;
+  color: #552f9f;
+}
+.board .t .rl b {
+  padding: 0;
+  font:
+    400 4.8cqw / 1.2 'Fliege Mono',
+    monospace;
+  overflow-wrap: anywhere;
+}
+.board .t .rl .cells {
+  display: grid;
+  padding: 0;
+  opacity: 1;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2cqw;
+}
+.board .t .rl .cells i {
+  height: 5cqw;
+  border: 1px solid #180d32;
+  transition: background-color 0.15s steps(2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .board .t:hover .rl .cells i {
+    background-color: #552f9f;
+  }
+  .board .t:hover .rl .cells i:nth-child(2) {
+    transition-delay: 0.08s;
+  }
+  .board .t:hover .rl .cells i:nth-child(3) {
+    transition-delay: 0.16s;
+  }
+  .board .t:hover .rl .cells i:nth-child(4) {
+    transition-delay: 0.24s;
+  }
+  .board .t:hover .rl .cells i:nth-child(5) {
+    transition-delay: 0.32s;
+  }
+}
+/* 3D and VFX: the page's own solid numeral, and the truth that the renders are still to come */
+.d3 {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+}
+.board .t .d3 b {
+  padding: 0;
+  font:
+    400 38cqw / 1 'Commune',
+    Impact,
+    sans-serif;
+  color: #b9a8e0;
+  text-shadow:
+    1px 1px 0 #552f9f,
+    2px 2px 0 #552f9f,
+    3px 3px 0 #552f9f,
+    4px 4px 0 #552f9f,
+    5px 5px 0 #552f9f;
+}
+html[data-motion='off'] .board .t .th * {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .board .t .th * {
+    animation: none !important;
+  }
+}
+/* the upright board has smaller cards: smaller icons and lettering so nothing crowds or wraps */
+.board[data-shape='tall'] .ab p {
+  padding: 4px;
+  font-size: 0.5rem;
+}
+.board[data-shape='tall'] .wk img {
+  width: 11cqw;
+  margin-left: -5.5cqw;
+}
+.board[data-shape='tall'] .wk img:nth-child(-n + 3) {
+  top: 2cqw;
+}
+.board[data-shape='tall'] .wk img:nth-child(n + 4) {
+  bottom: 2cqw;
+}
+.board[data-shape='tall'] .t .wk svg {
+  width: 48%;
+}
+.board[data-shape='tall'] .rl {
+  gap: 2cqw;
+}
+.board[data-shape='tall'] .t .rl b {
+  font-size: 4.3cqw;
+}

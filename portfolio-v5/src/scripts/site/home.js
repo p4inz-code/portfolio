@@ -2,6 +2,7 @@
    scroll walkthrough past five curved screens. Each chapter has its own palette. Raw WebGL, no libraries.
    Phones, upright tablets and machines without WebGL keep the plain page underneath. */
 import { GLYPHS, UNITS } from './word-glyphs.js';
+import { createP2 } from './p2.js';
 
 (() => {
   'use strict';
@@ -122,7 +123,7 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
       },
     },
   ];
-  const NARROW = matchMedia('(max-width: 700px), (max-width: 900px) and (orientation: portrait)');
+  const NARROW = matchMedia('(max-width: 700px)');
   const root = document.documentElement,
     body = document.body;
   const $ = (s) => document.querySelector(s);
@@ -182,25 +183,28 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
   const S0 = (n) => 0.36 + n * GAP; // scroll position where chapter n is centred
   /* The page scroll has one extra act: between ACT0 and ACT1 the camera waits while the disc leaves and the word
      turns into a solid object. camS maps page scroll to the camera's path; pageS maps back. */
-  const PAGE = 2600, // the page is this many screens of scroll, in percent: 55 for the hero, 600 in all for the word, 820 with the dive
+  /* The page is PAGE screens of scroll, in percent. P1 is the first 600: the hero and the word, at the pace it always had.
+     P2 is the rest: a lead in where the first world grows out over the word (LEAD), then STOP for every project and
+     one more for the closing board, then a last rest. Inside a stop the card holds still for almost half of it. */
+  const LEAD = 160,
+    STOP = 280,
+    LAST = 160,
+    PAGE = 600 + LEAD + STOP * 5 + LAST,
     ACT0 = 55 / PAGE,
     ACT1 = 600 / PAGE,
-    ACT2 = 820 / PAGE,
-    S2 = 0.34; // after the word the camera dives through the disc to the first screen, over its own stretch of scroll
-  const camS = (p) =>
-    p < ACT0
-      ? (p / ACT0) * 0.1
-      : p < ACT1
-        ? 0.1
-        : p < ACT2
-          ? 0.1 + ((p - ACT1) / (ACT2 - ACT1)) * (S2 - 0.1)
-          : S2 + ((p - ACT2) / (1 - ACT2)) * (1 - S2);
-  const pageS = (s) =>
-    s <= 0.1
-      ? (s / 0.1) * ACT0
-      : s <= S2
-        ? ACT1 + ((s - 0.1) / (S2 - 0.1)) * (ACT2 - ACT1)
-        : ACT2 + ((s - S2) / (1 - S2)) * (1 - ACT2);
+    CAP = (0.0806 * 2600) / PAGE; // the word reveal keeps its original speed, whatever the page length
+  const camS = (p) => (p < ACT0 ? (p / ACT0) * 0.1 : 0.1);
+  // the page position (0 to 1) to the P2 position: -0.7 over the word, 0 to 5 for the stops
+  const p2At = (p) => {
+    const v = p * PAGE - 600;
+    if (v <= 0) return -0.7;
+    if (v < LEAD) return -0.7 + 0.7 * (v / LEAD);
+    const w = Math.min(5, (v - LEAD) / STOP),
+      i = Math.min(4, Math.floor(w)),
+      f = w - i;
+    return w >= 5 ? 5 : i + (f < 0.22 ? 0 : f > 0.78 ? 1 : sm((f - 0.22) / 0.56));
+  };
+  const stopP = (i) => (600 + LEAD + STOP * i) / PAGE;
 
   /* ------------------------------------------------------------ colour helpers */
   const hexTo = (h) => [
@@ -230,19 +234,22 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
   function palettes() {
     HERO = palVec(P[state.pal]);
     PV = CH.map((c) => palVec(P.find((p) => p.id === c.pal)));
+    PV.push(palVec({ light: P[0].light, dark: P[0].light })); // the closing board is paper in both themes
   }
+  const hexPal = (i) => (i >= CH.length ? P[0].light : P.find((p) => p.id === CH[i].pal)[state.theme]);
 
   /* ------------------------------------------------------------ the project list */
   const links = [...document.querySelectorAll('#railList a')];
   function applyPalette() {
     palettes();
+    if (p2) p2.refresh(p2Images());
   }
   links.forEach((a, i) =>
     a.addEventListener('click', (e) => {
       // in the walkthrough the first press flies to the project, the second opens it
       if (!ready || e.ctrlKey || e.metaKey || e.shiftKey || a.getAttribute('aria-current') === 'true') return;
       e.preventDefault();
-      scrollTo({ top: pageS(S0(i) + 0.012) * scrollMax(), behavior: state.reduce ? 'auto' : 'smooth' });
+      settleTo(stopP(i) * scrollMax());
     }),
   );
 
@@ -310,6 +317,7 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
       : null;
   let hasGL = !!gl,
     ready = false,
+    p2 = null,
     pp,
     sp,
     U = {},
@@ -992,7 +1000,7 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
   // The letters are painted steel: a greyed purple, a little metallic and a little rough, with a fine brushed grain. They
   // reflect a dark hall with one projector beam in it, and the beam travels across them as the page scrolls.
   const WFS = `precision highp float; uniform vec3 u_face; uniform vec3 u_side; uniform float u_alpha; uniform float u_rim; uniform float u_front;
-    uniform float u_sweep; uniform vec3 u_eye;
+    uniform float u_sweep; uniform vec3 u_eye; uniform vec2 u_mouse; uniform vec2 u_res; uniform float u_hole;
     varying vec3 v_n; varying float v_z; varying float v_y; varying float v_w; varying float v_hit; varying vec3 v_p; varying vec3 v_world;
     float hh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hh(i), hh(i + vec2(1.0, 0.0)), f.x), mix(hh(i + vec2(0.0, 1.0)), hh(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -1005,6 +1013,12 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
       return c;
     }
     void main() {
+      // the pointer acts on the letters as it does on the disc: a small gap opens right under it, with a ragged edge of
+      // loose specks, because each speck of the edge goes at its own distance
+      if (u_hole > 0.0) {
+        vec2 dd = (gl_FragCoord.xy / u_res - (u_mouse * 0.5 + 0.5)) * vec2(u_res.x / u_res.y, 1.0);
+        if (length(dd) < u_hole * (0.45 + 0.6 * hh(floor(gl_FragCoord.xy / 3.0)))) discard;
+      }
       vec3 N = normalize(v_n);
       float grain = vn(vec2(v_p.x * 3.0, v_p.y * 240.0)) - 0.5, peel = vn(v_p.xy * 13.0) - 0.5, fine = vn(v_p.xy * 95.0) - 0.5;
       N = normalize(N + vec3(grain * 0.055 + peel * 0.035, fine * 0.04 + peel * 0.03, 0.0));
@@ -1066,6 +1080,9 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
       'u_front',
       'u_sweep',
       'u_eye',
+      'u_mouse',
+      'u_res',
+      'u_hole',
     ]);
     spk = link(MOTE_VS, MOTE_FS);
     SU = uni(spk, ['u_vp', 'u_model', 'u_time', 'u_px', 'u_alpha', 'u_c1', 'u_c2']);
@@ -1302,8 +1319,15 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
       return i;
     });
     gl.uniformMatrix4fv(WU.u_vp, false, mvp);
-    gl.uniform1f(WU.u_sweep, state.reduce ? 0.35 : clamp01(act * 0.9 + 0.04));
+    // while it waits, the beam drifts slowly to and fro across the letters, like the light in a film's opening
+    const idle = state.reduce
+      ? 0
+      : (0.5 + 0.5 * Math.sin(performance.now() / 5200)) * 0.22 * (1 - sm(clamp01(act / 0.12)));
+    gl.uniform1f(WU.u_sweep, state.reduce ? 0.35 : clamp01(act * 0.9 + 0.04 + idle));
     gl.uniform3fv(WU.u_eye, eyeNow);
+    gl.uniform2f(WU.u_mouse, mouse.x, mouse.y);
+    gl.uniform2f(WU.u_res, gl.drawingBufferWidth, gl.drawingBufferHeight);
+    gl.uniform1f(WU.u_hole, mouse.moved && !state.reduce ? 0.07 : 0);
     gl.uniform3fv(WU.u_face, mood.text);
     gl.uniform3fv(WU.u_side, mood.accent2);
 
@@ -1373,7 +1397,7 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
     names.forEach((i) => gl.disableVertexAttribArray(i));
 
     const air = fade * (1 - sm(clamp01((act - 0.55) / 0.35))); // the dust thins out as the letters leave
-    if (pbuf && air > 0.01 && !(way === 'tunnel' && act > 0.3)) {
+    if (false && pbuf && air > 0.01 && !(way === 'tunnel' && act > 0.3)) {
       stepDust(mvp, act);
       gl.useProgram(spk);
       gl.bindBuffer(gl.ARRAY_BUFFER, pbuf);
@@ -1480,7 +1504,7 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
     pointSet(Float32Array.from(fp), null, Float32Array.from(fr), 1);
     const dp = [],
       dr = [];
-    for (let i = 0; i < 6000; i++) {
+    for (let i = 0; i < 15000; i++) {
       dp.push((Math.random() - 0.5) * 16, Math.random() * 6 - 1.3, 5 - Math.random() * 54);
       dr.push(Math.random());
     }
@@ -1755,7 +1779,7 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
       float shift = (n - 0.5) * 2.0 * k * 0.01;                          // each row slides by its own amount
       if (n2 > 0.96) shift *= 1.8;                                       // a few rows are dragged much further
       vec2 rad = uv - 0.5;
-      float split = k * 0.0015 + dot(rad, rad) * 0.005;                   // a little colour fringing toward the edges, as a lens gives
+      float split = 0.0;                                                   // no colour fringing: it showed as small coloured dots
       vec4 tg = texture2D(u_scene, vec2(uv.x + shift, uv.y));
       vec4 tr = texture2D(u_scene, vec2(uv.x + shift + split, uv.y));
       vec4 tb = texture2D(u_scene, vec2(uv.x + shift - split, uv.y));
@@ -1790,6 +1814,7 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
     postBuf = b;
   }
   let postBuf = null;
+  let fboDepth = null;
   function ensureFbo() {
     const w = gl.drawingBufferWidth,
       h = gl.drawingBufferHeight;
@@ -1806,6 +1831,11 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
     if (!fbo) fbo = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0);
+    // the word is drawn into this target too, so the pointer does to the letters what it does to the disc
+    if (!fboDepth) fboDepth = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, fboDepth);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, fboDepth);
   }
 
   /* ------------------------------------------------------------ frame governor (keeps it smooth on weak machines) */
@@ -1844,7 +1874,7 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
       KEYS.push([S0(n) + 0.045, b, t]);
     });
     const l = MON[4];
-    KEYS.push([1.0, [l.cx + l.nx * 3.7, 0.0, l.cz + l.nz * 3.7], [l.cx, 0.05, l.cz]]);
+    if (l) KEYS.push([1.0, [l.cx + l.nx * 3.7, 0.0, l.cz + l.nz * 3.7], [l.cx, 0.05, l.cz]]);
   }
   /* While the word holds the stage the camera shoots it like a title sequence: push in on the P, track along the letters
      close and low, then pull back to the whole word before it opens. It starts and ends exactly on the resting view. */
@@ -2338,21 +2368,79 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
     addEventListener(on, () => (held = true), { passive: true });
     addEventListener(off, () => (held = false), { passive: true });
   }
+  /* Each project is a stop. When the scrolling pauses, the page eases on to the nearest stop, or to the next one when you
+     had pushed past the edge of a plateau. It is our own ease, so a touch, the wheel or a key takes over at once. */
+  let settleRaf = 0;
+  const cancelSettle = () => {
+    cancelAnimationFrame(settleRaf);
+    settleRaf = 0;
+  };
+  function settleTo(y) {
+    cancelSettle();
+    const y0 = scrollY,
+      dist = y - y0;
+    if (state.reduce) return scrollTo({ top: y, behavior: 'instant' });
+    if (Math.abs(dist) < 2) return;
+    const dur = clamp(300 + (Math.abs(dist) / innerHeight) * 150, 360, 950),
+      t0 = performance.now();
+    const step = (n) => {
+      const k = clamp((n - t0) / dur, 0, 1),
+        e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      scrollTo({ top: y0 + dist * e, behavior: 'instant' });
+      settleRaf = k < 1 ? requestAnimationFrame(step) : 0;
+    };
+    settleRaf = requestAnimationFrame(step);
+  }
+  for (const ev of ['wheel', 'touchstart', 'pointerdown', 'keydown'])
+    addEventListener(ev, cancelSettle, { passive: true });
   function rest() {
-    if (held || state.reduce || root.dataset.home !== '3d') return;
-    const s = camS(scrollY / scrollMax()),
-      first = S0(0) + 0.012,
-      at = (s - first) / GAP;
-    if (s < first - 0.07 || at > 4.15) return; // the opening and the way out stay free
-    const n = Math.max(0, Math.min(4, Math.round(at)));
-    // it only finishes a move you almost made; it never makes one for you
-    if (Math.abs(at - n) > 0.3) return;
-    const goal = Math.round(pageS(S0(n) + 0.012) * scrollMax());
-    if (Math.abs(goal - scrollY) > 2) scrollTo({ top: goal, behavior: 'smooth' });
+    if (held || root.dataset.home !== '3d' || !p2 || mode !== 'idle') return;
+    const a = p2At(scrollY / scrollMax());
+    if (a <= -0.69 || a >= 5) return; // the word and the way out stay free
+    if (a < 0) return settleTo(a > -0.35 ? stopP(0) * scrollMax() : ACT1 * scrollMax());
+    const n = Math.round(a);
+    if (Math.abs(a - n) < 0.01) return;
+    // a push past the edge of a plateau finishes the move in the direction you were going
+    const goal = Math.abs(a - n) > 0.12 ? (dir > 0 ? Math.ceil(a) : Math.floor(a)) : n;
+    settleTo(stopP(clamp(goal, 0, 5)) * scrollMax());
   }
   const intro = $('#intro'),
-    label = $('#label'),
-    rail = $('#rail');
+    rail = $('#rail'),
+    p2host = $('#p2');
+  // the pictures P2 shows: Kanvaz follows the theme, the rest are the same in both
+  const p2Images = () =>
+    CH.map((c, i) => (i === 0 && state.theme === 'light' ? '/assets/kanvaz/kanvaz-showcase-light.webp' : c.img));
+  let announceOn = false;
+  function startP2() {
+    p2 = createP2({
+      host: p2host,
+      items: CH.map((c, i) => ({
+        name: c.name,
+        sub: c.sub,
+        img: p2Images()[i],
+        tag: links[i]?.dataset.tag || '',
+        facts: (links[i]?.dataset.facts || '').split('|').filter(Boolean),
+        href: links[i]?.getAttribute('href') || '/work/',
+      })),
+      pal: hexPal,
+      onStop: (i) => {
+        links.forEach((a, k) => a.setAttribute('aria-current', String(k === i)));
+        if (!announceOn) return;
+        clearTimeout(announceTimer); // wait for the scroll to settle, so passing projects are not all read out
+        announceTimer = setTimeout(
+          () =>
+            say(
+              i < CH.length
+                ? `${CH[i].name}, project ${i + 1} of ${CH.length}. ${CH[i].sub}.`
+                : 'The rest of the site.',
+            ),
+          600,
+        );
+      },
+    });
+    announceOn = true;
+    if (location.search.includes('debug')) window.__p2 = p2;
+  }
   // the frame readout is for testing only: open the page with ?debug to see it
   const meter = location.search.includes('debug')
     ? Object.assign(document.createElement('p'), { className: 'meter' })
@@ -2396,7 +2484,7 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
     else {
       if (sCur < ACT1) {
         // the word reveal plays at the pace it always has
-        const d = Math.max(-0.0806 * dt, Math.min(0.0806 * dt, (sTarget - sCur) * (1 - Math.pow(0.0008, dt))));
+        const d = Math.max(-CAP * dt, Math.min(CAP * dt, (sTarget - sCur) * (1 - Math.pow(0.0008, dt))));
         sCur += d;
         sVel = d / dt;
         sFil = sCur;
@@ -2420,57 +2508,35 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
     mouse.x += (mouse.tx - mouse.x) * (1 - Math.pow(0.001, dt));
     mouse.y += (mouse.ty - mouse.y) * (1 - Math.pow(0.001, dt));
     mouse.sp += (Math.min(1, Math.hypot(mouse.x - nx, mouse.y - ny) * 14) - mouse.sp) * 0.2;
-    const s = camS(sCur),
-      mood = HERO ? moodAt(s) : null;
+    const s = camS(sCur);
+    const mood = HERO ? moodAt(s) : null;
+    let tint = mood; // the page colours: the word keeps the hero palette, the page follows the world on top
     const act = clamp01((sCur - ACT0) / (ACT1 - ACT0)); // 0 at the hero, 1 when the word has turned
-    if (mood) {
-      for (const k of ['bg', 's2', 'text', 'muted', 'faint', 'accent', 'accent2']) sv(root, '--' + k, css(mood[k]));
-      drawMetal(T, mood, s);
+    // P2: the worlds. Their colours blend with the page, and once a world covers the screen the 3D below stops drawing.
+    let covered = false;
+    const t2 = p2At(sTarget);
+    if (p2 && t2 > -0.69) {
+      p2host.setAttribute('data-on', '');
+      const r = p2.frame(now, dt, t2, {
+        pointer:
+          mouse.moved && !state.reduce && !NARROW.matches
+            ? { x: clamp(mouse.tx, -1, 1), y: clamp(mouse.ty, -1, 1) }
+            : null,
+      });
+      covered = r.covers;
+      if (mood) {
+        const j = clamp(Math.floor(r.at), 0, CH.length);
+        tint = r.at < 0 ? blendVec(mood, PV[0], r.g) : j < CH.length ? blendVec(PV[j], PV[j + 1], r.g) : PV[CH.length];
+      }
+    } else if (p2) p2host.removeAttribute('data-on');
+    if (tint) {
+      for (const k of ['bg', 's2', 'text', 'muted', 'faint', 'accent', 'accent2']) sv(root, '--' + k, css(tint[k]));
+      if (!covered) drawMetal(T, mood, s);
     }
     sv(intro, '--io', Math.max(0, 1 - s * 14).toFixed(3));
     sv(rail, '--ro', sm(clamp01((s - 0.26) / 0.08)).toFixed(3));
-    body.toggleAttribute('data-walk', s > 0.18);
-    let near = -1,
-      nv = 0;
-    CH.forEach((c, n) => {
-      const v = clamp01(1 - Math.abs(s - (S0(n) + 0.012)) / 0.06);
-      if (v > nv) {
-        nv = v;
-        near = n;
-      }
-    });
-    sv(label, '--lo', nv.toFixed(3));
-    if (s < 0.28) {
-      lastChap = -1;
-      clearTimeout(announceTimer);
-    } // back at the top: the next chapter is news again
-    label.toggleAttribute('data-on', nv > 0.5);
-    if (near !== lastChap && nv > 0.05) {
-      lastChap = near;
-      $('#labelN').textContent = String(near + 1).padStart(2, '0') + ' / 05';
-      $('#labelName').textContent = CH[near].name;
-      $('#labelSub').textContent = CH[near].sub;
-      // the card's story and facts come from the same project list as the rest of the site
-      $('#labelTag').textContent = links[near]?.dataset.tag || '';
-      $('#labelFacts').replaceChildren(
-        ...(links[near]?.dataset.facts || '')
-          .split('|')
-          .filter(Boolean)
-          .map((t) => Object.assign(document.createElement('li'), { textContent: t })),
-      );
-      if (near >= 0) {
-        const go = $('#labelGo');
-        go.href = links[near].href;
-        go.textContent = `Open ${CH[near].name}`;
-      }
-      links.forEach((a, i) => a.setAttribute('aria-current', String(i === near)));
-      clearTimeout(announceTimer); // wait for the scroll to settle, so passing chapters are not all read out
-      announceTimer = setTimeout(
-        () => say(`${CH[near].name}, project ${near + 1} of ${CH.length}. ${CH[near].sub}.`),
-        600,
-      );
-    }
-    if (!ready) return;
+    body.toggleAttribute('data-walk', t2 > -0.3);
+    if (!ready || covered) return;
     const lt =
       mouse.moved && !state.reduce
         ? [Math.max(-1, Math.min(1, mouse.tx)), Math.max(-1, Math.min(1, mouse.ty))]
@@ -2496,6 +2562,14 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
       e[1] -= drop;
       tgt = [tgt[0], tgt[1] - drop, tgt[2]];
     }
+    // while the hero waits the camera breathes: a slow push in and out, a drift to one side, the way a film holds a title
+    if (!state.reduce) {
+      const calm = 1 - sm(clamp01(act / 0.1)),
+        tt = T / 1000;
+      e[0] += Math.sin(tt * 0.21) * 0.32 * calm;
+      e[1] += Math.cos(tt * 0.17) * 0.12 * calm;
+      e[2] += Math.sin(tt * 0.13) * 0.34 * calm;
+    }
     const vp = M.mul(M.persp(0.82, aspect, 0.1, 90), M.look(e, tgt));
     const oth = sm(clamp01((s - 0.1) / 0.12));
     ensureFbo();
@@ -2503,10 +2577,15 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
     gl.enable(gl.BLEND);
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const mv = new Float32Array(vp),
       unit = dpr * (innerHeight / 900),
       q = gov.q;
+    // the letters go into the same picture as the disc and the dust, below them, so the pointer tears and ripples the word
+    // exactly as it does the disc (the pass at the end moves the rows of this picture round the pointer)
+    eyeNow = e;
+    drawWord(mv, mood, act, s);
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
     around(new Float32Array(vp), s, T / 1000, false); // the name rows and the cut-outs behind
     gl.useProgram(sp);
@@ -2615,8 +2694,6 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    eyeNow = e;
-    drawWord(mv, mood, act, s);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(pprog);
@@ -2629,7 +2706,7 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
     gl.uniform1i(PU.u_scene, 0);
     gl.uniform2f(PU.u_res, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.uniform2f(PU.u_cur, (mouse.x + 1) / 2, (mouse.y + 1) / 2);
-    gl.uniform1f(PU.u_amp, mouse.moved && !state.reduce ? Math.min(0.3, 0.05 + mouse.sp * 0.18) : 0);
+    gl.uniform1f(PU.u_amp, 0); // the rows no longer tear: the pointer opens a gap in the letters and moves the disc's points instead
     gl.uniform1f(PU.u_time, T / 1000);
     gl.uniform3fv(PU.u_hi, mood.text);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -2697,9 +2774,8 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
       buildWorld();
       await buildWord();
       buildHero(disc);
-      const imgs = await Promise.all(CH.map((c) => load(c.img)));
-      imgs.forEach((im, n) => buildScreen(n, im));
       buildKeys();
+      startP2();
       ready = true;
       if (!intro) {
         body.dataset.curtain = 'done';
