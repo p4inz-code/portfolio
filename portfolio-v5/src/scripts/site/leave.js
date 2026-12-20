@@ -8,6 +8,7 @@
     [/(^|\.)discord\.(gg|com)$/, 'Discord'],
     [/(^|\.)linkedin\.com$/, 'LinkedIn'],
     [/(^|\.)instagram\.com$/, 'Instagram'],
+    [/(^|\.)docs\.google\.com$/, 'Google Forms'],
     [/(^|\.)github\.io$/, 'GitHub Pages'],
     [/(^|\.)itch\.io$/, 'itch.io'],
     [/(^|\.)upi\.me$/, 'UPI'],

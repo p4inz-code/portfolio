@@ -218,3 +218,15 @@ test('hand copying is limited: no menu or drag on media, no text selection excep
   for (const h of ['Content-Security-Policy', 'X-Content-Type-Options: nosniff', 'Strict-Transport-Security', 'Cross-Origin-Resource-Policy: same-origin', 'frame-ancestors', "object-src 'none'"])
     assert.ok(headers.includes(h), h);
 });
+
+// 2026-12-20: the feedback form is run by Google, so the site must say so, name it in the leave notice, and keep the link in one place.
+test('the feedback form is linked from Contact, named in the leave notice and declared on the Privacy page', () => {
+  const site = read('src/data/site.ts'),
+    contact = read('src/pages/contact.astro'),
+    privacy = read('src/pages/privacy.astro'),
+    leave = read('src/scripts/site/leave.js');
+  assert.match(site, /feedbackForm: 'https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform'/);
+  assert.match(contact, /href=\{CONTACT\.feedbackForm\}/);
+  assert.match(privacy, /Google Forms/);
+  assert.match(leave, /docs\\\.google\\\.com\$\/, 'Google Forms'/);
+});

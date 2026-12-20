@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v6.5.1',
+    kind: 'released',
+    summary: 'A feedback form for the site, and fresh BeamDrop screens. Nothing else changed.',
+    body: [
+      'The Contact page now has a Feedback row that opens a short Google Form. It takes about three minutes, asks for no name, and asks for an email only if you want a reply.',
+      'The Privacy page names Google Forms under the third-party services, and the notice before a link leaves the site calls it Google Forms.',
+      'BeamDrop has new screens from the current build: Connect, Settings, Transfers on the desktop and Files on the phone. The note under them says the latest release is v4.2.0.',
+    ],
+  },
+  {
     version: 'v6.5.0',
     kind: 'released',
     summary: 'Every other page has its own motion, a notice before a link leaves the site, rooms of objects, and a few real layout bugs are fixed. The main page is unchanged.',

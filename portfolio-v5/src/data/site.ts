@@ -16,7 +16,7 @@ export const SITE = {
   // Named since Sept 2026.
   studio: 'P4inz Interactive Labs',
   studioFounded: '2026',
-  currentVersion: 'v6.5.0',
+  currentVersion: 'v6.5.1',
   domain: 'atharvapatil.tech',
   // Sitewide meta-keywords fallback, covers name/handle variants people
   // actually type (including the retired "painz" spelling and the
@@ -39,6 +39,7 @@ export const CONTACT = {
   discordInvite: 'https://discord.gg/8UKt8s5FbW',
   buyMeACoffee: 'https://buymeacoffee.com/p4inz',
   donatePage: 'https://p4inz-code.github.io/donate/',
+  feedbackForm: 'https://docs.google.com/forms/d/e/1FAIpQLScInFBDk9QQnzrRgV1KXtYG0QgQFQcUj_WAlJuZMEn1B95UXw/viewform',
 } as const;
 
 export interface Service {
