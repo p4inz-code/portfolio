@@ -90,6 +90,7 @@ test('the Work page stays light and slow enough to follow', () => {
   assert.ok(number('let sharp') <= 1.5, 'screen density above 1.5 drops frames');
   assert.ok(number('const PACE') <= 1.6, 'screens move too fast to watch');
   assert.ok(number('const NOTCH') >= 500, 'a spinning wheel runs through the projects');
+  assert.match(lib, /px = size \* \(devicePixelRatio \|\| 1\)/, 'a wheel notch must be counted in device pixels, or a scaled display reads it as a trackpad');
   assert.match(lib, /const k = Math\.min\(1\.25,/, 'card pictures above 1.25 times are slow to send to the graphics card');
   assert.match(lib, /texImage2D\(gl\.TEXTURE_2D, 0, gl\.RGBA, gl\.RGBA, gl\.UNSIGNED_BYTE, src\)/, 'RGB uploads are converted first');
 });

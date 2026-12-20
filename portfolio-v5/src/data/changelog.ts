@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v6.2.0',
+    kind: 'released',
+    summary: 'The Work page follows a mouse wheel properly, and BeamDrop is on v4.0.2 with new captures.',
+    body: [
+      'Work: on a Windows display scaled above 100%, a mouse wheel was read as a trackpad, so a spin moved one screen and then stopped. Wheel notches are now counted in device pixels. A flick of two or three notches moves two or three screens, one at a time, and the top speed stays gentle.',
+      'BeamDrop: the page follows v4.0.2 and shows the Connect and Settings views and a new phone view, all captured from the real app.',
+      'Mission OS demo: the notice bar is readable in the light theme, and Tab cannot reach the desktop while the boot screen is still up.',
+      'Release counts on Status and Support were counted again from GitHub.',
+    ],
+  },
+  {
     version: 'v6.1.2',
     kind: 'released',
     summary: 'Support is easier to read on phones and tablets.',

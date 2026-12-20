@@ -643,7 +643,7 @@ export const PROJECTS: Project[] = [
     tagline: 'Send files to your phone over your own Wi-Fi.',
     description:
       'Send files, folders, text and links between a computer and a phone, or between two computers, over your own Wi-Fi. The computer runs a small transfer server, the phone scans a QR code and opens it in the browser, so there is nothing to install on the receiving side. You allow each device on the computer. No cloud, no cables and no account. Free and open source under GPLv3, for Windows, macOS and Linux.',
-    status: { kind: 'released', label: 'Ready · v4.0.1' },
+    status: { kind: 'released', label: 'Ready · v4.0.2' },
     shelf: 'Apps',
     icon: '/assets/icons/beamdrop.png',
     shot: '/assets/beamdrop/beamdrop-site.webp',
@@ -664,7 +664,7 @@ export const PROJECTS: Project[] = [
     platforms: ['Windows', 'macOS', 'Linux'],
     role: 'Sole engineer',
     started: 'November 2026',
-    currentVersion: 'v4.0.1',
+    currentVersion: 'v4.0.2',
     nextMilestone: 'The repository roadmap and releases are on GitHub.',
   },
   {

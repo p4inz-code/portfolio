@@ -38,6 +38,7 @@ import Desktop from '../../components/features/MissionDemo/Desktop.astro';
       function setStage(next) {
         idx = Math.max(0, Math.min(STAGES.length - 1, next));
         bootRoot.setAttribute('data-stage', STAGES[idx]);
+        desktop.inert = STAGES[idx] !== 'desktop';
         clearTimeout(stageTimer);
         clearInterval(grubCountdown);
         arm();
@@ -203,6 +204,7 @@ import Desktop from '../../components/features/MissionDemo/Desktop.astro';
 
       // Kick off boot
       bootRoot.setAttribute('data-stage', STAGES[idx]);
+      desktop.inert = true;
       if (reduce) { finishLogin(); } else { arm(); }
     })();
   </script>

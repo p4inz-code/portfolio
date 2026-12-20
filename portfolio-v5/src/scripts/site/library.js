@@ -1446,7 +1446,38 @@
   // One push moves one screen on a smooth glide. A notched wheel keeps moving while it spins (one screen every 0.6 s),
   // a trackpad swipe moves exactly one however long its tail runs, and a new, harder push moves the next. A sideways
   // swipe does the same and brings the screen from that side. At either end, and over the list, the page scrolls as usual.
-  const wheel = { at: 0, step: 0, last: 0, acc: 0, dir: 0, armed: true };
+  const wheel = { at: 0, step: 0, last: 0, acc: 0, dir: 0, armed: true, queue: { n: 0, dir: 0, across: false, t: 0 } };
+  // one screen, the way the wheel pointed; shared by a step made now and one that waited its turn
+  function fire(sign, across, now) {
+    const goal = Math.round(target),
+      next = clamp(goal + sign, -1, list.length - 1);
+    if (next === goal) {
+      wheel.queue.n = 0;
+      return;
+    }
+    wheel.step = now;
+    if (across) {
+      sideways = sign;
+      sidewaysAt = now;
+    }
+    if (goal < 0) way.set(0, pickWay(true));
+    else if (next >= 0) setWay(goal, next);
+    target = next;
+    goTo(next, true);
+    wake(1400);
+  }
+  // Notches that arrive while a screen is still moving wait their turn (two at most) instead of being thrown away,
+  // so a quick flick of three notches is not read as one.
+  function drain() {
+    const q = wheel.queue;
+    if (!q.n || flat || mode !== 'lib') {
+      q.n = 0;
+      return;
+    }
+    q.n--;
+    fire(q.dir, q.across, performance.now());
+    if (q.n) q.t = setTimeout(drain, NOTCH);
+  }
   addEventListener(
     'wheel',
     (e) => {
@@ -1462,7 +1493,9 @@
       e.preventDefault();
       const now = performance.now(),
         size = Math.abs(d),
-        notch = e.deltaMode !== 0 || (size >= 100 && size % 20 === 0);
+        // a wheel notch is 100 device pixels (or a multiple of 20); on a display scaled to 150% the page is told 66.7
+        px = size * (devicePixelRatio || 1),
+        notch = e.deltaMode !== 0 || (px >= 99 && Math.abs(px / 20 - Math.round(px / 20)) < 0.06);
       if (now - wheel.at > 110 || Math.sign(d) !== wheel.dir) {
         wheel.armed = true; // a new gesture, or the other way
         wheel.acc = 0;
@@ -1471,19 +1504,26 @@
       wheel.last = size;
       wheel.dir = Math.sign(d);
       wheel.at = now;
-      if (!wheel.armed || wheel.acc < (notch ? 1 : 40) || now - wheel.step < NOTCH) return;
-      wheel.armed = false;
-      wheel.step = now;
-      wheel.acc = 0;
-      if (across) {
-        sideways = Math.sign(d);
-        sidewaysAt = now;
+      if (!wheel.armed || wheel.acc < (notch ? 1 : 40)) return;
+      const wait = wheel.step + NOTCH - now;
+      if (wait > 0) {
+        if (!notch) return; // the tail of a trackpad swipe is not a new push
+        wheel.armed = false;
+        wheel.acc = 0;
+        const q = wheel.queue;
+        if (q.dir !== Math.sign(d)) q.n = 0; // the other way cancels what was waiting
+        q.dir = Math.sign(d);
+        q.across = across;
+        q.n = Math.min(q.n + 1, 2);
+        clearTimeout(q.t);
+        q.t = setTimeout(drain, wait);
+        return;
       }
-      if (goal < 0) way.set(0, pickWay(true));
-      else if (next >= 0) setWay(goal, next);
-      target = next;
-      goTo(next, true);
-      wake(1400);
+      wheel.armed = false;
+      wheel.acc = 0;
+      wheel.queue.n = 0;
+      clearTimeout(wheel.queue.t);
+      fire(Math.sign(d), across, now);
     },
     { passive: false },
   );

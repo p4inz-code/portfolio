@@ -24,19 +24,17 @@
     z-index: 9000;
     display: flex; align-items: center; gap: var(--sp-4);
     padding: 10px var(--sp-6);
-    background: color-mix(in oklab, var(--bg) 90%, var(--purple-deep) 10%);
-    border-bottom: 1px solid var(--line-strong);
+    background: #180d32;
+    border-bottom: 2px solid #fbcb2f;
     font-family: var(--font-mono);
     font-size: var(--text-xxs);
     letter-spacing: var(--tracking-eyebrow);
     text-transform: uppercase;
-    color: var(--text);
-    backdrop-filter: blur(8px);
+    color: #f9f2d8;
   }
   .ribbon-dot {
     width: 8px; height: 8px; border-radius: 50%;
-    background: var(--purple-bright);
-    box-shadow: 0 0 10px var(--purple-bright);
+    background: #fbcb2f;
     flex-shrink: 0;
     animation: ribbon-pulse 2.2s ease-in-out infinite;
   }
@@ -48,32 +46,32 @@
     flex: 1;
     text-transform: none;
     letter-spacing: 0;
-    color: var(--muted);
+    color: #f9f2d8;
     font-family: var(--font-body);
     font-size: var(--text-sm);
     line-height: 1.5;
   }
   .ribbon-text strong {
-    color: var(--text);
+    color: #f9f2d8;
     font-weight: 500;
     margin-right: 6px;
   }
   .ribbon-exit {
     flex-shrink: 0;
-    color: var(--purple-bright);
+    color: #fbcb2f;
     text-decoration: none;
     padding: 6px 12px;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-pill);
+    border: 1px solid #fbcb2f;
+    border-radius: 0;
     transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
   }
   .ribbon-exit:hover, .ribbon-exit:focus-visible {
-    background: var(--purple-bright);
-    color: var(--bg);
+    background: #fbcb2f;
+    color: #180d32;
     outline: none;
   }
   .ribbon-exit:focus-visible {
-    outline: 2px solid var(--purple-bright);
+    outline: 2px solid #f9f2d8;
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {

@@ -28,7 +28,7 @@ Outlinedesk: Plan a whole production and see what slips
 * Graph, table, board and timeline views, Excel and CSV import and export, and a Blender add-on.
 
 BeamDrop: Send a 2 GB video to your phone without the cloud
-2026, Electron and Node.js, GPL-3.0, v4.0.1 | github.com/p4inz-code/beamdrop
+2026, Electron and Node.js, GPL-3.0, v4.0.2 | github.com/p4inz-code/beamdrop
 * Desktop app for Windows, macOS and Linux. Phones join through the browser and move large files over your own Wi-Fi.
 
 Project Ascent: A platformer that rebuilds the level every time you die

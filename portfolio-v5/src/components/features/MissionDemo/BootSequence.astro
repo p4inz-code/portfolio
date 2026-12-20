@@ -124,15 +124,18 @@ const { username = 'p4inz' } = Astro.props;
   .stage {
     grid-area: 1 / 1;
     opacity: 0;
+    visibility: hidden; /* a stage that is not showing cannot be reached with Tab either */
     pointer-events: none;
-    transition: opacity 300ms var(--ease-out);
+    transition: opacity 300ms var(--ease-out), visibility 0s linear 300ms;
   }
   .boot-root[data-stage='boot']   .stage-boot,
   .boot-root[data-stage='grub']   .stage-grub,
   .boot-root[data-stage='kernel'] .stage-kernel,
   .boot-root[data-stage='login']  .stage-login {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
+    transition-delay: 0s;
   }
 
   /* ---- Stage 1: boot line ---- */

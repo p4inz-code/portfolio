@@ -20,12 +20,14 @@ const browser = [
 ].find((p) => p && existsSync(p));
 if (!browser) throw new Error('no browser found: set AUDIT_BROWSER to its full path');
 
+const only = process.argv.find((a) => a.startsWith('--pages='))?.slice(8).split(','); // --pages=/work/,/beamdrop/
 const walk = (d) =>
   readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
 const pages = walk(dist)
   .filter((f) => f.endsWith('.html'))
   .map((f) => '/' + relative(dist, f).replace(/\\/g, '/').replace(/index\.html$/, ''))
   .filter((p) => !/BingSite|google/i.test(p))
+  .filter((p) => !only || only.includes(p))
   .sort();
 
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.wav': 'audio/wav', '.mp4': 'video/mp4', '.webm': 'video/webm', '.pdf': 'application/pdf' };
