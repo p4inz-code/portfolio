@@ -1,6 +1,15 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { SERVICES, CONTACT, SERVICE_FAQ, BILLING } from '../data/site';
+import { PROJECTS } from '../data/projects';
+
+// real work shown as proof beside each kind of work; nothing is shown where there is nothing finished to show
+const proj = (slug: string) => PROJECTS.find((p) => p.slug === slug);
+const proof: Record<string, { kind: 'shots' | 'icons'; src: string[] }> = {
+  product: { kind: 'shots', src: ['kanvaz', 'beamdrop', 'mink'].map((s) => proj(s)?.shot).filter(Boolean) as string[] },
+  'ui-ux': { kind: 'shots', src: ['painz-browser', 'kanvaz'].map((s) => proj(s)?.shot).filter(Boolean) as string[] },
+  brand: { kind: 'icons', src: ['kanvaz', 'beamdrop', 'mink', 'ascent', 'painz-browser'].map((s) => proj(s)?.icon).filter(Boolean) as string[] },
+};
 
 // v5.17.6 SEO push, real FAQ content already exists below; mirroring it
 // as FAQPage schema is a genuine rich-snippet opportunity, not padding.
@@ -40,6 +49,11 @@ const faqJsonLd = {
             <ul>{s.bullets.map((b) => <li>{b}</li>)}</ul>
             {s.cta && <a class="link" href={s.cta.href}>{s.cta.label.replace(' →', '')}</a>}
           </div>
+          {proof[s.slug]?.src.length ? (
+            <div class={`proof ${proof[s.slug].kind}`} aria-hidden="true">
+              {proof[s.slug].src.map((src, i) => <img src={src} alt="" loading="lazy" decoding="async" width="200" height="125" style={`--i:${i}`} />)}
+            </div>
+          ) : null}
         </article>
       ))}
     </div>

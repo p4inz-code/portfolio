@@ -32,6 +32,8 @@ const starts = [['Product & Web Development', 'A product or site', "I'd like to 
 
     <form class="plate form" id="form" novalidate aria-labelledby="form-h">
       <h2 id="form-h">A new message</h2>
+      <div class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="small meter-t" id="meter-t">0 of 5 filled in</p>
       <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off" /></div>
       <div class="starts" role="group" aria-label="Start with">
         {starts.map(([value, label, line]) => <button type="button" data-s={value} data-line={line}>{label}</button>)}

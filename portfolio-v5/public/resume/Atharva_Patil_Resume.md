@@ -9,7 +9,7 @@
 
 ## Summary
 
-Kanvaz started because I needed a reference board and could not find the right one. Six months and 98 releases later it has been downloaded more than 4,000 times. I run P4inz Interactive Labs on my own and study 3D animation and VFX, so I know the people I am building for.
+Kanvaz started because I needed a reference board and could not find the right one. Six months and 99 releases later it has been downloaded more than 4,000 times. I run P4inz Interactive Labs on my own and study 3D animation and VFX, so I know the people I am building for.
 
 **Looking for:** Game development, technical art in VFX and 3D, product work with a small team, and freelance web and design.
 
@@ -28,7 +28,7 @@ Kanvaz started because I needed a reference board and could not find the right o
 - Graph, table, board and timeline views, Excel and CSV import and export, and a Blender add-on.
 
 ### BeamDrop: Send a 2 GB video to your phone without the cloud
-*2026, Electron and Node.js, GPL-3.0, v4.0.2 · [github.com/p4inz-code/beamdrop](https://github.com/p4inz-code/beamdrop)*
+*2026, Electron and Node.js, GPL-3.0, v4.2.0 · [github.com/p4inz-code/beamdrop](https://github.com/p4inz-code/beamdrop)*
 
 - Desktop app for Windows, macOS and Linux. Phones join through the browser and move large files over your own Wi-Fi.
 

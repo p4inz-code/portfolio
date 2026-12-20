@@ -542,6 +542,29 @@ h2 {
     sans-serif;
   color: var(--accent);
 }
+/* the solid 3D: a stack of copies in depth, turning to face the pointer */
+.d-num.solid {
+  perspective: 900px;
+  display: block;
+}
+.d-stage {
+  display: block;
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.d-layer {
+  display: block;
+  position: absolute;
+  inset: 0;
+  white-space: nowrap;
+  transform: translateZ(calc(var(--k) * -7px));
+  color: color-mix(in srgb, var(--accent) calc(100% - var(--k) * 5.5%), #180d32);
+}
+.d-layer:first-child {
+  position: relative;
+  transform: none;
+}
 .d-head h1 {
   font:
     400 clamp(2rem, 4vw, 3.6rem)/1 'Commune',
@@ -658,6 +681,64 @@ h2 {
 .form {
   display: grid;
   gap: 18px;
+}
+/* the completeness ruler and the stamp */
+.form {
+  position: relative;
+}
+.meter {
+  display: flex;
+  gap: 4px;
+  height: 16px;
+  margin: 4px 0 2px;
+}
+.meter i {
+  flex: 1;
+  border: 2px solid var(--text);
+  transform: scaleY(0.4);
+  transform-origin: 50% 100%;
+  transition:
+    transform 240ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 140ms;
+}
+.meter i.on {
+  background: var(--text);
+  transform: scaleY(1);
+}
+.meter-t {
+  margin-bottom: 10px;
+}
+.stamp {
+  position: absolute;
+  right: 26px;
+  top: 14px;
+  padding: 4px 18px 0;
+  border: 4px solid var(--accent);
+  color: var(--accent);
+  font:
+    400 3rem/1.1 'Commune',
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transform: rotate(-8deg);
+  pointer-events: none;
+  animation: stamp-in 380ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    transform: rotate(-8deg) scale(1.45);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-8deg) scale(1);
+  }
+}
+:root[data-motion='off'] .stamp,
+:root[data-motion='off'] .meter i {
+  animation: none;
+  transition: none;
 }
 .starts {
   display: flex;
@@ -1040,6 +1121,53 @@ h2 {
   border-bottom: 1px solid var(--faint);
   font-size: 0.875rem;
 }
+/* the reading ruler beside the contents */
+@media (min-width: 901px) {
+  .toc {
+    position: sticky;
+  }
+  .toc::before {
+    content: '';
+    position: absolute;
+    left: -24px;
+    top: 0;
+    bottom: 0;
+    width: 8px;
+    background: repeating-linear-gradient(to bottom, var(--faint) 0 1px, transparent 1px 11px);
+  }
+  .toc-fill {
+    position: absolute;
+    left: -14px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--text);
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  .toc-mark {
+    position: absolute;
+    left: -19px;
+    top: 0;
+    width: 10px;
+    height: 10px;
+    background: var(--accent);
+    border: 2px solid var(--text);
+    transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .toc a[aria-current='location'] {
+    font-weight: 700;
+  }
+  :root[data-motion='off'] .toc-mark {
+    transition: none;
+  }
+}
+@media (max-width: 900px) {
+  .toc-fill,
+  .toc-mark {
+    display: none;
+  }
+}
 .doc article {
   max-width: 70ch;
 }
@@ -1085,6 +1213,50 @@ code {
   gap: 16px 48px;
   padding: 32px 0;
   border-bottom: 1px solid var(--faint);
+}
+.svc:has(.proof) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 340px;
+}
+/* a small fan of real work; it opens when the row is pointed at or focused */
+.proof {
+  --step: 66px;
+  position: relative;
+  height: 150px;
+  align-self: center;
+}
+.proof.icons {
+  --step: 58px;
+}
+.proof img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 200px;
+  height: 125px;
+  object-fit: cover;
+  background: var(--bg);
+  border: 2px solid var(--text);
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+  transform: translate(calc(var(--i) * var(--step) * 0.35), calc(var(--i) * 8px)) rotate(calc((var(--i) - 1) * 3deg));
+  transition: transform 480ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.proof.icons img {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  padding: 10px;
+}
+.svc:hover .proof img,
+.svc:focus-within .proof img {
+  transform: translate(calc(var(--i) * var(--step)), calc(var(--i) * 4px)) rotate(calc((var(--i) - 1) * 2deg));
+}
+@media (hover: none) {
+  .proof img {
+    transform: translate(calc(var(--i) * var(--step)), calc(var(--i) * 4px)) rotate(calc((var(--i) - 1) * 2deg));
+  }
+}
+:root[data-motion='off'] .proof img {
+  transition: none;
 }
 .svc h3 {
   font:
@@ -1175,6 +1347,56 @@ code {
   display: inline-flex;
   align-items: center;
   min-height: 32px;
+}
+/* the release heartbeat: a tick for every release, drawn left to right */
+.beat-w {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.beat {
+  display: block;
+  width: 180px;
+  max-width: 100%;
+  height: 22px;
+  overflow: visible;
+}
+.beat .base {
+  stroke: var(--faint);
+  stroke-width: 1;
+}
+.beat .tk {
+  stroke: var(--text);
+  stroke-width: 1.6;
+}
+.beat .made {
+  fill: var(--accent);
+}
+.beat-n {
+  font-weight: 700;
+  font-size: 0.875rem;
+  min-width: 2ch;
+}
+.board-t tbody tr:hover .tk,
+.board-t tbody tr:focus-within .tk {
+  stroke: var(--accent);
+}
+.board-t.armed .beat {
+  opacity: 0;
+  transform: scaleX(0.04);
+  transform-origin: 0 50%;
+}
+.board-t.armed tr.in .beat {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 1100ms cubic-bezier(0.23, 1, 0.32, 1) var(--d, 0ms),
+    opacity 260ms ease-out var(--d, 0ms);
+}
+:root[data-motion='off'] .board-t .beat {
+  opacity: 1;
+  transform: none;
+  transition: none;
 }
 #log .details {
   margin-top: 8px;
@@ -1347,8 +1569,23 @@ code {
 @media (max-width: 900px) {
   .doc,
   .svc,
+  .svc:has(.proof),
   .faq div {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .proof {
+    --step: 44px;
+    height: 140px;
+  }
+  .proof img {
+    width: 150px;
+    height: 94px;
+    transform: translate(calc(var(--i) * var(--step)), calc(var(--i) * 4px)) rotate(calc((var(--i) - 1) * 2deg));
+  }
+  .proof.icons img {
+    width: 64px;
+    height: 64px;
+    padding: 6px;
   }
   .toc {
     position: static;
@@ -2183,19 +2420,13 @@ code {
   transition: none;
 }
 
-/* Dark theme: the primary button gives off light, and keeps a thin highlight along its top edge. */
+/* Dark theme: the primary button casts a hard saffron edge, offset down and to the right. No blur, no glow. */
 :root[data-theme='dark'] .act.solid {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.55),
-    0 0 0 1px rgb(251 203 47 / 0.5),
-    0 8px 28px -6px rgb(251 203 47 / 0.35);
+  box-shadow: 4px 4px 0 rgb(251 203 47 / 0.9);
 }
 :root[data-theme='dark'] .act.solid:hover,
 :root[data-theme='dark'] .act.solid:focus-visible {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.6),
-    0 0 0 1px rgb(251 203 47 / 0.8),
-    0 10px 36px -4px rgb(251 203 47 / 0.55);
+  box-shadow: 6px 6px 0 rgb(251 203 47);
 }
 
 /* the product's own icon, above the title on its case study */
@@ -2205,10 +2436,10 @@ code {
   height: 72px;
   margin-bottom: 18px;
   object-fit: contain;
-  filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.28));
+  filter: drop-shadow(4px 5px 0 rgb(24 13 50 / 0.28));
 }
 :root[data-theme='dark'] .cs-mark {
-  filter: drop-shadow(0 0 22px rgb(193 159 233 / 0.38)) drop-shadow(0 8px 14px rgb(0 0 0 / 0.5));
+  filter: drop-shadow(4px 5px 0 rgb(193 159 233 / 0.4));
 }
 
 /* A case study has its own ground colour, so it runs under the side rail instead of stopping short of it. A palette

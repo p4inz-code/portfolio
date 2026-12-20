@@ -176,9 +176,66 @@ Every mistake that reaches the owner or the live site makes the work stronger:
   screen on phone, tablet and desktop sizes before calling a change done.
 - Measure before and after any change made for speed or sharpness. If it got worse, take it back.
 
+## 17. Animation is craft: it must pass an animator's eye
+
+Every movement on a site or in an app has to be refined enough that a professional animator would call it
+good work. This is the standard, not a wish:
+
+- No movement starts or stops abruptly. Each one eases in and out, settles without a bounce, and has a
+  clear lead, with the rest following it and overlapping it.
+- Frame rate is part of the animation: 60 frames a second on every size from a phone to 4K, with no
+  jitter and no lag. If a screen cannot keep up, quality is traded for smoothness, never the reverse.
+- Every animation is tested frame by frame: positions and speeds are recorded for every frame and checked
+  for jumps, overshoot and sudden changes, and real frames are looked at by eye in the whole range.
+- No card, screen or object may look torn, half drawn, off centre or unfinished at any frame.
+- Use the animation skills for the work, and for any animation that gets a complaint, rebuild it slowly and
+  carefully instead of adjusting numbers.
+
+## 18. Cinematic: every page has a camera
+
+A page is shot, not laid out. Each one has a framing, a depth, a light, a lead and a pace:
+
+- Moves are designed like camera moves: they push, track, pull back and arc, they hold on a good frame, and they
+  do not cut where they could travel.
+- Motion that follows the scroll or the pointer is tied to the visitor. It stops when they stop and never plays
+  on by itself. The slowness of a move comes from the distance given to it, not from a rate limit.
+- Every screen has one clear subject. Everything else supports it and gives way to it.
+- Pace is chosen per moment: a slow reveal where the visitor should look, a quick answer where they act.
+
+## 19. Interactive: everything answers
+
+Whatever the visitor can touch, point at, drag or press reacts to them, at once and in its own way:
+
+- The response starts within one frame and finishes on its own, with no wait and no dead zone.
+- Hover, press, focus and drag each have a state that belongs to the site, not the browser's.
+- Every page has at least one interaction that only that page has, and that the visitor can feel is theirs.
+- Every interaction works with a pointer, a touch and a keyboard, and has a calm version for reduced motion.
+
+## 20. Creative and unique: one idea per page
+
+Each page has one signature idea that comes from its own content:
+
+- The idea is named in one line before anything is built, together with what makes it unlike other sites.
+- If the idea could sit on another portfolio or a template unchanged, it is thrown away and found again.
+- References are studied for how they work and rebuilt in the site's own language. Nothing is copied.
+- The idea is carried by craft: type, light, depth, material and timing, not by decoration.
+
+## 21. Effects have a reason and a budget
+
+An effect (3D, light, particles, depth of field, warp, shatter) is used only when it serves the story:
+
+- Each effect says what it is for. A screen has one hero effect and the rest stays quiet.
+- Effects come from real depth, light and physics before they come from overlays.
+- The budget is 60 frames a second on every size. An effect that cannot keep it lowers its own quality, in
+  steps, quickly, and never freezes or tears.
+- An effect never hides text, lowers contrast below the rule, or breaks rules 1 and 2.
+- Before a push every page is scored against rules 11 and 17 to 21, and a page below the standard is
+  fixed first. The score and the evidence are written in `docs/QUALITY.md`.
+
 ---
 
-*Version 5, 2026-12-17 (rule 16, never repeating a mistake, added on the owner's word; version 4 of
-2026-12-16 added rule 15, working while the owner is away; version 3 of 2026-12-15 added rule 14, cleaning
-up after every job; version 2 of 2026-12-05 made rule 1 cover previews and a shared custom part set).
-Owner: Atharva Patil | P4inz. This file is the same in every p4inz-code repo.*
+*Version 7, 2026-12-20 (rules 18 to 21, cinematic, interactive, unique and effects, added on the owner's word;
+version 6 added rule 17, animation is craft; version 5 added rule 16, never repeating a mistake; version 4 of
+2026-12-16 added rule 15, working while the owner is away; version 3 of 2026-12-15 added rule 14, cleaning up
+after every job; version 2 of 2026-12-05 made rule 1 cover previews and a shared custom part set). Owner:
+Atharva Patil | P4inz. This file is the same in every p4inz-code repo.*

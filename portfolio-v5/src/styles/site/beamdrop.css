@@ -141,6 +141,12 @@
 .bd-calls p {
   max-width: 62ch;
 }
+.bd-note {
+  max-width: 64ch;
+  margin-bottom: 18px;
+  color: var(--dim);
+  font-size: 0.875rem;
+}
 .bd-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

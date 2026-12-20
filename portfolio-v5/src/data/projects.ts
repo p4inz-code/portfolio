@@ -148,7 +148,7 @@ export const PROJECTS: Project[] = [
     tagline: 'Your references, connected.',
     description:
       'A free, open-source, offline reference board for creative artists. Drop in images, GIFs, video, audio, PDFs, PureRef boards and live 3D models (glTF, OBJ, FBX, STL, USD and more), link cards with typed connections and see them as a graph in Map View, draw straight onto the board, share one card across several boards, and start from 21 templates. It has a floating toolbar called the island, rich-text notes, a Task Tracker, MoodLock (a read-only, always-on-top view for working from references) and a built-in Doctor for when something goes wrong. A plugin system includes a local-only MCP Bridge: an AI agent can read and edit the active board, off by default and reversible with undo. Windows, macOS and Linux. MIT licensed, no account, no telemetry.',
-    status: { kind: 'released', label: 'Ready · v9.9.14' },
+    status: { kind: 'released', label: 'Ready · v9.9.15' },
     shelf: 'Apps',
     icon: '/assets/icons/kanvaz.png',
     shot: '/assets/kanvaz/kanvaz-showcase-dark.webp',
@@ -172,10 +172,10 @@ export const PROJECTS: Project[] = [
     platforms: ['Windows', 'macOS', 'Linux'],
     role: 'Sole engineer + designer',
     started: 'June 2026',
-    currentVersion: 'v9.9.14',
+    currentVersion: 'v9.9.15',
     comingSoon: 'Next release coming soon.',
     nextMilestone: 'Shipping most weeks, driven by user feedback and a public beta lab on GitHub. No fixed roadmap.',
-    notes: 'v9.9.14 (14 Dec 2026) made dialogs a slim strip under the title bar, made drawings scale with the board and kept panning smooth on boards full of pen work. v9.9.13 (13 Dec) added seven things asked for in the beta lab, among them keeping a card always in front or behind, drawings that sit behind cards and rebindable mouse gestures. v9.9.8 to v9.9.12 (7 to 8 Dec) were documentation and fixes. v9.9.7 (7 Dec 2026) added a Text tool to the island toolbar. v9.9.2 (7 Dec) brought a small Home window, rich-text notes and text cards, rotating a card from its corner, a high-contrast theme, 21 rebuilt templates, zoom on a 250-card board going from 17 to 60 frames a second, and a PureRef 2.x reader that brings in every picture. v9.9.0 (5 Dec) replaced the second toolbar row with the floating island, made drawing a tool on the board (Scratch Board is no longer a separate view), added the Kanvaz Doctor inside the app, and replaced the system drop-downs, number boxes, check boxes and message boxes with Kanvaz\'s own. v9.8.9 (4 Dec) added Crop and a new Windows setup window, and v9.8.10 made that window show only real values after a demo number slipped into it. v9.8.5 to v9.8.8 (13 Nov to 2 Dec) added copy, cut and paste for cards, image resize, grid-line fixes and working one-click installs for the official plugins. v9.8.4 (10 Nov) moved to Electron 45 and refreshed the guide site; v9.8.3 (5 Nov) made the guide a searchable site, introduced Kanvaz Mini as a separate smaller app and moved to Electron 44.10.0 for two security advisories. Earlier in the 9.8 line came MoodLock (v9.8.1 and v9.8.2), overwrite protection for boards on shared drives and a reading-order Presentation Mode (v9.8.0), and before that the AI Export plugin (v9.7.0), Map View and the first drawing layer (v9.5.0), and OBJ, HDR, EXR and Krita previews (v9.2 to v9.4). Screenshots and the loop clip on the case study page are the current ones from the repository, taken on v9.9.2 and v9.9.3.',
+    notes: 'v9.9.15 (20 Dec 2026) added zoom while drawing, smoother pen lines, and outlines for arrows and text. v9.9.14 (14 Dec 2026) made dialogs a slim strip under the title bar, made drawings scale with the board and kept panning smooth on boards full of pen work. v9.9.13 (13 Dec) added seven things asked for in the beta lab, among them keeping a card always in front or behind, drawings that sit behind cards and rebindable mouse gestures. v9.9.8 to v9.9.12 (7 to 8 Dec) were documentation and fixes. v9.9.7 (7 Dec 2026) added a Text tool to the island toolbar. v9.9.2 (7 Dec) brought a small Home window, rich-text notes and text cards, rotating a card from its corner, a high-contrast theme, 21 rebuilt templates, zoom on a 250-card board going from 17 to 60 frames a second, and a PureRef 2.x reader that brings in every picture. v9.9.0 (5 Dec) replaced the second toolbar row with the floating island, made drawing a tool on the board (Scratch Board is no longer a separate view), added the Kanvaz Doctor inside the app, and replaced the system drop-downs, number boxes, check boxes and message boxes with Kanvaz\'s own. v9.8.9 (4 Dec) added Crop and a new Windows setup window, and v9.8.10 made that window show only real values after a demo number slipped into it. v9.8.5 to v9.8.8 (13 Nov to 2 Dec) added copy, cut and paste for cards, image resize, grid-line fixes and working one-click installs for the official plugins. v9.8.4 (10 Nov) moved to Electron 45 and refreshed the guide site; v9.8.3 (5 Nov) made the guide a searchable site, introduced Kanvaz Mini as a separate smaller app and moved to Electron 44.10.0 for two security advisories. Earlier in the 9.8 line came MoodLock (v9.8.1 and v9.8.2), overwrite protection for boards on shared drives and a reading-order Presentation Mode (v9.8.0), and before that the AI Export plugin (v9.7.0), Map View and the first drawing layer (v9.5.0), and OBJ, HDR, EXR and Krita previews (v9.2 to v9.4). Screenshots and the loop clip on the case study page are the current ones from the repository, taken on v9.9.2 and v9.9.3.',
   },
   {
     slug: 'pursue-os',
@@ -643,7 +643,7 @@ export const PROJECTS: Project[] = [
     tagline: 'Send files to your phone over your own Wi-Fi.',
     description:
       'Send files, folders, text and links between a computer and a phone, or between two computers, over your own Wi-Fi. The computer runs a small transfer server, the phone scans a QR code and opens it in the browser, so there is nothing to install on the receiving side. You allow each device on the computer. No cloud, no cables and no account. Free and open source under GPLv3, for Windows, macOS and Linux.',
-    status: { kind: 'released', label: 'Ready · v4.0.2' },
+    status: { kind: 'released', label: 'Ready · v4.2.0' },
     shelf: 'Apps',
     icon: '/assets/icons/beamdrop.png',
     shot: '/assets/beamdrop/beamdrop-site.webp',
@@ -664,7 +664,7 @@ export const PROJECTS: Project[] = [
     platforms: ['Windows', 'macOS', 'Linux'],
     role: 'Sole engineer',
     started: 'November 2026',
-    currentVersion: 'v4.0.2',
+    currentVersion: 'v4.2.0',
     nextMilestone: 'The repository roadmap and releases are on GitHub.',
   },
   {

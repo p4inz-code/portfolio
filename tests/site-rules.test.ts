@@ -59,6 +59,12 @@ test('no frosted glass, pill corners, soft gradients or hover lift', () => {
   for (const file of styles) {
     const text = bare(read(file));
     assert.doesNotMatch(text, /backdrop-filter|border-radius:\s*(999|9999)px/, file);
+    // 2026-12-20: a clip-path transition repainted a table on every scroll and dropped Status to 55 fps
+    // the one exception: the Kanvaz picture viewer opens from its thumbnail on a click, a single image, measured at a worst
+    // frame of 17 ms on laptop, 4K and phone
+    const scrolled = text.replace(/\.kz \.kz-viewer\.open[^{]*\{[^}]*\}/g, '');
+    assert.doesNotMatch(scrolled, /transition:[^;]*clip-path/, `${file}: animate transform and opacity, not clip-path`);
+    assert.doesNotMatch(text, /(drop-shadow\(|box-shadow:[^;]*?)(?<!\d )0 0 [1-9]\d*px/, `${file}: a glow, use a hard offset shadow`);
     assert.doesNotMatch(text, /linear-gradient\(\s*\d+deg,\s*(var\([\w-]+\)|#\w+)\s*,\s*(var\([\w-]+\)|#\w+)\s*\)/, `${file}: a soft gradient`);
     for (const [, selector, body] of text.matchAll(/([^{}]+)\{([^{}]*)\}/g))
       if (selector.includes(':hover')) assert.doesNotMatch(body, /translateY\(-|translate:\s*0 -/, `${file}: ${selector.trim()} lifts on hover`);
@@ -88,7 +94,7 @@ test('the Work page stays light and slow enough to follow', () => {
   const lib = read('src/scripts/site/library.js');
   const number = (name: string) => Number(lib.match(new RegExp(`${name} = ([\\d.]+)`))?.[1]);
   assert.ok(number('let sharp') <= 1.5, 'screen density above 1.5 drops frames');
-  assert.ok(number('const PACE') <= 1.6, 'screens move too fast to watch');
+  assert.ok(number('const TAU') >= 0.2 && number('const OMEGA') <= 5, 'screens start or move too abruptly');
   assert.ok(number('const NOTCH') >= 500, 'a spinning wheel runs through the projects');
   assert.match(lib, /px = size \* \(devicePixelRatio \|\| 1\)/, 'a wheel notch must be counted in device pixels, or a scaled display reads it as a trackpad');
   assert.match(lib, /const k = Math\.min\(1\.25,/, 'card pictures above 1.25 times are slow to send to the graphics card');

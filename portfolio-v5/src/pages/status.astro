@@ -4,11 +4,30 @@ import { PROJECTS } from '../data/projects';
 import { SITE } from '../data/site';
 import { CHANGELOG } from '../data/changelog';
 import { projectFacts, CHECKED_AT } from '../lib/machine-docs.ts';
+import history from '../data/release-history.json';
 
 const day = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const rows = [...PROJECTS].sort((a, b) => a.order - b.order).map((p) => ({ p, f: projectFacts(p) }));
 // the page carries the newest ten; the whole history is in changelog.json and the feed
 const latest = CHANGELOG.slice(0, 10);
+
+/* The heartbeat: one tick for every GitHub release on a time axis shared by every product, from the first repository to
+   the day it was checked. Several releases on one day make a taller tick. */
+type Hist = { created: string; releases: [string, string, string][] };
+const hist = history.projects as Record<string, Hist>;
+const dayN = (d: string) => Date.parse(d + 'T00:00:00Z') / 86400000;
+const t0 = Math.min(...Object.values(hist).map((h) => dayN(h.created))),
+  t1 = dayN(CHECKED_AT),
+  W = 180;
+const x = (d: string) => 4 + ((dayN(d) - t0) / Math.max(1, t1 - t0)) * (W - 8);
+const slugOf: Record<string, string> = { 'painz-browser': 'painz-browser', ascent: 'ascent' };
+function beat(slug: string) {
+  const h = hist[slugOf[slug] ?? slug];
+  if (!h) return null;
+  const perDay = new Map<string, number>();
+  for (const [d] of h.releases) perDay.set(d, (perDay.get(d) ?? 0) + 1);
+  return { made: x(h.created), n: h.releases.length, first: h.created, ticks: [...perDay].map(([d, n]) => ({ at: x(d), tall: Math.min(14, 5 + n * 2.2) })) };
+}
 ---
 <SiteLayout page="status" title={`Status | ${SITE.title}`} description="Live status and full version history for atharvapatil.tech and every product: a real changelog, no fabricated uptime claims.">
   <div class="doc-head"><h1>Where every product stands.</h1><p>What has shipped, what is being built, and why each version number changed.</p></div>
@@ -16,7 +35,7 @@ const latest = CHANGELOG.slice(0, 10);
   <section class="band">
     <h2>Every product</h2>
     <table class="board-t">
-      <thead><tr><th scope="col">Product</th><th scope="col">Status</th><th scope="col">Version</th><th scope="col">Released</th><th scope="col">License</th></tr></thead>
+      <thead><tr><th scope="col">Product</th><th scope="col">Status</th><th scope="col">Version</th><th scope="col">Released</th><th scope="col">Releases on GitHub</th><th scope="col">License</th></tr></thead>
       <tbody>
         {rows.map(({ p, f }) => (
           <tr>
@@ -24,6 +43,22 @@ const latest = CHANGELOG.slice(0, 10);
             <td data-k="Status">{p.status.label.split(' · ')[0]}</td>
             <td data-k="Version">{f.version ?? 'None yet'}</td>
             <td data-k="Released">{f.versionDate ? day(f.versionDate) : 'Not listed'}</td>
+            <td data-k="Releases" class="beat-c">
+              {(() => {
+                const b = beat(p.slug);
+                if (!b) return <span class="small">No repository</span>;
+                return (
+                  <span class="beat-w">
+                    <svg class="beat" viewBox={`0 0 ${W} 22`} width={W} height="22" role="img" aria-label={b.n ? `${b.n} releases since ${day(b.first)}` : `Repository made ${day(b.first)}, no releases yet`}>
+                      <line x1="0" y1="18" x2={W} y2="18" class="base" />
+                      <rect x={b.made - 2} y="15" width="5" height="5" class="made" />
+                      {b.ticks.map((t) => <line x1={t.at} y1="18" x2={t.at} y2={18 - t.tall} class="tk" />)}
+                    </svg>
+                    <b class="beat-n">{b.n}</b>
+                  </span>
+                );
+              })()}
+            </td>
             <td data-k="License">{p.license ?? 'Not listed'}</td>
           </tr>
         ))}
@@ -48,6 +83,22 @@ const latest = CHANGELOG.slice(0, 10);
     <p class="small" style="margin-top:20px">These are the newest {latest.length} of {CHANGELOG.length}. <a class="link" href="/changelog.json">The whole history</a> is a file, or follow the <a class="link" href="/feed.xml">feed</a>.</p>
   </section>
   <script>
+    // the heartbeats draw in, row by row, as the table scrolls into view
+    const rows = [...document.querySelectorAll<HTMLElement>('.board-t tbody tr')];
+    const still = document.documentElement.dataset.motion === 'off';
+    if (!still && 'IntersectionObserver' in window) {
+      document.querySelector('.board-t')!.classList.add('armed');
+      const seen = new IntersectionObserver((hits) => {
+        hits.forEach((h) => {
+          if (!h.isIntersecting) return;
+          const row = h.target as HTMLElement;
+          row.style.setProperty('--d', `${(rows.indexOf(row) % 8) * 45}ms`);
+          row.classList.add('in');
+          seen.unobserve(row);
+        });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      rows.forEach((r) => seen.observe(r));
+    }
     const log = document.getElementById('log')!;
     log.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('.more'); if (!b) return;

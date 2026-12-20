@@ -20,6 +20,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v6.4.0',
+    kind: 'released',
+    summary: 'Every page now has one thing that is its own, the cards on Work arrive whole, and shared links get a new picture.',
+    body: [
+      'Status draws a release heartbeat for every product: one tick for each GitHub release, on one shared time line. Contact has a five cell ruler that fills as the message gets ready, and a stamp when it is sent. Services shows real work as a small fan of plates that opens when you point at it. The long text pages have a reading ruler beside the contents. On the 3D page the big 3D is solid and turns to face you.',
+      'Work: every screen arrives whole along one 3D path with a small lift and a turn, and moves start and end softly. Measured frame by frame: no overshoot, a gentle start and no jerks.',
+      'Main page: after the word, the camera follows your scroll directly and stops when you stop. Each move has a long stretch of scroll to itself, and between projects the camera swings round on an arc. The page is 3D on phones too, with the picture above a slim title strip.',
+      'The glows in dark mode are hard offset shadows now, and shared links show a new picture.',
+      'Versions follow GitHub: Kanvaz v9.9.15 and BeamDrop v4.2.0. The BeamDrop screens on its page are marked as captured on v4.0.2.',
+    ],
+  },
+  {
     version: 'v6.3.0',
     kind: 'released',
     summary: 'The main page is 3D on phones and tablets too, and everything after the P4INZ reveal moves slower and softer.',

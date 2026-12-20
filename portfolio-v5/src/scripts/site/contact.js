@@ -118,6 +118,34 @@
     }, 1400);
   }
 
+  /* The ruler: five cells that fill as the message gets ready (name, email, what for, budget, message). The count is also
+     written in words, so the state is never only a fill. A sent message is stamped on the plate. */
+  const cells = [...document.querySelectorAll('#meter i')],
+    meterText = $('#meter-t');
+  const progress = () => {
+    const done = [
+      $('#name').value.trim().length >= 2,
+      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test($('#email').value.trim()),
+      !!picks.service.value(),
+      !!picks.budget.value(),
+      $('#msg').value.trim().length >= 10,
+    ];
+    const n = done.filter(Boolean).length;
+    cells.forEach((c, i) => c.classList.toggle('on', done[i]));
+    meterText.textContent = n === 5 ? 'All filled in. Ready to send.' : `${n} of 5 filled in`;
+    form.querySelector('.stamp')?.remove();
+  };
+  let queued = 0;
+  ['input', 'click', 'keyup', 'change'].forEach((t) =>
+    form.addEventListener(t, () => (queued ||= requestAnimationFrame(() => ((queued = 0), progress())))),
+  );
+  const stamp = () => {
+    const s = document.createElement('div');
+    s.className = 'stamp';
+    s.setAttribute('aria-hidden', 'true');
+    s.textContent = 'Sent';
+    form.append(s);
+  };
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (busy) return;
@@ -178,6 +206,8 @@
       form.reset();
       picks.service.clear();
       picks.budget.clear();
+      progress();
+      stamp();
     } else byMail(f);
   });
   form.addEventListener('keydown', (e) => {

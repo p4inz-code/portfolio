@@ -173,13 +173,15 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
       img: '/assets/painz-browser/painz-hero.webp',
     },
   ];
-  const S0 = (n) => 0.36 + n * 0.14; // scroll position where chapter n is centred
+  const GAP = 0.14; // camera distance between two chapters
+  const S0 = (n) => 0.36 + n * GAP; // scroll position where chapter n is centred
   /* The page scroll has one extra act: between ACT0 and ACT1 the camera waits while the disc leaves and the word
      turns into a solid object. camS maps page scroll to the camera's path; pageS maps back. */
-  const ACT0 = 0.029,
-    ACT1 = 0.316,
-    ACT2 = 0.4,
-    S2 = 0.34; // after the act the camera dives through the disc to the first screen, over its own stretch of scroll
+  const PAGE = 2600, // the page is this many screens of scroll, in percent: 55 for the hero, 600 in all for the word, 820 with the dive
+    ACT0 = 55 / PAGE,
+    ACT1 = 600 / PAGE,
+    ACT2 = 820 / PAGE,
+    S2 = 0.34; // after the word the camera dives through the disc to the first screen, over its own stretch of scroll
   const camS = (p) =>
     p < ACT0
       ? (p / ACT0) * 0.1
@@ -2301,6 +2303,7 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
   });
   let sTarget = 0,
     sVel = 0,
+    sFil = 0,
     sCur = 0,
     tPrev = performance.now(),
     dpr = 1,
@@ -2314,7 +2317,7 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
       if (scrollY !== lastY) dir = scrollY > lastY ? 1 : -1;
       lastY = scrollY;
       clearTimeout(restTimer);
-      restTimer = setTimeout(rest, 280);
+      restTimer = setTimeout(rest, 450);
     },
     { passive: true },
   );
@@ -2334,9 +2337,11 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
     if (held || state.reduce || root.dataset.home !== '3d') return;
     const s = camS(scrollY / scrollMax()),
       first = S0(0) + 0.012,
-      at = (s - first) / 0.125;
+      at = (s - first) / GAP;
     if (s < first - 0.07 || at > 4.15) return; // the opening and the way out stay free
-    const n = Math.max(0, Math.min(4, dir > 0 ? Math.ceil(at - 0.2) : Math.floor(at + 0.2)));
+    const n = Math.max(0, Math.min(4, Math.round(at)));
+    // it only finishes a move you almost made; it never makes one for you
+    if (Math.abs(at - n) > 0.3) return;
     const goal = Math.round(pageS(S0(n) + 0.012) * scrollMax());
     if (Math.abs(goal - scrollY) > 2) scrollTo({ top: goal, behavior: 'smooth' });
   }
@@ -2368,35 +2373,39 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
     // the hero palette first, then each chapter's palette as the camera passes
     const c0 = S0(0);
     if (s <= c0) return blendVec(HERO, PV[0], sm(clamp01((s - 0.12) / (c0 - 0.12))));
-    const c = (s - c0) / 0.125;
+    const c = (s - c0) / GAP;
     if (c >= 4) return PV[4];
     const i = Math.floor(c);
     return blendVec(PV[i], PV[i + 1], sm(clamp01((c - i - 0.35) / 0.65)));
   }
 
+  const TRACE = location.search.includes('debug') ? (window.__trace = []) : null;
   function loop(now) {
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - tPrev) / 1000);
     tPrev = now;
     govern(dt);
     const T = state.reduce ? 4000 : now; // with motion off, time stands still
+    if (TRACE) TRACE.push([now - dt * 1000, sCur]); // ?debug keeps every frame's camera position for the frame by frame test
     if (state.reduce) sCur = sTarget;
     else {
       if (sCur < ACT1) {
-        // the word reveal plays exactly as it always has
-        const d = Math.max(-0.11 * dt, Math.min(0.11 * dt, (sTarget - sCur) * (1 - Math.pow(0.0008, dt))));
+        // the word reveal plays at the pace it always has
+        const d = Math.max(-0.0806 * dt, Math.min(0.0806 * dt, (sTarget - sCur) * (1 - Math.pow(0.0008, dt))));
         sCur += d;
         sVel = d / dt;
+        sFil = sCur;
       } else {
-        /* After the reveal: a spring toward the scroll with a top speed, so a move starts and ends softly and a flick cannot
-           throw the camera past a project. The top speed is in page units a second; one project to the next takes about a second. */
-        const most = sCur < ACT2 ? 0.06 : 0.055,
-          k = 9,
+        /* After the reveal the camera is tied to your scroll: a short soft ease behind it, so it stops when you stop and
+           never plays on by itself. The slowness is in the distance: every move has a long stretch of scroll to itself. */
+        const most = 0.1,
+          k = 34,
           c = 2 * Math.sqrt(k);
-        sVel = clamp(sVel + (k * (sTarget - sCur) - c * sVel) * dt, -most, most);
+        sFil += (sTarget - sFil) * (1 - Math.exp(-dt / 0.16)); // the goal is eased first, so a move starts gently
+        sVel = clamp(sVel + (k * (sFil - sCur) - c * sVel) * dt, -most, most);
         sCur += sVel * dt;
-        if (Math.abs(sTarget - sCur) < 0.00003 && Math.abs(sVel) < 0.0004) {
-          sCur = sTarget;
+        if (Math.abs(sTarget - sCur) < 0.00003 && Math.abs(sVel) < 0.0004 && Math.abs(sTarget - sFil) < 0.00003) {
+          sCur = sFil = sTarget;
           sVel = 0;
         }
       }
@@ -2466,7 +2475,10 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
     let [eye, tgt] = state.reduce || act <= 0 || act >= 1 ? camAt(s) : shot(act, camAt(s));
     // an upright screen is narrow: the camera stands further back so a screen and the word keep their width
     const aspect = innerWidth / innerHeight,
-      back = aspect < 1.6 ? Math.min(2.2, Math.pow(1.6 / aspect, 0.62)) : 1;
+      chapterBack = aspect < 1.6 ? Math.min(2.2, Math.pow(1.6 / aspect, 0.62)) : 1;
+    // the opening frame shows the whole word: stand back further there, and ease to the chapter distance as the word turns
+    const wordBack = aspect < 1.6 ? Math.min(3.2, Math.pow(1.6 / aspect, 0.9)) : 1,
+      back = chapterBack + (wordBack - chapterBack) * (1 - sm(clamp01(act / 0.18)));
     const e = [
       tgt[0] + (eye[0] - tgt[0]) * back + mouse.lx * 0.16,
       tgt[1] + (eye[1] - tgt[1]) * back + mouse.ly * 0.09,

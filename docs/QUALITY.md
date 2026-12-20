@@ -1,0 +1,55 @@
+# Quality record, 2026-12-20 (rule 21)
+
+Each page is scored 1 to 10 against rules 17 to 21: **Cin**ematic (a camera, a lead, a pace), **Ani**mation craft,
+**Cre**ative (a signature idea), **Int**eractive, **Uni**que to this site. The bar is 8. These are my own judgements
+from real frames at phone, tablet and desktop sizes; the evidence column says what was looked at or measured.
+Scores are not measurements, and nothing here replaces the owner's eye.
+
+| Page | Cin | Ani | Cre | Int | Uni | Signature idea and evidence |
+|---|---|---|---|---|---|---|
+| Main | 9 | 9 | 9 | 8 | 9 | The disc, the solid word, and a camera that shoots it like a title sequence. Frames at 5 phone and tablet sizes and desktop; 60 fps from phone to 4K; camera follows scroll, jerk 0.6 to 6 |
+| Work | 8 | 8 | 8 | 8 | 8 | Screens arriving whole along one 3D path. Frame test: peak 1.15 screens/s, no overshoot, gentle start, jerk 18 to 55; 0 frames over 17.2 ms |
+| About | 7 | 7 | 8 | 8 | 8 | A pinboard of notes. Seen in frames only, not re-tested this sprint |
+| Resume | 6 | 6 | 8 | 7 | 8 | A poster, with a download sheet. Seen in frames only |
+| Support | 8 | 7 | 8 | 6 | 8 | Pieces of the broken disc adrift in 3D behind a receipt. Frames at 3 sizes; fainter below 1100 px |
+| Contact | 6 | 8 | 8 | 9 | 8 | A completeness ruler and a sent stamp. Stepped through 0, 1, 3, 5 of 5 and the send |
+| Status | 6 | 8 | 8 | 7 | 9 | A release heartbeat for every product, one tick per real GitHub release. Reveal frames at desktop and phone |
+| Services | 6 | 7 | 8 | 8 | 8 | Real work as a fan of plates that opens on hover or focus. Frames at rest, opening, open and on a phone |
+| 3D | 7 | 8 | 8 | 9 | 8 | A solid 3D that turns to face the pointer. Frames at rest and at three pointer positions; angle speeds logged |
+| Privacy, Terms, Accessibility, Editorial | 5 | 6 | 7 | 7 | 7 | A reading ruler beside the contents. Calm on purpose, see the note below |
+| Kanvaz | 7 | 7 | 9 | 7 | 9 | The board grid, crop marks and tick scale. Frames only |
+| BeamDrop | 7 | 8 | 8 | 7 | 8 | A transfer bar that fills as you read. Screens are v4.0.2 captures, the app is on v4.2.0 |
+| Kinoz | 7 | 7 | 8 | 8 | 8 | A chapter timeline you can jump along. Frames only |
+| Painz Browser | 8 | 8 | 9 | 9 | 9 | A crack through the page and eight themes that re-colour it live. Frames only |
+| Nexus | 7 | 8 | 8 | 7 | 9 | A lock that seats itself once. Frames only |
+| Pursue OS | 6 | 7 | 8 | 6 | 8 | A red evidence thread through the workflow diagram. Frames only |
+| Project Ascent | 7 | 7 | 8 | 7 | 8 | A pixel language for a pixel game. Frames only |
+| Mission OS | 6 | 6 | 8 | 8 | 7 | A seven step installer you click through. Frames only |
+
+## Below the bar, and why it stands
+
+- **The four long text pages** (Privacy, Terms, Accessibility, Editorial) score 5 to 6 on cinematic and animation on
+  purpose: they are documents, and calm is the right pace. They got a reading ruler. The owner should confirm
+  that this reading of rule 18 is right for legal text.
+- **Resume, Pursue OS, Mission OS** are at 6 on cinematic. Each has a signature, but its framing and pace were not
+  rebuilt this sprint. They are first on the next one.
+- **Case studies seen in frames only** (About, Resume, Kanvaz, Kinoz, Painz, Nexus, Pursue, Ascent, Mission): their
+  animations were not run through a frame by frame test. Rule 17 asks for that, so it is still owed.
+
+## Measurements (final build)
+
+- `npm test`: 54 checks, all passing (the checks guard the rules and the numbers listed here).
+- `npm run audit` on all 23 pages: nothing found. It covers looks (no browser-drawn controls, no repeated ids, no
+  broken pictures, no script errors, no sideways scroll) at 320x640, 390x844, 844x390, 768x1024, 1024x768, 1366x768,
+  1920x1080 and 2560x1440 with every window open; contrast in light and dark; keyboard focus; reduced motion.
+- Speed, scrolling: 60 fps on phone, tablet, laptop, 1080p, 1440p and 4K for `/`, `/work/`, `/status/`, `/contact/`,
+  `/services/` and `/3d/`, with no frame over 50 ms. (Status was at 55 fps until its reveal stopped animating
+  clip-path.)
+- Work frame by frame: one step peaks at 1.15 screens/s, starts at 0.016, no overshoot, jerk 18 to 55; three notches
+  move exactly three screens.
+- Main page frame by frame: the camera tied to scroll, chapter moves with jerk 0.6 to 6; the word reveal keeps its
+  own original pace.
+- Phone and tablet walks of the 3D main page at 360x740, 390x844, 430x932, 768x1024 and 844x390: zero overflow, the
+  word whole on every portrait size, the picture above a slim title strip.
+
+Not measured: a real phone, Safari, Firefox, and the owner's own mouse and screen.

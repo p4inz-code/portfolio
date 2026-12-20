@@ -8,7 +8,12 @@
   // uploads, with a button that copies the report. Nothing is sent anywhere.
   const debug = location.search.includes('debug') ? recorder() : null;
   let sharp = 1.5; // the highest pixel density the Work screens are drawn at; above this a move costs frames
-  const PACE = 1.1; // top speed of a one-screen move, in screens a second: slow enough to watch the change happen
+  const CLEAN = true; // every screen arrives whole, along one 3D path, instead of in pieces
+  // How a screen follows the wheel. The goal is eased first (time constant TAU), then a soft spring (natural frequency OMEGA)
+  // follows that. Together they give an S-curve: the move starts gently, peaks near one screen a second at about 0.45 s,
+  // and lands without overshoot at about 1.8 s. Measured on a simulated step: peak 1.15 screens/s, no overshoot.
+  const TAU = 0.25;
+  const OMEGA = 4.4;
   const NOTCH = 750; // a spinning wheel moves one screen this often (ms)
   const slow = [];
   function recorder() {
@@ -17,6 +22,8 @@
     let uploads = 0,
       fastest = 0,
       was = null;
+    const trace = []; // every frame: time and screen position, for the frame by frame test
+    window.__trace = trace;
     const box = document.createElement('button');
     box.type = 'button';
     box.style.cssText =
@@ -40,10 +47,12 @@
     if (document.body) document.body.append(box);
     return {
       upload: () => uploads++,
-      frame(gap, at) {
+      frame(gap, at, time) {
         if (gap > 250) return; // the page was idle, this is not a slow frame
         if (was !== null && gap > 4) fastest = Math.max(fastest, (Math.abs(at - was) * 1000) / gap);
         was = at;
+        trace.push([time, at]); // the browser's own frame time, so the speeds are not blurred by when the script ran
+        if (trace.length > 6000) trace.shift();
         gaps.push(gap);
         if (gaps.length > 3000) gaps.shift();
         if (gap > 25) slow.push(`${gap.toFixed(0)} ms at card ${at.toFixed(2)}`);
@@ -70,6 +79,7 @@
     show = 'All',
     flat = false;
   let p = 0,
+    pf = 0, // the goal after it has been eased
     target = 0,
     current = -1,
     vel = 0;
@@ -758,15 +768,22 @@
 
   /* where the screen at distance d from the current one stands */
   const place = (d, i, travel = 1) => {
-    const [wx, wy] = way.get(i) || [0.35, -0.94],
+    const [wx, wy] = way.get(i) || [1, 0],
+      a = Math.abs(d),
+      // the path runs mostly sideways: at least seven tenths of it is across, a third of the up and down is kept
+      px = (wx < 0 ? -1 : 1) * Math.max(Math.abs(wx), 0.7),
+      py = wy * 0.35,
+      n = Math.hypot(px, py) || 1,
       k = clamp(d, -1.5, 1.5) * (travel < 1 ? 0.5 : 1);
     return {
-      x: view.cx + d * travel * wx * view.halfW * 1.25,
-      y: view.cy + d * travel * wy * view.halfH * 1.55,
-      z: -Math.pow(Math.abs(d), 1.35) * 2.4 * (travel < 1 ? 0.5 : 1),
-      rx: k * wy * -0.3,
-      ry: -k * wx * 0.5,
-      rz: k * (wx * 0.13 - wy * 0.04),
+      x: view.cx + d * travel * (px / n) * view.halfW * 1.15,
+      // a small lift in the middle of the flight, so it travels on an arc
+      y: view.cy + d * travel * (py / n) * view.halfH * 0.9 + Math.sin(Math.PI * Math.min(a, 1)) * view.halfH * 0.07,
+      z: -Math.pow(a, 1.5) * 1.5 * (travel < 1 ? 0.5 : 1),
+      // it turns to face the middle as it comes in, a quarter turn at most, with a trace of lean
+      rx: k * wy * -0.06,
+      ry: (-k * px * 0.4) / n,
+      rz: k * px * 0.025,
     };
   };
 
@@ -826,6 +843,7 @@
     'ink',
   ];
   const sceneOf = (i) => {
+    if (CLEAN) return 0;
     const slug = list[i]?.slug;
     if (OWN[slug]) return SCENE[OWN[slug]];
     const n = (i * 5 + 3) % SPARE.length;
@@ -877,7 +895,7 @@
   function drawLibrary(now, fly) {
     clear(colour('bg'));
     const vp = mul(persp(FOV, view.w / view.h, 0.1, 40), move(0, 0, -D));
-    const ripple = clamp(Math.abs(vel) * 0.42, 0, 1);
+    const ripple = clamp(Math.abs(vel) * 0.14, 0, 1); // a little bend while it moves, never a wobble
     const band = 0.5 + Math.sin(p * Math.PI + now / 2600) * 0.34;
     for (let i = list.length - 1; i >= 0; i--) {
       if (p < -0.8) break; // still in the cloud
@@ -896,7 +914,7 @@
         here = i === current;
       let size = [view.sw, view.sh],
         amp = ripple,
-        dim = 1 - clamp(Math.abs(d), 0, 1) * 0.3,
+        dim = 1 - clamp(Math.abs(d), 0, 1) * 0.45,
         bulge = 1;
       if (fly > 0) {
         // into the screen: it comes forward and flattens
@@ -1075,15 +1093,16 @@
   }
   function tick(now) {
     if (flat) return;
-    debug?.frame(now - last, p);
-    // sharpness gives way to smoothness: if moving frames run long on this machine, draw at a lower density
+    debug?.frame(now - last, p, last);
+    // Smoothness comes before sharpness. If frames of a moving screen run long (more than a 60 Hz frame), the canvas is drawn at
+    // a lower density within a dozen frames and stays there, one step at a time, down to one pixel per CSS pixel.
     if (Math.abs(vel) > 0.05 && now - last < 200) {
       slow.push(now - last);
-      if (slow.length >= 40) {
-        const mean = slow.reduce((a, b) => a + b, 0) / slow.length;
+      if (slow.length >= 12) {
+        const mean = slow.reduce((x, y) => x + y, 0) / slow.length;
         slow.length = 0;
-        if (mean > 21 && sharp > 1.25) {
-          sharp -= 0.25;
+        if (mean > 18.5 && sharp > 1) {
+          sharp = Math.max(1, sharp - 0.25);
           measure();
         }
       }
@@ -1091,17 +1110,16 @@
     if (upload()) wake(60);
     const dt = clamp((now - last) / 1000, 0.001, 0.05);
     last = now;
-    const k = 16,
-      c = 2 * Math.sqrt(k);
-    // a one-screen move never outruns the eye; a long jump (the list, the scroll bar) may go faster to get there
-    const most = PACE + Math.max(0, Math.abs(target - p) - 1.1) * 3;
+    pf += (target - pf) * (1 - Math.exp(-dt / TAU));
+    const k = OMEGA * OMEGA,
+      c = 2 * OMEGA;
     for (let left = dt; left > 0; left -= 1 / 120) {
       const h = Math.min(left, 1 / 120);
-      vel = clamp(vel + (k * (target - p) - c * vel) * h, -most, most);
+      vel = clamp(vel + (k * (pf - p) - c * vel) * h, -9, 9);
       p += vel * h;
     }
-    if (Math.abs(target - p) < 0.0004 && Math.abs(vel) < 0.004) {
-      p = target;
+    if (Math.abs(target - p) < 0.0004 && Math.abs(vel) < 0.004 && Math.abs(target - pf) < 0.0004) {
+      p = pf = target;
       vel = 0;
     }
     const want = mouse.over && mode === 'lib' && now - mouse.moved < 700 ? 0.16 : 0;
@@ -1365,7 +1383,7 @@
     if (mode !== 'lib' || !list[i]) return;
     roomItem = list[i];
     current = i;
-    target = p = i;
+    target = p = pf = i;
     vel = 0;
     opener = from || cap.querySelector('[data-enter]');
     for (const kind of ['main', 'name', 'facts']) texture(roomItem, kind);
@@ -1601,7 +1619,7 @@
     born = 0;
     current = -1;
     onScroll();
-    p = target;
+    p = pf = target;
     wake(1500);
     warmGL();
     warmScenes();
