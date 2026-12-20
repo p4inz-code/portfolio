@@ -20,6 +20,10 @@ const projects = R.projects.map((x) => ({ ...x, p: PROJECTS.find((p) => p.slug =
     <h1>{R.name}</h1>
     <p class="cv-role">{R.role}</p>
     <p class="cv-head">{R.headline}</p>
+    <dl class="cv-glance">
+      <div><dt>Now</dt><dd>{R.experience[0].title}, {R.experience[0].org}, {R.experience[0].when.split(',')[0]}</dd></div>
+      <div><dt>Studying</dt><dd>{R.education.degree}, {R.education.school.split(',')[0]}, {R.education.when.split(',')[0]}</dd></div>
+    </dl>
     <div class="cv-get">
       <button type="button" class="act solid" id="dl" aria-expanded="false" aria-controls="dl-menu">Download resume</button>
       <ul id="dl-menu" class="sheets" hidden>
@@ -77,13 +81,13 @@ const projects = R.projects.map((x) => ({ ...x, p: PROJECTS.find((p) => p.slug =
         ))}
       </section>
       <div>
-        <section aria-labelledby="sk-h">
-          <h2 id="sk-h">Skills</h2>
-          <dl class="cv-skills">{R.skills.map((s) => <div><dt>{s.group}</dt><dd>{s.items}</dd></div>)}</dl>
-        </section>
         <section aria-labelledby="ed-h">
           <h2 id="ed-h">Education</h2>
           <p><b>{R.education.degree}</b><br />{R.education.school}<br /><span class="when">{R.education.when}</span></p>
+        </section>
+        <section aria-labelledby="sk-h">
+          <h2 id="sk-h">Skills</h2>
+          <dl class="cv-skills">{R.skills.map((s) => <div><dt>{s.group}</dt><dd>{s.items}</dd></div>)}</dl>
         </section>
         <section aria-labelledby="co-h">
           <h2 id="co-h">Contact</h2>

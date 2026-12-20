@@ -243,3 +243,14 @@ test('the feedback form is linked from Contact, named in the leave notice and de
   assert.match(privacy, /Google Forms/);
   assert.match(leave, /docs\\\.google\\\.com\$\/, 'Google Forms'/);
 });
+
+// 2026-12-21: a recruiter's first look goes to name, title, company, dates and education, so the Resume page shows them on
+// the first screen, in one column, and prints as a plain sheet without the menu.
+test('the Resume page leads with the facts a recruiter reads first, keeps one column and prints plain', () => {
+  const page = read('src/pages/resume.astro'),
+    css = read('src/styles/site/resume.css');
+  assert.match(page, /class="cv-glance"[\s\S]*R\.experience\[0\][\s\S]*R\.education/, 'now and studying under the name');
+  assert.match(css, /\.cv-two \{\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\);/, 'one column');
+  const print = css.slice(css.lastIndexOf('@media print'));
+  assert.match(print, /\.top,[\s\S]*\.foot,[\s\S]*display: none !important/, 'no site chrome on paper');
+});

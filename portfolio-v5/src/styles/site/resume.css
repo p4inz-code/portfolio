@@ -17,7 +17,7 @@
 }
 .cv-top h1 {
   font:
-    400 clamp(4rem, 11vw, 11rem)/0.86 'Commune',
+    400 clamp(3.6rem, 9vw, 8.5rem)/0.88 'Commune',
     Impact,
     sans-serif;
 }
@@ -31,6 +31,25 @@
   color: #fbcb2f;
   font-size: clamp(1.3rem, 2.4vw, 2.1rem);
   line-height: 1.3;
+}
+.cv-glance {
+  display: grid;
+  gap: 6px;
+  max-width: 52rem;
+  margin-top: 18px;
+  font-size: clamp(0.9375rem, 1.3vw, 1.125rem);
+}
+.cv-glance div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 12px;
+}
+.cv-glance dt {
+  color: #fbcb2f;
+  font-weight: 700;
+}
+.cv-glance dd {
+  margin: 0;
 }
 .cv-get {
   position: relative;
@@ -215,8 +234,12 @@
 }
 .cv-two {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 40px 64px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+}
+.cv-two > div,
+.cv-two > section {
+  max-width: 60rem;
 }
 .cv-two > div {
   display: grid;
@@ -260,6 +283,10 @@
   }
 }
 @media (max-width: 560px) {
+  .cv-glance div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
   .sheets a {
     width: calc((100vw - 2 * var(--side) - 20px) / 2);
     height: 176px;
@@ -276,7 +303,61 @@
   transition: none;
 }
 @media print {
-  .cv-get {
+  @page {
+    margin: 12mm;
+  }
+  .top,
+  .foot,
+  nav,
+  .cv-get,
+  .cv-top::after,
+  .mg-shutter,
+  .cv-stats {
+    display: none !important;
+  }
+  .cv-top,
+  .cv-top h1,
+  .cv-head,
+  .cv-glance dt {
+    background: none;
+    color: #000;
+  }
+  .cv-top {
+    padding: 0 0 8px;
+  }
+  .cv-top h1 {
+    font-size: 28pt;
+  }
+  .cv-body {
+    gap: 10pt;
+    padding: 8pt 0 0;
+    font-size: 8.5pt;
+    line-height: 1.35;
+  }
+  .cv-body h2 {
+    margin-bottom: 4pt;
+    background: none;
+    color: #000;
+  }
+  .cv-work {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8pt;
+  }
+  .cv-two {
+    gap: 8pt;
+  }
+  .cv-body ul {
+    margin: 2pt 0 0;
+  }
+  .cv-work img {
     display: none;
+  }
+  article,
+  section {
+    break-inside: avoid;
+  }
+  a {
+    color: #000;
+    text-decoration: none;
   }
 }

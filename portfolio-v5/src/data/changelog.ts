@@ -20,6 +20,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v6.6.1',
+    kind: 'released',
+    summary: 'The Resume page opens with what a recruiter looks for first, and prints as a plain sheet.',
+    body: [
+      'Under the name there are now two lines: what I do now, with the company and the year, and what I am studying, with the university and the years. Recruiters spend their first seconds on exactly these.',
+      'The page is one column in reading order: projects, experience, education, skills, contact. The name is a little smaller so the facts and the download button fit on the first screen of a laptop.',
+      'Printing the page gives two plain sheets with no menu, no footer and no coloured band. The downloads are unchanged: PDF, Word, Markdown and plain text, all from the same data.',
+    ],
+  },
+  {
     version: 'v6.6.0',
     kind: 'released',
     summary: 'The main page after the word is rebuilt as worlds, the pointer opens a gap in the letters like it does in the disc, and the Support bill has its tip line.',
