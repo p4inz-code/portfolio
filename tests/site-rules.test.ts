@@ -130,3 +130,91 @@ test('the resume claims no platform a project does not ship for', () => {
         assert.ok(project.platforms.some((p) => p.includes(os)), `${entry.slug}: ${os} is not a platform it ships for`);
   }
 });
+
+test('rule 18: alignment is written down, checked by the audit, and the header switches fit a 320 screen', () => {
+  const rules = readFileSync(fileURLToPath(new URL('../P4INZ_RULES.md', import.meta.url)), 'utf8');
+  assert.match(rules, /## 18\. Alignment/);
+  const doc = readFileSync(fileURLToPath(new URL('../docs/ALIGNMENT.md', import.meta.url)), 'utf8');
+  for (let n = 1; n <= 9; n++) assert.match(doc, new RegExp(`## ${n}\\. `), `docs/ALIGNMENT.md is missing skill ${n}`);
+  const audit = read('tools/audit-site.mjs');
+  assert.match(audit, /past the screen edge/);
+  assert.match(audit, /stretched/);
+  const css = read('src/styles/site/site.css');
+  assert.match(css, /@media \(max-width: 520px\)[^}]*\{[^}]*\.top\s*\{[^}]*gap: 10px/s);
+  assert.match(css, /@media \(max-width: 340px\)[\s\S]*?\.motionsw span/);
+});
+
+test('the portfolio standards state the line this site is built on, and the shared rules do not carry it', () => {
+  const std = readFileSync(fileURLToPath(new URL('../docs/STANDARDS.md', import.meta.url)), 'utf8');
+  assert.match(std, /Cinematic, animated, creative, interactive and unique is the main thing in this site's UX/);
+  for (let n = 1; n <= 5; n++) assert.match(std, new RegExp(`## S${n}\\. `));
+  const rules = readFileSync(fileURLToPath(new URL('../P4INZ_RULES.md', import.meta.url)), 'utf8');
+  assert.doesNotMatch(rules, /## 18\. Cinematic|## 19\. Interactive: everything answers|## 20\. Creative and unique|## 21\. Effects have a reason/);
+});
+
+test('the other pages use the motion graphics kit, and it stays straight edged', () => {
+  const mg = read('src/scripts/site/mg.js'),
+    css = read('src/styles/site/site.css');
+  assert.doesNotMatch(mg, /arc\(|clip-path|border-radius/, 'the circle and the turning card belong to the main page only');
+  assert.match(css, /\.mg-shutter i \{[^}]*scaleY/s);
+  assert.match(read('src/layouts/SiteLayout.astro'), /scripts\/site\/mg\.js/);
+});
+
+test('rules 19 to 21: interactive things stay readable on hover, presentation has a method, the audit points at controls', () => {
+  const rules = readFileSync(fileURLToPath(new URL('../P4INZ_RULES.md', import.meta.url)), 'utf8');
+  for (const n of [19, 20, 21]) assert.match(rules, new RegExp(`## ${n}\\. `));
+  const doc = readFileSync(fileURLToPath(new URL('../docs/PRESENTATION.md', import.meta.url)), 'utf8');
+  for (let n = 1; n <= 8; n++) assert.match(doc, new RegExp(`^${n}\\. \\*\\*`, 'm'), `presentation skill ${n}`);
+  assert.match(read('tools/audit-site.mjs'), /text vanishes on hover/);
+  // a background shorthand on the header buttons would wipe the fill that shows on hover
+  const home = read('src/styles/site/home.css');
+  const walk = home.slice(home.indexOf("body[data-walk] .top > * {"), home.indexOf("body[data-walk] .top > * {") + 220);
+  assert.doesNotMatch(walk, /\n\s*background:/);
+});
+
+test('pages get a small room of objects, the leave notice is our own window, and tablets keep the side rail', () => {
+  const room = read('src/scripts/site/room.js'),
+    leave = read('src/scripts/site/leave.js'),
+    css = read('src/styles/site/site.css');
+  for (const page of ["'3d'", 'about', 'services', 'status', 'contact']) assert.ok(room.includes(page), 'a room for ' + page);
+  assert.doesNotMatch(leave, /\b(confirm|alert|prompt)\(/, 'no browser message boxes');
+  assert.match(leave, /role', 'dialog'/);
+  assert.doesNotMatch(css, /max-width: 900px\) and \(orientation: portrait\)/, 'upright tablets are no longer a phone');
+});
+
+test('the project rooms on the Work page get feature objects only for products with something to show', () => {
+  const f = read('src/scripts/site/feature-objects.js');
+  for (const slug of ['kanvaz', 'beamdrop', 'mink', 'ascent', "'painz-browser'"]) assert.ok(f.includes(slug), slug);
+  assert.match(read('src/scripts/site/library.js'), /startObjects\(oc, x\.slug\)/);
+});
+
+test('rule 22: colour has a light and a dark version, and the Support pieces are not dark on dark', () => {
+  const rules = readFileSync(fileURLToPath(new URL('../P4INZ_RULES.md', import.meta.url)), 'utf8');
+  assert.match(rules, /## 22\. Colour works in light and in dark/);
+  assert.doesNotMatch(read('src/scripts/site/shards.js'), /dark \? '#4b22a0'/);
+});
+
+test('the release gate exists, covers code and the built site, and is written down', () => {
+  const gate = read('tools/gate.mjs');
+  for (const step of ['format:check', "'test'", "'build'", 'built pages', "'audit'"]) assert.ok(gate.includes(step), step);
+  assert.match(read('package.json'), /"gate": "node tools\/gate\.mjs"/);
+  assert.match(readFileSync(fileURLToPath(new URL('../docs/STANDARDS.md', import.meta.url)), 'utf8'), /## The gate/);
+});
+
+test('a class made for one page does not restyle another: the Contact stamp is its own name', () => {
+  assert.doesNotMatch(read('src/styles/site/site.css'), /(^|[\s,>+~])\.stamp\b/m, 'a bare .stamp in the shared styles hits the Kanvaz footer line');
+  assert.match(read('src/scripts/site/contact.js'), /sent-stamp/);
+});
+
+test('hand copying is limited: no menu or drag on media, no text selection except contact details and fields; headers are strict', () => {
+  const css = read('src/styles/site/site.css'),
+    guard = read('src/scripts/site/guard.js'),
+    headers = read('public/_headers'),
+    contact = read('src/pages/contact.astro');
+  assert.match(css, /body \{\s*-webkit-user-select: none;\s*user-select: none;/);
+  assert.match(css, /\[data-select\]/);
+  assert.match(guard, /contextmenu/);
+  assert.match(contact, /<span data-select>\{CONTACT\.email\}/);
+  for (const h of ['Content-Security-Policy', 'X-Content-Type-Options: nosniff', 'Strict-Transport-Security', 'Cross-Origin-Resource-Policy: same-origin', 'frame-ancestors', "object-src 'none'"])
+    assert.ok(headers.includes(h), h);
+});

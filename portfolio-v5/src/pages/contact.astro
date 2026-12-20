@@ -21,8 +21,8 @@ const starts = [['Product & Web Development', 'A product or site', "I'd like to 
       <h1>Talk to me</h1>
       <p>I read every message myself and reply within 1 to 2 days. Freelance, collaboration, hiring or a security disclosure: it lands in my inbox.</p>
       <ul class="ways">
-        <li><div><b>Email</b><span>{CONTACT.email}</span></div><button type="button" class="act" data-copy={CONTACT.email}>Copy</button></li>
-        <li><div><b>Discord</b><span>{CONTACT.discord}</span></div><button type="button" class="act" data-copy={CONTACT.discord}>Copy</button></li>
+        <li><div><b>Email</b><span data-select>{CONTACT.email}</span></div><button type="button" class="act" data-copy={CONTACT.email}>Copy</button></li>
+        <li><div><b>Discord</b><span data-select>{CONTACT.discord}</span></div><button type="button" class="act" data-copy={CONTACT.discord}>Copy</button></li>
         <li><div><b>Nexus beta</b><span>The Discord server for Nexus testers</span></div><a class="act" href={CONTACT.discordInvite} target="_blank" rel="noopener noreferrer">Join</a></li>
         <li><div><b>GitHub</b><span>Open an issue on the project's repository</span></div><a class="act" href={CONTACT.github} target="_blank" rel="noopener noreferrer">Open</a></li>
         <li><div><b>Instagram</b><span>@p4inzinteractivelabs, the studio account, direct messages are open</span></div><a class="act" href={CONTACT.instagram} target="_blank" rel="noopener noreferrer">Open</a></li>

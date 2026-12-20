@@ -109,6 +109,7 @@
   height: 46px;
   margin-top: 4px;
   overflow-x: auto;
+  contain: inline-size; /* 99 releases are 800 px of ticks: they scroll inside the ruler and never widen the page (rule 18) */
   scrollbar-width: none;
 }
 .kz .ticks::-webkit-scrollbar {

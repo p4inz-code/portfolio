@@ -708,7 +708,7 @@ h2 {
 .meter-t {
   margin-bottom: 10px;
 }
-.stamp {
+.sent-stamp {
   position: absolute;
   right: 26px;
   top: 14px;
@@ -735,7 +735,7 @@ h2 {
     transform: rotate(-8deg) scale(1);
   }
 }
-:root[data-motion='off'] .stamp,
+:root[data-motion='off'] .sent-stamp,
 :root[data-motion='off'] .meter i {
   animation: none;
   transition: none;
@@ -854,7 +854,9 @@ h2 {
   .filters button:not([aria-pressed='true']):hover,
   .act:hover,
   .starts button:hover {
-    background: var(--s2);
+    background-color: var(
+      --s2
+    ); /* a colour, not the shorthand: the shorthand wipes the fill that shows on hover (rule 19) */
   }
 }
 
@@ -898,7 +900,7 @@ h2 {
     gap: 8px;
   }
 }
-@media (max-width: 700px), (max-width: 900px) and (orientation: portrait) {
+@media (max-width: 700px) {
   :root {
     --top: 56px;
   }
@@ -1594,7 +1596,7 @@ code {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 700px), (max-width: 900px) and (orientation: portrait) {
+@media (max-width: 700px) {
   .backed a {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2228,7 +2230,7 @@ code {
     padding: 8px 6px;
   }
 }
-@media (max-width: 700px), (max-width: 900px) and (orientation: portrait) {
+@media (max-width: 700px) {
   .pdock {
     display: none;
   }
@@ -2362,14 +2364,6 @@ code {
     transform: rotate(360deg);
   }
 }
-/* upright tablets have no menu row in the header, so the two switches keep their names */
-@media (max-width: 900px) and (orientation: portrait) {
-  .motionsw span,
-  .top .themesw span {
-    display: inline;
-  }
-}
-
 /* ------------------------------------------------------------ magnetic buttons: filled from the side the cursor crossed */
 @media (hover: hover) and (pointer: fine) {
   /* :root:root outranks the buttons' own background rules, so the fill shows on every one of them */
@@ -2454,19 +2448,6 @@ code {
   }
 }
 
-/* Upright tablets put the dock along the bottom, so nothing is held back on the right for it. */
-@media (min-width: 701px) and (max-width: 900px) and (orientation: portrait) {
-  body.has-dock {
-    padding-right: 0;
-  }
-  body.has-dock :is(.kz, .nx, .pz, .pu, .mo, .as) {
-    margin-right: 0;
-    padding-right: 0;
-  }
-  body.has-dock .kz {
-    padding-right: var(--side);
-  }
-}
 /* Big and ultrawide screens: the type grows with the room, so pages do not turn into a thin column in a field. */
 @media (min-width: 2200px) and (min-height: 900px) {
   html {
@@ -2562,4 +2543,280 @@ code {
 ::selection {
   background: var(--accent);
   color: var(--bg);
+}
+
+/* ------------------------------------------------------------ the header switches never leave the screen (rule 18) */
+@media (max-width: 520px) {
+  .top {
+    gap: 10px;
+  }
+  .motionsw,
+  .themesw {
+    gap: 6px;
+    padding: 0 2px;
+    font-size: 0.75rem;
+  }
+  .motionsw i,
+  .themesw i {
+    width: 26px;
+  }
+}
+@media (max-width: 340px) {
+  .top {
+    gap: 6px;
+    padding-inline: 12px;
+  }
+  .motionsw span,
+  .top .themesw span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* ------------------------------------------------------------ the motion graphics kit (standard S5): straight edges, no circles */
+html.mg-pre main h1 {
+  visibility: hidden;
+}
+.mg-w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.mg-w > span {
+  display: inline-block;
+  transform: translate3d(0, 112%, 0);
+  transition: transform 820ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms);
+}
+.mg-in .mg-w > span {
+  transform: none;
+}
+h2.mg-rule {
+  position: relative;
+}
+h2.mg-rule::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  height: 2px;
+  background: currentColor;
+  opacity: 0.55;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+h2.mg-rule.mg-in::before {
+  transform: none;
+}
+.mg-shutter {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  pointer-events: none;
+}
+.mg-shutter i {
+  flex: 1 0 0;
+  min-width: 1px;
+  margin-right: -1px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: top;
+  will-change: transform;
+  /* closing: it gathers speed and slows into the shut position, the slats following one another down the screen */
+  transition: transform 560ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i) * 42ms);
+}
+.mg-shutter[data-state='covered'] i {
+  transform: scaleY(1);
+}
+/* opening: a slow start, a long ease to rest, and the last slat leads */
+/* the lighter shutter for devices that cannot hold 60 frames a second: fewer, shorter moves, still held at 30 */
+.mg-shutter[data-lite='true'] i {
+  transition-duration: 380ms;
+}
+.mg-shutter[data-lite='true'][data-state='open'] i {
+  transition-duration: 520ms;
+}
+.mg-shutter[data-state='open'] i {
+  transform-origin: bottom;
+  transform: scaleY(0);
+  transition: transform 780ms cubic-bezier(0.16, 1, 0.3, 1) calc((var(--n) - var(--i)) * 38ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mg-w > span,
+  h2.mg-rule::before,
+  .mg-shutter i {
+    transition: none;
+  }
+}
+
+/* long words and addresses break instead of widening a table or the page (rule 18) */
+main :is(a, td, th, dd, li, p) {
+  overflow-wrap: anywhere;
+}
+
+/* nothing inside the page can widen it sideways, on a phone or a tablet (rule 18); the audit still reports parts past the edge */
+main {
+  overflow-x: clip;
+}
+
+/* ------------------------------------------------------------ the notice before a link leaves the site */
+.leave {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(24 13 50 / 0.62);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.leave[data-in] {
+  opacity: 1;
+}
+.leave-card {
+  width: min(440px, 100%);
+  padding: 22px 22px 20px;
+  background: var(--bg);
+  color: var(--text);
+  clip-path: var(--cut);
+  transform: translateY(14px);
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.leave[data-in] .leave-card {
+  transform: none;
+}
+.leave-h {
+  margin: 0 0 18px;
+  font:
+    400 1.6rem / 1 'Commune',
+    Impact,
+    sans-serif;
+}
+.leave-map {
+  display: flex;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.leave-node {
+  flex: 0 0 auto;
+  padding: 9px 12px;
+  border: 2px solid var(--text);
+  font:
+    400 0.875rem / 1 'Fliege Mono',
+    monospace;
+}
+.leave-node.to {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.leave-map svg {
+  flex: 1;
+  height: 10px;
+  min-width: 24px;
+}
+.leave-map path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 640ms cubic-bezier(0.16, 1, 0.3, 1) 140ms;
+}
+.leave[data-in] .leave-map path {
+  stroke-dashoffset: 0;
+}
+.leave-url {
+  margin: 0 0 18px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.leave-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.leave-go .act {
+  min-height: 44px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .leave,
+  .leave-card,
+  .leave-map path {
+    transition: none;
+  }
+}
+
+/* a small room of objects made from what the page is about (standard S3); desktops and tablets only */
+.room {
+  position: absolute;
+  top: calc(var(--top, 56px) + 10px);
+  right: calc(var(--side) + 120px);
+  z-index: 1;
+  width: min(30vw, 320px);
+  height: 200px;
+  pointer-events: none;
+}
+.room canvas {
+  display: block;
+}
+@media (max-width: 899px) {
+  .room {
+    display: none;
+  }
+}
+
+/* text links inside reading text: a thin underline that turns the accent colour and thickens on hover and focus. It is
+   deliberately unlike a button's fill, so a visitor can tell a link from a control. Low specificity: a page's own link
+   colours still win. */
+:where(main p, main li, main dd, main td, main figcaption) a:where(:not(.act):not(.fx):not(.t)) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: currentColor;
+  transition:
+    color 0.18s,
+    text-decoration-thickness 0.18s;
+}
+@media (hover: hover) and (pointer: fine) {
+  :where(main p, main li, main dd, main td, main figcaption) a:where(:not(.act):not(.fx):not(.t)):hover {
+    color: var(--accent);
+    text-decoration-thickness: 3px;
+  }
+}
+
+/* Text cannot be selected, except contact details (marked data-select) and the fields you type in. Pictures cannot be dragged. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input,
+textarea,
+select,
+[contenteditable='true'],
+[data-select],
+[data-select] * {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+img,
+svg,
+canvas,
+video,
+picture {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
 }

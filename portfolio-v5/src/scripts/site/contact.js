@@ -133,7 +133,7 @@
     const n = done.filter(Boolean).length;
     cells.forEach((c, i) => c.classList.toggle('on', done[i]));
     meterText.textContent = n === 5 ? 'All filled in. Ready to send.' : `${n} of 5 filled in`;
-    form.querySelector('.stamp')?.remove();
+    form.querySelector('.sent-stamp')?.remove();
   };
   let queued = 0;
   ['input', 'click', 'keyup', 'change'].forEach((t) =>
@@ -141,7 +141,7 @@
   );
   const stamp = () => {
     const s = document.createElement('div');
-    s.className = 'stamp';
+    s.className = 'sent-stamp';
     s.setAttribute('aria-hidden', 'true');
     s.textContent = 'Sent';
     form.append(s);

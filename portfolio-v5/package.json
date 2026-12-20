@@ -3,7 +3,7 @@
   "version": "6.0.0",
   "private": true,
   "type": "module",
-  "description": "atharvapatil.tech — Astro static site. Commune and Fliege Mono, light and dark, WebGL main page and Work library, Mission OS interactive demo, JSON-LD identity graph.",
+  "description": "atharvapatil.tech \u2014 Astro static site. Commune and Fliege Mono, light and dark, WebGL main page and Work library, Mission OS interactive demo, JSON-LD identity graph.",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
@@ -13,7 +13,8 @@
     "audit": "node tools/audit-site.mjs",
     "astro": "astro",
     "format": "prettier --write \"src/scripts/site/*.js\" \"src/styles/site/*.css\"",
-    "format:check": "prettier --check \"src/scripts/site/*.js\" \"src/styles/site/*.css\""
+    "format:check": "prettier --check \"src/scripts/site/*.js\" \"src/styles/site/*.css\"",
+    "gate": "node tools/gate.mjs"
   },
   "dependencies": {
     "astro": "^5.0.0"

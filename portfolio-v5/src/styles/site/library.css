@@ -539,3 +539,18 @@
 .also-made small {
   color: var(--muted);
 }
+
+/* tiny objects that show what the product does, laid over the room (they never take a click) */
+.room-objs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.lib-room .room-back,
+.lib-room .room-low {
+  position: relative;
+  z-index: 1;
+}

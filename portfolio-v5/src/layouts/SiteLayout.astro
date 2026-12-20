@@ -60,6 +60,7 @@ const data = {
         if (theme === 'dark') { r.setAttribute('data-theme', 'dark'); document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1A0C3A'); }
         var off = still === '1' || (still !== '0' && matchMedia('(prefers-reduced-motion: reduce)').matches);
         r.setAttribute('data-motion', off ? 'off' : 'on');
+        if (!off && location.pathname !== '/') { r.classList.add('mg-pre'); setTimeout(function () { r.classList.remove('mg-pre'); }, 1800); }
       })();
     </script>
     <slot name="head" />
@@ -100,6 +101,10 @@ const data = {
       import '../scripts/site/magnet.js';
       import '../scripts/site/chrome.js';
       import '../scripts/site/doc.js';
+      import '../scripts/site/mg.js';
+      import '../scripts/site/leave.js';
+      import '../scripts/site/room.js';
+      import '../scripts/site/guard.js';
     </script>
   </body>
 </html>

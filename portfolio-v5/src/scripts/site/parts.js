@@ -24,7 +24,7 @@ import { pointerSkin } from './cursor.js';
     }
     return null;
   };
-  const phone = matchMedia('(max-width: 700px), (max-width: 900px) and (orientation: portrait)'); // upright tablets too
+  const phone = matchMedia('(max-width: 700px)'); // tablets keep the side rail, in both directions
   const ownField = root.dataset.home === '3d'; // the walkthrough draws its own cells
   const $ = (s, el = document) => el.querySelector(s);
   const h = (html) => {

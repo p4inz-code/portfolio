@@ -215,12 +215,3 @@
     max-width: 300px;
   }
 }
-@media (max-width: 900px) and (orientation: portrait) {
-  body.has-dock .bd {
-    margin-right: 0;
-    padding-right: 0;
-  }
-  .bd-bar {
-    bottom: 74px;
-  }
-}

@@ -20,6 +20,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v6.5.0',
+    kind: 'released',
+    summary: 'Every other page has its own motion, a notice before a link leaves the site, rooms of objects, and a few real layout bugs are fixed. The main page is unchanged.',
+    body: [
+      'The last card shows the rest of the site: all the work, 3D and VFX, About and Resume, Services, Status and Contact.',
+      'Every other page: the title is set in lines that rise, a rule draws itself above each section heading, and moving between pages closes and opens a shutter of straight slats.',
+      'Fixed: on a 360 pixel phone the Dark switch ran off the edge of the screen, and on an upright tablet the Kanvaz page scrolled sideways because its release ruler had grown to 99 ticks. The audit now looks for anything that leaves the screen.',
+      'Before a link leaves the site (GitHub, Discord, LinkedIn, Instagram and so on) a small notice of our own shows where it goes, draws a line from this site to the place, and has a clear way to stay. Esc closes it.',
+      'Pages with something to show get a small room of objects at the top right: Work, 3D and VFX, About, Services, Status, Contact, Support and Resume. They turn toward the pointer. Phones do not get them, to stay light.',
+      'Tablets, upright or not, now keep the side rail, so the four buttons no longer sit far apart along the bottom.',
+      'Fixed: the Motion and Dark switches vanished on hover on the main page (cream text on a cream button). Kanvaz is on v9.9.16 and the resume says 100 releases.',
+      'The portfolio now has its own standards, in docs/STANDARDS.md, and a written alignment method in docs/ALIGNMENT.md.',
+    ],
+  },
+  {
     version: 'v6.4.0',
     kind: 'released',
     summary: 'Every page now has one thing that is its own, the cards on Work arrive whole, and shared links get a new picture.',

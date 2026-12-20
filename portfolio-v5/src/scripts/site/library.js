@@ -1,6 +1,8 @@
 /* The Work library. One curved screen at a time, right of centre; scrolling brings the next one in tilted from the
    bottom right and sends the last one off toward the top left, with a water ripple across them as they move.
    Opening a screen flies into it, into a room: three screens on the wall and two benches. Raw WebGL, no libraries. */
+import { hasObjects, startObjects } from './feature-objects.js';
+
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -1370,7 +1372,7 @@
   function fillRoom(x) {
     const mates = list.filter((y) => y.shelf === x.shelf);
     const row = mates.length > 1 ? mates : list;
-    room.innerHTML = `<button type="button" class="act room-back" data-back>Back to the library</button>
+    room.innerHTML = `<canvas class="room-objs" aria-hidden="true"></canvas><button type="button" class="act room-back" data-back>Back to the library</button>
       <div class="room-low"><div class="room-text"><h2 tabindex="-1">${esc(x.name)}</h2><p>${esc(x.line)}</p>
         <ul>${[x.status, x.version, x.platforms.join(', '), x.license]
           .filter(Boolean)
@@ -1378,6 +1380,8 @@
           .join('')}</ul>
         <div class="room-go">${x.url ? `<a class="act solid" href="${x.url}">Open ${esc(x.name)}</a>` : ''}${x.repo ? `<a class="act" href="${x.repo}">Source</a>` : ''}</div></div>
       <div class="thumbs" role="group" aria-label="More from this shelf">${row.map((y) => `<button type="button" data-slug="${y.slug}" aria-label="${esc(y.name)}" aria-current="${y === x}">${y.picture ? `<img src="${y.picture}" alt="" loading="lazy">` : esc(y.name)}</button>`).join('')}</div></div>`;
+    const oc = room.querySelector('.room-objs');
+    if (oc && hasObjects(x.slug) && !matchMedia('(max-width: 700px)').matches) startObjects(oc, x.slug);
   }
   function enter(i, from) {
     if (mode !== 'lib' || !list[i]) return;

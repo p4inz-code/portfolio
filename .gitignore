@@ -34,3 +34,6 @@ references/images/
 references/sheets/
 references/sites/
 references/videos/
+
+# the list of repositories the rules sync leaves alone stays on this computer
+portfolio-v5/tools/.sync-skip

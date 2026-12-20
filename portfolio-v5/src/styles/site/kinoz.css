@@ -191,15 +191,6 @@
     padding-right: 112px;
   }
 }
-@media (max-width: 900px) and (orientation: portrait) {
-  body.has-dock .kn {
-    margin-right: 0;
-    padding-right: 0;
-  }
-  .kn-time {
-    bottom: 72px;
-  }
-}
 @media (max-width: 560px) {
   .kn-time a {
     font-size: 0.625rem;

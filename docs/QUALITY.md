@@ -1,6 +1,6 @@
-# Quality record, 2026-12-20 (rule 21)
+# Quality record, 2026-12-20 (standard S4), updated for v6.5.0
 
-Each page is scored 1 to 10 against rules 17 to 21: **Cin**ematic (a camera, a lead, a pace), **Ani**mation craft,
+Each page is scored 1 to 10 against rule 17 and the portfolio standards S1 to S4: **Cin**ematic (a camera, a lead, a pace), **Ani**mation craft,
 **Cre**ative (a signature idea), **Int**eractive, **Uni**que to this site. The bar is 8. These are my own judgements
 from real frames at phone, tablet and desktop sizes; the evidence column says what was looked at or measured.
 Scores are not measurements, and nothing here replaces the owner's eye.
@@ -30,13 +30,22 @@ Scores are not measurements, and nothing here replaces the owner's eye.
 
 - **The four long text pages** (Privacy, Terms, Accessibility, Editorial) score 5 to 6 on cinematic and animation on
   purpose: they are documents, and calm is the right pace. They got a reading ruler. The owner should confirm
-  that this reading of rule 18 is right for legal text.
+  that this reading of standard S1 is right for legal text.
 - **Resume, Pursue OS, Mission OS** are at 6 on cinematic. Each has a signature, but its framing and pace were not
   rebuilt this sprint. They are first on the next one.
 - **Case studies seen in frames only** (About, Resume, Kanvaz, Kinoz, Painz, Nexus, Pursue, Ascent, Mission): their
   animations were not run through a frame by frame test. Rule 17 asks for that, so it is still owed.
 
-## Measurements (final build)
+## v6.5.0 additions
+
+- Every page except the main one has the motion graphics kit (S5): a title in rising masked lines, a rule that draws
+  above each section heading, and a shutter of straight slats between pages. Looked at on Services, desktop. Not yet
+  scored page by page, so the other rows above are still the v6.4.0 scores.
+- The new alignment check in the audit found real faults, now fixed: the header switches ran off a 320 screen, the
+  Kanvaz page scrolled sideways on an upright tablet (a specificity bug made worse by its 99 release ticks), and long
+  words could widen a table.
+
+## Measurements (v6.4.0 build)
 
 - `npm test`: 54 checks, all passing (the checks guard the rules and the numbers listed here).
 - `npm run audit` on all 23 pages: nothing found. It covers looks (no browser-drawn controls, no repeated ids, no

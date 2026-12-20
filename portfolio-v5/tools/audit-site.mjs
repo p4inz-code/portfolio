@@ -79,7 +79,10 @@ const size = async (width, height, mobile = false) => {
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
   await send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
 };
-const open = async (url, wait = url === '/' ? 4000 : 900) => {
+/* While a page loads it must never be wider than the screen, even for a moment: a recorder that starts at the first painted frame
+   (not before: until then the page is not on screen) samples the width every 40 ms for two seconds and keeps the widest moment and what caused it. */
+await send('Page.addScriptToEvaluateOnNewDocument', { source: `(()=>{window.__wide={w:0,who:''};let t0=performance.now();const tick=()=>{const d=document.documentElement;if(d&&document.body){const over=d.scrollWidth-d.clientWidth; if(over>window.__wide.w){let who='';document.querySelectorAll('body *').forEach(e=>{if(who)return;const r=e.getBoundingClientRect();if(r.width>0&&r.right>d.clientWidth+over/2&&!e.closest('.win,.sheet'))who=e.tagName+'.'+(typeof e.className==='string'?e.className:'').slice(0,24)});window.__wide={w:over,who,at:Math.round(performance.now()-t0)}}}if(performance.now()-t0<2200)setTimeout(tick,40)};requestAnimationFrame(()=>{t0=performance.now();tick()})})()` });
+const open = async (url, wait = url === '/' ? 4000 : Number(process.env.AUDIT_WAIT) || 900) => {
   errors = [];
   await send('Page.navigate', { url: base + url });
   await sleep(wait);
@@ -107,6 +110,14 @@ const LOOKS = `(()=>{${SEEN} const out=new Set();
   });
   document.querySelectorAll('img').forEach(i=>{ if(i.complete&&i.getAttribute('src')&&!i.naturalWidth) out.add('broken picture '+i.getAttribute('src')) });
   if(document.documentElement.scrollWidth-innerWidth>1) out.add('page scrolls sideways');
+  // rule 18, alignment: nothing the visitor reads or presses leaves the screen, and no picture is stretched
+  const vw=document.documentElement.clientWidth;
+  document.querySelectorAll('a,button,input,textarea,select,label,h1,h2,h3,p,li,dt,dd').forEach(e=>{ if(!seen(e)||e.closest('[aria-hidden="true"],svg,canvas,[inert]')) return;
+    for(let n=e.parentElement;n&&n!==document.body;n=n.parentElement){ if(/(auto|scroll|hidden|clip)/.test(getComputedStyle(n).overflowX)&&n.scrollWidth>n.clientWidth+1) return; } // a scroller or a deliberate crop
+    const r=e.getBoundingClientRect(); if(r.right>vw+1||r.left<-1) out.add('past the screen edge: '+name(e)+' ('+Math.round(r.left)+' to '+Math.round(r.right)+' of '+vw+')');
+  });
+  document.querySelectorAll('img,video').forEach(e=>{ if(!seen(e)) return; const c=getComputedStyle(e), nw=e.naturalWidth||e.videoWidth, nh=e.naturalHeight||e.videoHeight; if(!nw||!nh) return;
+    const r=e.getBoundingClientRect(); if(c.objectFit==='fill'||c.objectFit==='') { if(Math.abs((r.width/r.height)/(nw/nh)-1)>0.03) out.add('stretched '+e.tagName.toLowerCase()+' '+(e.getAttribute('src')||'').slice(-30)); } });
   return [...out]})()`;
 
 async function looks() {
@@ -124,6 +135,10 @@ async function looks() {
           if (!opened) continue;
         }
         for (const problem of (await run(LOOKS)) || []) report(problem, `${w}x${h} ${url} ${state}`);
+        if (!state) {
+          const wide = await run('window.__wide');
+          if (wide && wide.w > 1) report(`page is ${wide.w}px wider than the screen while loading (${wide.who} at ${wide.at} ms)`, `${w}x${h} ${url}`);
+        }
         if (state === 'menu') {
           const ok = await run(`(()=>{const s=document.querySelector('.sheet#sheet'); return !!s && !s.hidden && s.querySelectorAll('.elsewhere a').length>=5})()`);
           if (ok === false) report('the phone menu does not open with its links', `${w}x${h} ${url}`);
@@ -206,9 +221,72 @@ async function motion() {
   console.log('  motion done');
 }
 
-const sections = { looks, contrast, keyboard, motion };
+/* Rule 19: what the visitor points at must stay readable and must give itself back. The pointer is moved onto each visible
+   link and button, the colours are read once the fill has finished, and text that disappears into its own fill is reported. */
+const HOVERABLE = `(()=>{${SEEN}
+  const list=[...document.querySelectorAll('a[href],button,[role="switch"]')].filter(e=>seen(e)&&!e.closest('[inert],[aria-hidden="true"]')&&!e.disabled);
+  const r=[]; for(const e of list){const b=e.getBoundingClientRect(); if(b.top>=0&&b.bottom<=innerHeight&&b.left>=0&&b.right<=innerWidth) r.push([Math.round(b.left+b.width/2),Math.round(b.top+b.height/2),name(e)])}
+  return r.slice(0,24)})()`;
+const HOVERED = `(()=>{
+  const rgb=s=>{const m=(s||'').match(/rgba?\\(([^)]+)\\)/); if(!m) return null; const p=m[1].split(',').map(parseFloat); return [p[0],p[1],p[2],p[3]===undefined?1:p[3]]};
+  const lum=([r,g,b])=>[r,g,b].map(v=>{v/=255; return v<=0.03928?v/12.92:((v+0.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[0.2126,0.7152,0.0722][i],0);
+  const e=document.querySelector(':hover:not(html):not(body):not(main)'); const all=[...document.querySelectorAll(':hover')].reverse().find(x=>/^(A|BUTTON)$/.test(x.tagName)||x.getAttribute('role')==='switch'); if(!all) return null;
+  const c=getComputedStyle(all); let bg=null;
+  if(c.backgroundImage.startsWith('linear-gradient')&&parseFloat(c.backgroundSize)>=99){ bg=rgb(c.backgroundImage.match(/rgba?\\([^)]+\\)/)[0]); }
+  for(let n=all;n&&!bg;n=n.parentElement){const b=rgb(getComputedStyle(n).backgroundColor); if(b&&b[3]>0.9) bg=b}
+  const fg=rgb(c.color); if(!fg||!bg) return null; const [a,b2]=[lum(fg),lum(bg)].sort((x,y)=>y-x);
+  return {ratio:(a+0.05)/(b2+0.05), text:(all.textContent||all.getAttribute('aria-label')||'').trim().slice(0,24)}})()`;
+async function hover() {
+  await size(1366, 768);
+  for (const url of pages) {
+    await open(url);
+    if (url === '/') {
+      await run(`scrollTo(0,((600+160+280)/2320)*(document.documentElement.scrollHeight-innerHeight));1`);
+      await sleep(3200);
+    }
+    for (const theme of ['light', 'dark']) {
+      await run(`document.documentElement.dataset.theme='${theme}';1`);
+      await sleep(300);
+      const spots = (await run(HOVERABLE)) || [];
+      for (const [x, y, label] of spots) {
+        await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+        await sleep(480);
+        const r = await run(HOVERED);
+        if (r && r.ratio < 3) report(`text vanishes on hover (${r.ratio.toFixed(1)}:1) "${r.text || label}"`, `${theme} ${url}`);
+      }
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
+    }
+  }
+  console.log('  hover done');
+}
+
+/* The page shutter is measured as it runs: frame times while it closes and while it opens. A normal device must hold 60 frames a
+   second (95 percent of frames under 20 ms, none over 34 ms). With the processor slowed four times it must still hold 30
+   (95 percent under 40 ms). */
+async function shutter() {
+  await size(1366, 768);
+  for (const slow of [1, 4]) {
+    await send('Emulation.setCPUThrottlingRate', { rate: slow });
+    for (const url of ['/work/', '/about/', '/services/', '/kanvaz/']) {
+      await open(url, 2500);
+      const r = await run(`(async()=>{const w=document.createElement('div');w.className='mg-shutter';w.dataset.lite=String(${slow}>1&&navigator.hardwareConcurrency<=4);
+        w.style.setProperty('--n','6');for(let i=0;i<7;i++)w.append(Object.assign(document.createElement('i'),{style:'--i:'+i}));document.body.append(w);
+        const d=[];let last=performance.now(),go=true;const f=n=>{d.push(n-last);last=n;if(go)requestAnimationFrame(f)};requestAnimationFrame(f);
+        await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));w.dataset.state='covered';await new Promise(r=>setTimeout(r,1100));
+        w.dataset.state='open';await new Promise(r=>setTimeout(r,1500));go=false;w.remove();
+        const s=d.slice(3).sort((a,b)=>a-b);return {p95:s[Math.floor(s.length*.95)],max:s[s.length-1],n:s.length}})()`);
+      const limitP95 = slow > 1 ? 40 : 20,
+        limitMax = slow > 1 ? 80 : 34;
+      if (r && (r.p95 > limitP95 || r.max > limitMax)) report(`page shutter drops frames (p95 ${r.p95.toFixed(1)} ms, worst ${r.max.toFixed(1)} ms${slow > 1 ? ', processor slowed 4 times' : ''})`, url);
+    }
+  }
+  await send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  console.log('  shutter done');
+}
+
+const sections = { looks, contrast, keyboard, motion, hover, shutter };
 const asked = process.argv.slice(2).filter((a) => sections[a]);
-for (const name of asked.length ? asked : Object.keys(sections)) await sections[name]();
+for (const name of asked.length ? asked : ['looks', 'contrast', 'keyboard', 'motion', 'hover', 'shutter']) await sections[name]();
 
 for (const [problem, where] of found) console.log(problem.slice(0, 90).padEnd(92), where.size, [...where].slice(0, 3).join(' | '));
 console.log(found.size ? `${found.size} kinds of problem` : 'nothing found', `across ${pages.length} pages`);

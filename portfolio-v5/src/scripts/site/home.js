@@ -126,6 +126,11 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
   const root = document.documentElement,
     body = document.body;
   const $ = (s) => document.querySelector(s);
+  // the opening is a film that starts at the top: a reload never lands halfway down it with the footer over the hero
+  if (root.dataset.home === '3d') {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    scrollTo(0, 0);
+  }
   const say = (t) => {
     const l = $('#live');
     l.textContent = '';

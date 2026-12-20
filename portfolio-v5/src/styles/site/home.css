@@ -191,7 +191,7 @@ body[data-page='home'] {
   border-bottom-color: transparent;
 }
 :root[data-home='3d'] body[data-walk] .top > * {
-  background: var(--bg);
+  background-color: var(--bg); /* not the shorthand: it would wipe the fill that shows on hover (rule 19) */
   padding-left: 8px;
   padding-right: 8px;
 }

@@ -191,51 +191,73 @@ good work. This is the standard, not a wish:
 - Use the animation skills for the work, and for any animation that gets a complaint, rebuild it slowly and
   carefully instead of adjusting numbers.
 
-## 18. Cinematic: every page has a camera
+## 18. Alignment: everything sits where it belongs, on every screen and every format
 
-A page is shot, not laid out. Each one has a framing, a depth, a light, a lead and a pace:
+Pages, pictures, videos, animations, exports and the share image all follow the alignment skills in
+`docs/ALIGNMENT.md`. The skills are the method, and this rule makes them binding:
 
-- Moves are designed like camera moves: they push, track, pull back and arc, they hold on a good frame, and they
-  do not cut where they could travel.
-- Motion that follows the scroll or the pointer is tied to the visitor. It stops when they stop and never plays
-  on by itself. The slowness of a move comes from the distance given to it, not from a rate limit.
-- Every screen has one clear subject. Everything else supports it and gives way to it.
-- Pace is chosen per moment: a slow reveal where the visitor should look, a quick answer where they act.
+- Before building, say which skills apply (the table in `docs/ALIGNMENT.md` maps each situation to its skills).
+- Nothing the visitor reads or presses leaves the screen or sits under a fixed bar, a notch or another control.
+  The header, the bottom bar and every fixed part are measured at 320, 360, 390, 430, 768, 1024, 1366, 1920,
+  2560 and 3840 wide, in portrait and landscape.
+- Text and controls sit on one grid and one set of side margins. A thing that breaks the grid does it on purpose.
+- Media is never stretched. Every picture and video has a fixed frame, a focal point and a stated fit
+  (contain for screens with text in them, cover with a focal point for photographs).
+- Rendered media (films, GIFs, share images) keeps text inside its safe zone for every format it ships in.
+- Animated things start and end on aligned positions, and rest on whole device pixels.
+- `npm run audit` looks for parts past the screen edge and stretched media, and a failure blocks a push.
 
-## 19. Interactive: everything answers
+## 19. Everything interactive works, shows it, and can be undone
 
-Whatever the visitor can touch, point at, drag or press reacts to them, at once and in its own way:
+Every link, button, switch, card and control the visitor can touch:
 
-- The response starts within one frame and finishes on its own, with no wait and no dead zone.
-- Hover, press, focus and drag each have a state that belongs to the site, not the browser's.
-- Every page has at least one interaction that only that page has, and that the visitor can feel is theirs.
-- Every interaction works with a pointer, a touch and a keyboard, and has a calm version for reduced motion.
+- Has a visible state for rest, hover, focus, press and disabled. In every state its text and its icon stay readable:
+  a fill that arrives on hover never hides the words on it.
+- Can always be put back. A switch shows whether it is on, and the way to turn it off is as visible as the way to
+  turn it on. Pointing at something never changes its state, and nothing the visitor starts can only be stopped by
+  luck.
+- Works with a pointer, a finger and a keyboard, with a hit area of at least 44 by 44 pixels on a touch screen.
+- Is tested by moving the pointer onto it, in light and in dark, on every page. `npm run audit` does this and a
+  failure blocks a push.
 
-## 20. Creative and unique: one idea per page
+## 20. Present with a purpose
 
-Each page has one signature idea that comes from its own content:
+Each screen decides what to show, what to keep, what to leave out, where each thing sits, why, and how, before it is
+built. The method and its eight skills are in `docs/PRESENTATION.md`.
 
-- The idea is named in one line before anything is built, together with what makes it unlike other sites.
-- If the idea could sit on another portfolio or a template unchanged, it is thrown away and found again.
-- References are studied for how they work and rebuilt in the site's own language. Nothing is copied.
-- The idea is carried by craft: type, light, depth, material and timing, not by decoration.
+- One subject per screen. Everything else supports it or is cut.
+- No empty box. A box has real content in it (a picture, a word, a number) or it is not there. A placeholder is allowed
+  only when it says it is one and is not clickable.
+- Each phone, tablet and desktop screen is edited for its own size: what is dropped is chosen, not squeezed.
+- The reason for a thing being on a screen can be said in one line. If it cannot, it goes.
 
-## 21. Effects have a reason and a budget
+## 21. Audit the way the owner audits
 
-An effect (3D, light, particles, depth of field, warp, shatter) is used only when it serves the story:
+The owner finds mistakes by using the site, so the audit does the same:
 
-- Each effect says what it is for. A screen has one hero effect and the rest stays quiet.
-- Effects come from real depth, light and physics before they come from overlays.
-- The budget is 60 frames a second on every size. An effect that cannot keep it lowers its own quality, in
-  steps, quickly, and never freezes or tears.
-- An effect never hides text, lowers contrast below the rule, or breaks rules 1 and 2.
-- Before a push every page is scored against rules 11 and 17 to 21, and a page below the standard is
-  fixed first. The score and the evidence are written in `docs/QUALITY.md`.
+- The real build, in a real browser, at the owner's own sizes (a laptop at 1536 by 730 and 1440 by 900, a phone at 360,
+  375 and 390, a tablet at 768 and 1024), light and dark.
+- Point at every control, press every switch and undo it, scroll with the wheel, the keys and a finger, open every
+  window, and look at every state, not only the first screen.
+- Every screenshot the owner sends is answered one by one, with what was found, what was changed and what was checked.
+  Every mistake the owner finds gets a check that would have caught it (rule 16).
+
+## 22. Colour works in light and in dark, for everything
+
+Every element on a screen has a light version and a dark version, and both are looked at:
+
+- Colours come from the theme (the page variables, or a palette that has a light and a dark pair). A colour typed into a
+  script or a style for one theme only is not allowed, because it will be wrong in the other.
+- This covers text, buttons, lines, icons, pictures, canvases, 3D models, shapes, shadows and the share image.
+  A dark object on a dark ground, or a light one on a light ground, is a fault, in either theme.
+- Text meets the contrast rule (rule 11). Objects and lines are at least 3 to 1 against the ground behind them.
+- Before anything ships, each page is switched to the other theme and looked at, with its objects, windows and states
+  open. `npm run audit` checks text contrast in both themes. The objects are checked by eye until they get a test.
 
 ---
 
-*Version 7, 2026-12-20 (rules 18 to 21, cinematic, interactive, unique and effects, added on the owner's word;
-version 6 added rule 17, animation is craft; version 5 added rule 16, never repeating a mistake; version 4 of
-2026-12-16 added rule 15, working while the owner is away; version 3 of 2026-12-15 added rule 14, cleaning up
-after every job; version 2 of 2026-12-05 made rule 1 cover previews and a shared custom part set). Owner:
-Atharva Patil | P4inz. This file is the same in every p4inz-code repo.*
+*Version 10, 2026-12-20 (rule 22, colour in light and dark; version 9 added rules 19 to 21, interactive things work, presentation with a purpose, auditing the way the owner audits, added on the owner's word; version 8 added rule 18, alignment on every screen and format; version 6 added
+rule 17, animation is craft; version 5 added rule 16, never repeating a mistake; version 4 of 2026-12-16 added rule 15,
+working while the owner is away; version 3 of 2026-12-15 added rule 14, cleaning up after every job; version 2 of
+2026-12-05 made rule 1 cover previews and a shared custom part set). The portfolio's own standards are not here: they
+live in that repo's `docs/STANDARDS.md`. Owner: Atharva Patil | P4inz. This file is the same in every p4inz-code repo.*

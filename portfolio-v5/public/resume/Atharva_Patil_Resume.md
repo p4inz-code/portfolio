@@ -9,7 +9,7 @@
 
 ## Summary
 
-Kanvaz started because I needed a reference board and could not find the right one. Six months and 99 releases later it has been downloaded more than 4,000 times. I run P4inz Interactive Labs on my own and study 3D animation and VFX, so I know the people I am building for.
+Kanvaz started because I needed a reference board and could not find the right one. Six months and 100 releases later it has been downloaded more than 4,000 times. I run P4inz Interactive Labs on my own and study 3D animation and VFX, so I know the people I am building for.
 
 **Looking for:** Game development, technical art in VFX and 3D, product work with a small team, and freelance web and design.
 

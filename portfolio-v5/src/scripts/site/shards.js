@@ -108,7 +108,7 @@ function start() {
   const colours = () => {
     const css = getComputedStyle(root);
     const dark = root.dataset.theme === 'dark';
-    gl.uniform3fv(u.a, hex(dark ? '#4b22a0' : '#6a3fd0'));
+    gl.uniform3fv(u.a, hex(dark ? '#c19fe9' : '#6a3fd0'));
     gl.uniform3fv(u.b, hex(css.getPropertyValue('--accent').trim() || '#552f9f'));
     gl.uniform3fv(u.edge, hex('#fff8e6'));
     gl.uniform1f(u.fade, (dark ? 0.82 : 0.5) * (innerWidth < 1100 ? 0.42 : 1)); // fainter on phones and tablets, where text covers the whole width
