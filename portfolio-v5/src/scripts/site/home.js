@@ -173,13 +173,13 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
       img: '/assets/painz-browser/painz-hero.webp',
     },
   ];
-  const S0 = (n) => 0.36 + n * 0.125; // scroll position where chapter n is centred
+  const S0 = (n) => 0.36 + n * 0.14; // scroll position where chapter n is centred
   /* The page scroll has one extra act: between ACT0 and ACT1 the camera waits while the disc leaves and the word
      turns into a solid object. camS maps page scroll to the camera's path; pageS maps back. */
   const ACT0 = 0.029,
     ACT1 = 0.316,
-    ACT2 = 0.345,
-    S2 = 0.34; // after the act the camera moves quickly to the first screen
+    ACT2 = 0.4,
+    S2 = 0.34; // after the act the camera dives through the disc to the first screen, over its own stretch of scroll
   const camS = (p) =>
     p < ACT0
       ? (p / ACT0) * 0.1
@@ -217,6 +217,7 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
   };
   const sm = (t) => t * t * (3 - 2 * t);
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   let PV = [],
     HERO = null;
   function palettes() {
@@ -1866,7 +1867,20 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
     const a = KEYS[i],
       b = KEYS[i + 1],
       t = sm(clamp01((s - a[0]) / (b[0] - a[0])));
-    return [a[1].map((v, k) => v + (b[1][k] - v) * t), a[2].map((v, k) => v + (b[2][k] - v) * t)];
+    const eye = a[1].map((v, k) => v + (b[1][k] - v) * t),
+      tgt = a[2].map((v, k) => v + (b[2][k] - v) * t);
+    // Between two projects the camera does not cut across the room: it backs off and rises as it swings round, so both
+    // screens are seen in the ring for a moment, then it settles in close on the next one.
+    if (Math.hypot(b[2][0] - a[2][0], b[2][2] - a[2][2]) > 0.5) {
+      const arc = Math.sin(Math.PI * t),
+        dx = eye[0] - tgt[0],
+        dz = eye[2] - tgt[2],
+        len = Math.hypot(dx, dz) || 1;
+      eye[0] += (dx / len) * 2.1 * arc;
+      eye[2] += (dz / len) * 2.1 * arc;
+      eye[1] += 0.42 * arc;
+    }
+    return [eye, tgt];
   }
 
   /* ------------------------------------------------------------ the intro: the dark cover cracks like the broken disc,
@@ -2286,6 +2300,7 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
     shock.t0 = performance.now();
   });
   let sTarget = 0,
+    sVel = 0,
     sCur = 0,
     tPrev = performance.now(),
     dpr = 1,
@@ -2367,10 +2382,24 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
     const T = state.reduce ? 4000 : now; // with motion off, time stands still
     if (state.reduce) sCur = sTarget;
     else {
-      // eased toward the scroll, and never faster than about one project a second, so a flick cannot throw them past
-      const step = (sTarget - sCur) * (1 - Math.pow(0.0008, dt)),
-        most = (sCur < ACT2 ? 0.11 : 0.17) * dt; // the opening is a title sequence, so it plays slower
-      sCur += Math.max(-most, Math.min(most, step));
+      if (sCur < ACT1) {
+        // the word reveal plays exactly as it always has
+        const d = Math.max(-0.11 * dt, Math.min(0.11 * dt, (sTarget - sCur) * (1 - Math.pow(0.0008, dt))));
+        sCur += d;
+        sVel = d / dt;
+      } else {
+        /* After the reveal: a spring toward the scroll with a top speed, so a move starts and ends softly and a flick cannot
+           throw the camera past a project. The top speed is in page units a second; one project to the next takes about a second. */
+        const most = sCur < ACT2 ? 0.06 : 0.055,
+          k = 9,
+          c = 2 * Math.sqrt(k);
+        sVel = clamp(sVel + (k * (sTarget - sCur) - c * sVel) * dt, -most, most);
+        sCur += sVel * dt;
+        if (Math.abs(sTarget - sCur) < 0.00003 && Math.abs(sVel) < 0.0004) {
+          sCur = sTarget;
+          sVel = 0;
+        }
+      }
     }
     const nx = mouse.x,
       ny = mouse.y;
@@ -2434,9 +2463,23 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
         : [0, 0];
     mouse.lx += (lt[0] - mouse.lx) * (1 - Math.pow(0.02, dt));
     mouse.ly += (lt[1] - mouse.ly) * (1 - Math.pow(0.02, dt));
-    const [eye, tgt] = state.reduce || act <= 0 || act >= 1 ? camAt(s) : shot(act, camAt(s));
-    const e = [eye[0] + mouse.lx * 0.16, eye[1] + mouse.ly * 0.09, eye[2]];
-    const vp = M.mul(M.persp(0.82, innerWidth / innerHeight, 0.1, 90), M.look(e, tgt));
+    let [eye, tgt] = state.reduce || act <= 0 || act >= 1 ? camAt(s) : shot(act, camAt(s));
+    // an upright screen is narrow: the camera stands further back so a screen and the word keep their width
+    const aspect = innerWidth / innerHeight,
+      back = aspect < 1.6 ? Math.min(2.2, Math.pow(1.6 / aspect, 0.62)) : 1;
+    const e = [
+      tgt[0] + (eye[0] - tgt[0]) * back + mouse.lx * 0.16,
+      tgt[1] + (eye[1] - tgt[1]) * back + mouse.ly * 0.09,
+      tgt[2] + (eye[2] - tgt[2]) * back,
+    ];
+    // upright: lift the picture into the upper part of the window, the title strip takes the lower part
+    if (aspect < 0.85) {
+      const drop =
+        0.28 * 0.4346 * Math.hypot(e[0] - tgt[0], e[1] - tgt[1], e[2] - tgt[2]) * sm(clamp01((s - 0.2) / 0.1));
+      e[1] -= drop;
+      tgt = [tgt[0], tgt[1] - drop, tgt[2]];
+    }
+    const vp = M.mul(M.persp(0.82, aspect, 0.1, 90), M.look(e, tgt));
     const oth = sm(clamp01((s - 0.1) / 0.12));
     ensureFbo();
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
@@ -2659,8 +2702,6 @@ import { GLYPHS, UNITS } from './word-glyphs.js';
       h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
     box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" focusable="false"><text x="${m.actualBoundingBoxLeft}" y="${m.actualBoundingBoxAscent}" font-family="Commune, Impact, sans-serif" font-size="100">P4INZ</text></svg>`;
   }
-  // a window that turns from a phone shape into a wide one, or back, gets the other page
-  NARROW.addEventListener('change', () => location.reload());
   if (root.dataset.home === '3d') start();
   else {
     body.dataset.curtain = 'done';

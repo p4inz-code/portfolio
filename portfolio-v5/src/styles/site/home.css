@@ -184,7 +184,7 @@ body[data-page='home'] {
   background-size: 96px 96px;
 }
 :root[data-home='3d'] main.home {
-  height: 1900vh; /* five screens of scroll for the title sequence, then about two for each project */
+  height: 2300vh; /* a long slow title sequence and the dive, then about three screens of scroll for each project */
 }
 :root[data-home='3d'] .top {
   background: transparent;
@@ -460,4 +460,30 @@ body[data-page='home'] {
 .fxpick button[aria-pressed='true'] {
   background: var(--text);
   color: var(--bg);
+}
+
+/* upright screens: the title card becomes a slim strip above the dock and the project picture sits above it */
+@media (max-aspect-ratio: 1/1) {
+  :root[data-home='3d'] .label {
+    left: 0;
+    right: 0;
+    bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+    max-width: none;
+    padding: 12px 16px 12px;
+    gap: 3px;
+    clip-path: none;
+    border-top: 2px solid var(--text);
+  }
+  .label strong {
+    font-size: 1.6rem;
+  }
+  .label #labelTag {
+    max-width: none;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  .label #labelFacts li:nth-child(n + 3),
+  .label em {
+    display: none;
+  }
 }

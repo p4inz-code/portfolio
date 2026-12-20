@@ -11,8 +11,8 @@ const href = (p: (typeof five)[number]) => (p.isExternal ? p.href : `${p.href}/`
 ---
 <SiteLayout home page="home" title={`${SITE.title}: Software · 3D · VFX · P4inz`} keywords="Atharva Patil, p4inz, P4INZ, painz, p4inz web dev, p4inz app dev, p4inz cli dev, p4inz game dev, P4inz Interactive Labs">
   <script is:inline slot="head">
-    // the 3D walkthrough is for wide screens; phones and upright tablets get the plain page
-    document.documentElement.dataset.home = matchMedia('(max-width: 700px), (max-width: 900px) and (orientation: portrait)').matches ? 'flat' : '3d';
+    // the 3D walkthrough is for every screen; without WebGL, or with motion off, the page falls back to the plain one
+    document.documentElement.dataset.home = '3d';
   </script>
 
   <Fragment slot="stage">

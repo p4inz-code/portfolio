@@ -8,8 +8,8 @@
   // uploads, with a button that copies the report. Nothing is sent anywhere.
   const debug = location.search.includes('debug') ? recorder() : null;
   let sharp = 1.5; // the highest pixel density the Work screens are drawn at; above this a move costs frames
-  const PACE = 1.4; // top speed of a one-screen move, in screens a second: slow enough to watch the change happen
-  const NOTCH = 600; // a spinning wheel moves one screen this often (ms)
+  const PACE = 1.1; // top speed of a one-screen move, in screens a second: slow enough to watch the change happen
+  const NOTCH = 750; // a spinning wheel moves one screen this often (ms)
   const slow = [];
   function recorder() {
     const gaps = [],
@@ -1091,7 +1091,7 @@
     if (upload()) wake(60);
     const dt = clamp((now - last) / 1000, 0.001, 0.05);
     last = now;
-    const k = 20,
+    const k = 16,
       c = 2 * Math.sqrt(k);
     // a one-screen move never outruns the eye; a long jump (the list, the scroll bar) may go faster to get there
     const most = PACE + Math.max(0, Math.abs(target - p) - 1.1) * 3;

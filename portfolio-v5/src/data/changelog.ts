@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v6.3.0',
+    kind: 'released',
+    summary: 'The main page is 3D on phones and tablets too, and everything after the P4INZ reveal moves slower and softer.',
+    body: [
+      'After the word reveal the camera no longer rushes. The dive through the disc to the first screen gets about four times the scroll it had, and a move from one project to the next takes about two seconds.',
+      'Between projects the camera backs off and rises as it swings round, so you see the ring of screens before it settles in close, instead of cutting across the room. Moves start and stop on a spring with a top speed, so a hard flick cannot throw you past a project.',
+      'Phones and upright tablets now get the 3D page. The camera stands further back so a screen keeps its width, the picture sits above a slim title strip, and the page is measured at 60 frames a second from a phone up to 4K.',
+      'The Work page is slower again: one screen about every three quarters of a second.',
+    ],
+  },
+  {
     version: 'v6.2.0',
     kind: 'released',
     summary: 'The Work page follows a mouse wheel properly, and BeamDrop is on v4.0.2 with new captures.',
