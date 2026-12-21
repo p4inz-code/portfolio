@@ -2006,6 +2006,15 @@ code {
   position: relative;
   margin-top: 3px;
 }
+.msg .by {
+  display: block;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--faint);
+  color: var(--muted);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+}
 .msg.bot li::before {
   content: '';
   position: absolute;

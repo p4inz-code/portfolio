@@ -143,7 +143,8 @@ export function createP2({ host, items, pal, onStop }) {
     host.dataset.wide = String(wide);
     host.dataset.short = String(H < 700);
     // the canvas keeps a pixel budget: sharp on a phone, a little lighter on a big screen
-    const budget = wide ? 3.4e6 : 2.6e6;
+    const lowEnd = innerWidth <= 700 && (navigator.hardwareConcurrency || 8) <= 4; // a weak phone draws fewer pixels
+    const budget = (wide ? 3.4e6 : 2.6e6) * (lowEnd ? 0.65 : 1);
     sc = Math.min(devicePixelRatio || 1, Math.sqrt(budget / (W * H)), qual);
     cv.width = fg.width = Math.round(W * sc);
     cv.height = fg.height = Math.round(H * sc);
@@ -216,7 +217,13 @@ export function createP2({ host, items, pal, onStop }) {
     fit(i);
     const pl = pal(i);
     card.style.setProperty('--a', pl.accent);
-    card.style.setProperty('--fill', i === END ? pl.text : '#000');
+    // the closing board is a dark card on the ground in both themes: on paper it is the page ink, on the dark ground it is a
+    // lighter violet, never the page text (which is cream at night and would swallow the board's cream lettering)
+    const lum = (h) => {
+      const n = parseInt(String(h).slice(1, 7), 16);
+      return (((n >> 16) & 255) * 0.2126 + ((n >> 8) & 255) * 0.7152 + (n & 255) * 0.0722) / 255;
+    };
+    card.style.setProperty('--fill', i === END ? (lum(pl.bg) < 0.5 ? '#2a1466' : pl.text) : '#000');
     if (onStop) onStop(i);
   }
 
@@ -240,7 +247,10 @@ export function createP2({ host, items, pal, onStop }) {
     glines = [],
     packets = [],
     edgesXY = [];
-  let labs = [];
+  let labs = [],
+    lean = [],
+    edgesIdx = [],
+    hov = -1; // the card the pointer or the keyboard is on
   function buildBoard() {
     // the closing board's own shape: a wide screen gets 1.7, an upright one takes the height the screen leaves, so the
     // layout follows the card that is really there (a near square window gets a wide graph on a squarer card)
@@ -261,7 +271,7 @@ export function createP2({ host, items, pal, onStop }) {
       cy = (k) => g.nodes[k][1] + nh(g.nodes[k][2]) / 2;
     board.dataset.shape = lay ? 'wide' : 'tall';
     board.innerHTML =
-      `<h3>The rest of the site</h3>` +
+      `<h3>The rest of the site</h3><a class="write" href="/contact/">Write to me</a>` +
       `<svg class="links" viewBox="0 0 100 ${g.h.toFixed(2)}" preserveAspectRatio="none" aria-hidden="true">${g.edges
         .map(
           ([p, q]) =>
@@ -286,6 +296,16 @@ export function createP2({ host, items, pal, onStop }) {
     labs = [...board.querySelectorAll('.lab')];
     packets = [];
     edgesXY = g.edges.map(([p, q]) => [cx(p), cy(p), cx(q), cy(q)]);
+    edgesIdx = g.edges.map(([p, q]) => [p, q]);
+    lean = tiles.map(() => ({ x: 0, y: 0, vx: 0, vy: 0 }));
+    glines.forEach((l) => (l._w = 1.5));
+    hov = -1;
+    tiles.forEach((t, k) => {
+      t.addEventListener('pointerenter', () => (hov = k));
+      t.addEventListener('pointerleave', () => (hov = -1));
+      t.addEventListener('focus', () => (hov = k));
+      t.addEventListener('blur', () => (hov = -1));
+    });
   }
 
   /* ------------------------------------------------------------ the motifs, one flat drawing per world */
@@ -1147,12 +1167,50 @@ export function createP2({ host, items, pal, onStop }) {
     const ev = clamp(1 - Math.abs(at - END) * 2.2);
     glines.forEach((l, k) => (l.style.strokeDashoffset = (1 - ss((ev - 0.3 - k * 0.05) / 0.4)).toFixed(3)));
     labs.forEach((l, k) => (l.style.opacity = ss((ev - 0.55 - k * 0.05) / 0.3).toFixed(3)));
+    // each card has weight: it leans toward the pointer on a damped spring (no bounce), the nearer the more, and its hard
+    // shadow slides the other way, so it reads as a sheet of card on a surface. The lines of the card you are on pull tight
+    // and the others step back.
+    const step = Math.min(dt, 0.05),
+      live = ev > 0.6 && !reduceMotion() && ptr;
     tiles.forEach((t, k) => {
       const q = ss((ev - 0.1 - k * 0.08) / 0.45),
         bob = reduceMotion() ? 0 : Math.sin(T * 0.9 + k * 1.3) * 3 * q,
-        z = (14 + (k % 3) * 16) * q; // the cards stand off the board at three different heights, so the tilt shows real depth
+        z = (14 + (k % 3) * 16) * q + (hov === k ? 22 : 0); // the cards stand off the board at three different heights, so the tilt shows real depth
+      let tx = 0,
+        ty = 0,
+        sx = 5,
+        sy = 5;
+      if (live) {
+        const r = t.getBoundingClientRect(),
+          dx = (ptr.x - (r.left + r.width / 2)) / (W * 0.5),
+          dy = (ptr.y - (r.top + r.height / 2)) / (H * 0.5),
+          near = Math.exp(-(dx * dx + dy * dy) * 1.4);
+        tx = clamp(dx, -1, 1) * 7 * near; // degrees about the vertical axis
+        ty = clamp(-dy, -1, 1) * 7 * near; // degrees about the horizontal axis
+        sx = 5 - clamp(dx, -1, 1) * 3 * near;
+        sy = 5 + clamp(dy, -1, 1) * 3 * near;
+      }
+      const L = lean[k];
+      if (L) {
+        // critically damped spring: stiffness 110, damping 2 * sqrt(110), so it arrives without overshoot
+        L.vx += (110 * (tx - L.x) - 21 * L.vx) * step;
+        L.vy += (110 * (ty - L.y) - 21 * L.vy) * step;
+        L.x += L.vx * step;
+        L.y += L.vy * step;
+      }
       t.style.opacity = q;
-      t.style.transform = `translate3d(0,${((1 - q) * 16 + bob).toFixed(2)}px,${z.toFixed(1)}px)`;
+      t.style.setProperty('--sx', (L ? sx : 5).toFixed(2));
+      t.style.setProperty('--sy', (L ? sy : 5).toFixed(2));
+      t.style.transform = `translate3d(0,${((1 - q) * 16 + bob).toFixed(2)}px,${z.toFixed(1)}px) rotateY(${(L ? L.x : 0).toFixed(2)}deg) rotateX(${(L ? L.y : 0).toFixed(2)}deg)`;
+    });
+    glines.forEach((l, k) => {
+      const e = edgesIdx[k],
+        on = hov >= 0 && e && (e[0] === hov || e[1] === hov),
+        w = hov < 0 ? 1.5 : on ? 3.2 : 1,
+        a = hov < 0 ? 0.7 : on ? 1 : 0.3;
+      l._w += (w - l._w) * Math.min(1, step * 12);
+      l.style.strokeWidth = l._w.toFixed(2);
+      l.style.strokeOpacity = a;
     });
     // a small packet runs along each line, one after another
     glines.forEach((l, k) => {

@@ -234,9 +234,9 @@ import { createP2 } from './p2.js';
   function palettes() {
     HERO = palVec(P[state.pal]);
     PV = CH.map((c) => palVec(P.find((p) => p.id === c.pal)));
-    PV.push(palVec({ light: P[0].light, dark: P[0].light })); // the closing board is paper in both themes
+    PV.push(palVec(P[0])); // the closing board's ground follows the theme: paper by day, the dark violet by night
   }
-  const hexPal = (i) => (i >= CH.length ? P[0].light : P.find((p) => p.id === CH[i].pal)[state.theme]);
+  const hexPal = (i) => (i >= CH.length ? P[0][state.theme] : P.find((p) => p.id === CH[i].pal)[state.theme]);
 
   /* ------------------------------------------------------------ the project list */
   const links = [...document.querySelectorAll('#railList a')];
@@ -1839,7 +1839,9 @@ import { createP2 } from './p2.js';
   }
 
   /* ------------------------------------------------------------ frame governor (keeps it smooth on weak machines) */
-  const gov = { q: 1, acc: 0, n: 0, fps: 60 };
+  // a phone with four cores or fewer starts in a calmer setting: less detail until the frame times show it can take more
+  const WEAK_PHONE = NARROW.matches && (navigator.hardwareConcurrency || 8) <= 4;
+  const gov = { q: WEAK_PHONE ? 0.6 : 1, acc: 0, n: 0, fps: 60 };
   function govern(dt) {
     gov.acc += dt;
     gov.n++;
@@ -2324,16 +2326,29 @@ import { createP2 } from './p2.js';
 
   /* ------------------------------------------------------------ main loop */
   const mouse = { x: 5, y: 5, tx: 5, ty: 5, sp: 0, lx: 0, ly: 0, moved: false };
+  // the pointer is read against the picture's own box, not the window size, so a phone's address bar growing and shrinking
+  // can never move the trail away from the finger
+  let stageBox = { left: 0, top: 0, width: innerWidth || 1, height: innerHeight || 1 };
+  const measureStage = () => {
+    const r = $('#gl')?.getBoundingClientRect();
+    if (r && r.width && r.height) stageBox = r;
+  };
+  measureStage();
+  addEventListener('resize', measureStage);
+  window.visualViewport?.addEventListener('resize', measureStage);
+  window.visualViewport?.addEventListener('scroll', measureStage);
+  const toNdc = (e) => [
+    ((e.clientX - stageBox.left) / stageBox.width) * 2 - 1,
+    -(((e.clientY - stageBox.top) / stageBox.height) * 2 - 1),
+  ];
   addEventListener('pointermove', (e) => {
     mouse.moved = true;
-    mouse.tx = (e.clientX / innerWidth) * 2 - 1;
-    mouse.ty = -((e.clientY / innerHeight) * 2 - 1);
+    [mouse.tx, mouse.ty] = toNdc(e);
   });
   const shock = { x: 0, y: 0, t0: 0 };
   addEventListener('pointerdown', (e) => {
     if (mode !== 'idle' || e.target.closest('button,a,aside,header,.win')) return;
-    shock.x = (e.clientX / innerWidth) * 2 - 1;
-    shock.y = -((e.clientY / innerHeight) * 2 - 1);
+    [shock.x, shock.y] = toNdc(e);
     shock.t0 = performance.now();
   });
   let sTarget = 0,
@@ -2393,6 +2408,38 @@ import { createP2 } from './p2.js';
   }
   for (const ev of ['wheel', 'touchstart', 'pointerdown', 'keydown'])
     addEventListener(ev, cancelSettle, { passive: true });
+  /* A swipe is a step on a touch screen. A flick that stops early used to fall back to the project it started on, so it had to
+     be repeated; now a decisive swipe (36 pixels, or a quick flick) goes exactly one project forward or back. A slow drag
+     still follows the finger and the page settles on the nearest stop as before. */
+  let tStart = null;
+  addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches.length !== 1) return void (tStart = null);
+      const t = e.touches[0];
+      tStart = { x: t.clientX, y: t.clientY, at: performance.now(), a: p2 ? p2At(scrollY / scrollMax()) : -1 };
+    },
+    { passive: true },
+  );
+  addEventListener(
+    'touchend',
+    (e) => {
+      const s = tStart;
+      tStart = null;
+      if (!s || !p2 || root.dataset.home !== '3d' || mode !== 'idle' || state.reduce || s.a < 0) return;
+      const t = e.changedTouches[0],
+        dy = s.y - t.clientY,
+        dx = s.x - t.clientX,
+        v = Math.abs(dy) / Math.max(performance.now() - s.at, 1);
+      if (Math.abs(dy) < Math.abs(dx) * 1.2 || (Math.abs(dy) < 36 && v < 0.35)) return;
+      const goal = Math.round(s.a) + (dy > 0 ? 1 : -1);
+      if (goal < 0 || goal > 5) return; // past the ends the page scrolls on as usual
+      dir = dy > 0 ? 1 : -1;
+      clearTimeout(restTimer);
+      settleTo(stopP(goal) * scrollMax());
+    },
+    { passive: true },
+  );
   function rest() {
     if (held || root.dataset.home !== '3d' || !p2 || mode !== 'idle') return;
     const a = p2At(scrollY / scrollMax());
@@ -2534,6 +2581,7 @@ import { createP2 } from './p2.js';
       if (!covered) drawMetal(T, mood, s);
     }
     sv(intro, '--io', Math.max(0, 1 - s * 14).toFixed(3));
+    intro.inert = 1 - s * 14 < 0.5; // its links are never focusable while it is invisible
     sv(rail, '--ro', sm(clamp01((s - 0.26) / 0.08)).toFixed(3));
     body.toggleAttribute('data-walk', t2 > -0.3);
     if (!ready || covered) return;
@@ -2729,17 +2777,13 @@ import { createP2 } from './p2.js';
       i.onerror = () => rej(new Error('load ' + src));
       i.src = src;
     });
-  // once per reload: a first visit and a reload play it, coming back from another page does not
-  const wanted = () => {
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem('p4inz-intro') === '1';
-      sessionStorage.setItem('p4inz-intro', '1');
-    } catch (e) {
-      /* storage blocked: it just plays */
-    }
-    return !seen || performance.getEntriesByType('navigation')[0]?.type === 'reload';
-  };
+  // the cracking scene plays every time the main page opens: a first visit, a reload, coming back from another page, or
+  // pressing Back. (It used to play once a session; the owner wants the page to always start from the break.)
+  const wanted = () => true;
+  // a page restored from the back button keeps its old state, so it is loaded again to start from the break
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) location.reload();
+  });
   const plain = () => {
     root.dataset.home = 'flat';
     body.dataset.curtain = 'done';

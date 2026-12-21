@@ -46,6 +46,7 @@ import { mix, setFocal, draw3, MESH } from './mini3d.js';
       for (let k = 0; k < 3; k++) o.sheet(k * 6 - 6, k * -5, k * 8, 24);
     },
   };
+  const ON_BAND = page === 'resume';
   const make = SCENES[page];
   if (!make || !main || matchMedia('(max-width: 899px)').matches || root.dataset.motion === 'off') return;
 
@@ -98,11 +99,15 @@ import { mix, setFocal, draw3, MESH } from './mini3d.js';
     last = now;
     const t = now / 1000,
       cs = getComputedStyle(root),
-      pl = {
-        bg: hexOf(cs.getPropertyValue('--bg')),
-        text: hexOf(cs.getPropertyValue('--text')),
-        accent: hexOf(cs.getPropertyValue('--accent')),
-      };
+      // the Resume page puts its room over a violet band that is the same in both themes, so the room takes the band's colours
+      // (cream and yellow on violet), not the page's ink, which would vanish on it
+      pl = ON_BAND
+        ? { bg: '#2a1466', text: '#f9f2d8', accent: '#fbcb2f' }
+        : {
+            bg: hexOf(cs.getPropertyValue('--bg')),
+            text: hexOf(cs.getPropertyValue('--text')),
+            accent: hexOf(cs.getPropertyValue('--accent')),
+          };
     aim.x += (want.x - aim.x) * (1 - Math.pow(0.03, dt));
     aim.y += (want.y - aim.y) * (1 - Math.pow(0.03, dt));
     ctx.clearRect(0, 0, W, H);

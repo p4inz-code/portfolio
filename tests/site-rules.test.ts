@@ -254,3 +254,22 @@ test('the Resume page leads with the facts a recruiter reads first, keeps one co
   const print = css.slice(css.lastIndexOf('@media print'));
   assert.match(print, /\.top,[\s\S]*\.foot,[\s\S]*display: none !important/, 'no site chrome on paper');
 });
+
+// 2026-12-21, from the first feedback round and the owner's theme check: the phone swipe is a step, the board says how to
+// write, the first screen links onward, the 3D page offers a way to ask, and nothing sits dark on dark.
+test('the main page steps on a swipe, links onward, and the board and the Resume room follow the theme', () => {
+  const home = read('src/scripts/site/home.js'),
+    p2 = read('src/scripts/site/p2.js'),
+    index = read('src/pages/index.astro'),
+    room = read('src/scripts/site/room.js'),
+    d3 = read('src/pages/3d.astro');
+  assert.match(home, /addEventListener\(\s*'touchend'/, 'a swipe is a step');
+  assert.match(home, /toNdc\(e\)/, 'the pointer is read against the picture box');
+  assert.match(home, /P\[0\]\[state\.theme\]/, 'the closing board ground follows the theme');
+  assert.doesNotMatch(home, /closing board is paper in both themes/, 'no light ground at night');
+  assert.match(p2, /class="write" href="\/contact\/"/, 'the board says how to write');
+  assert.match(index, /class="go"[\s\S]*\/work\/[\s\S]*\/resume\/[\s\S]*\/contact\//, 'links under the first line');
+  assert.match(room, /ON_BAND[\s\S]*#f9f2d8/, 'the Resume room takes the band colours');
+  assert.match(d3, /Send me a shot to make/, 'the 3D page offers a way to ask');
+  assert.match(read('tools/frame-tests/touch-steps.mjs'), /0 1 2 3 4 5 4 3/, 'the flick test exists');
+});

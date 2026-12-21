@@ -238,7 +238,7 @@
     1px 1px 0 #d9cfae,
     2px 2px 0 #cfc4a0,
     3px 3px 0 #c4b992,
-    5px 5px 0 #552f9f;
+    calc(var(--sx, 5) * 1px) calc(var(--sy, 5) * 1px) 0 #552f9f;
 }
 .board .links .pk {
   fill: #fbcb2f;
@@ -290,7 +290,7 @@
 }
 .board .lab {
   position: absolute;
-  transform: translate(-50%, -50%) translateZ(60px);
+  transform: translate(-50%, -50%) translateZ(96px);
   padding: 3px 6px;
   border: 1px solid #180d32;
   background: #f9f2d8;
@@ -359,6 +359,7 @@
   padding: 6px 7px;
   border: 2px solid #180d32;
   background: #f9f2d8;
+  color: #180d32;
   font:
     400 clamp(0.5rem, 0.72vw, 0.68rem) / 1.3 'Fliege Mono',
     monospace;
@@ -502,4 +503,37 @@ html[data-motion='off'] .board .t .th * {
 }
 .board[data-shape='tall'] .t .rl b {
   font-size: 4.3cqw;
+}
+/* the board says how to start: a button in the heading row, the same size as the heading's line */
+.board .write {
+  position: absolute;
+  right: 3.6%;
+  top: 2.4%;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid #f9f2d8;
+  background-color: #f9f2d8;
+  color: #180d32;
+  font:
+    600 0.9rem 'Fliege Mono',
+    monospace;
+  text-decoration: none;
+  box-shadow: 4px 4px 0 #fbcb2f;
+  pointer-events: auto;
+}
+.board .write:hover {
+  border-color: #fbcb2f;
+  background-color: #fbcb2f;
+}
+.board .write:focus-visible {
+  outline: 3px solid #f7e785;
+  outline-offset: 3px;
+}
+.board[data-shape='tall'] .write {
+  top: 1.2%;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 0.75rem;
 }

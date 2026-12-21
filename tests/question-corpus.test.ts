@@ -99,7 +99,17 @@ G('best-work', ['best-work'], ['what should I look at first', 'what is your best
 G('which-for', ['which-for', 'privacy-overview'], ['which is best for privacy']);
 G('which-for', ['which-for'], ['which project is right for me', 'which one should I try', 'what do you recommend', 'recommend a project for a vfx artist', 'what should i use as a developer', 'suggest something for me']);
 G('privacy', ['privacy-overview'], ['do you track users', 'do your products collect data', 'is there any telemetry', 'which projects have no telemetry', 'is this site tracking me', 'do you use cookies', 'is my data safe', 'do you spy on users', 'is it offline']);
-G('support', ['support-help', 'contact'], ['i found a bug', 'where do i report an issue', 'something is not working', 'i need help', 'how can i give feedback', 'feature request']);
+G('support', ['support-help', 'contact'], ['i found a bug', 'where do i report an issue', 'something is not working', 'i need help', 'feature request']);
+// questions about the website itself (2026-12-21): each must land on the page's own answer, with its link
+G('site-feedback', ['feedback-form'], ['how can i give feedback', 'can i give feedback', 'where is the feedback form', 'i want to review your website', 'how do i rate your site']);
+G('site-3d', ['work-3d'], ['can i see your 3d works', 'do you have 3d renders', 'show me your vfx work', 'where is your showreel', 'do you have a demo reel', 'do you have a 3d portfolio', 'any turntables', 'show me your renders']);
+G('site-work', ['show-work'], ['show me your work', 'what projects have you made', 'can i see your portfolio', 'what have you built', 'examples of your work', 'show me your projects']);
+G('site-status', ['status-page'], ['what is on the status page', 'where is the status page', 'where is the release history']);
+G('site-map', ['site-map'], ['what pages are on this site', 'what pages are there', 'list the pages', 'show me the sitemap']);
+G('site-feed', ['updates-feed'], ['do you have a blog', 'is there a newsletter', 'do you have an rss feed', 'how do i get updates']);
+G('site-about', ['about-page'], ['do you have photos of you', 'can i see a photo of you', 'what do you look like']);
+G('site-version', ['site-news'], ['what is the latest version of the site', 'which version is this site']);
+G('site-terms', ['legal-pages'], ['what is the terms page', 'where is the privacy page']);
 G('donate', ['support-work'], ['can I donate', 'how can I support your work', 'do you have a buy me a coffee', 'can i sponsor you', 'tip jar?']);
 G('this-site', ['this-site'], ['how was this site built', 'who built this website', 'is this site open source', 'what is this portfolio built with', 'who designed this site', 'what stack is this website']);
 G('a11y', ['accessibility'], ['is this site accessible', 'do you support screen readers', 'wcag compliance', 'accessibility statement']);

@@ -13,3 +13,7 @@ write to, with Windows-style paths:
 - `speed-matrix`: frame times while scrolling, at six device sizes.
 
 Pass marks: no overshoot, a first-frame speed near zero, jerk in the tens, no frame over 50 ms, 60 fps.
+- `touch-steps`: a phone size with touch emulated. Five flicks must move exactly five projects, and two flicks back move two
+  back. Prints PASS or FAIL.
+
+    node tools/frame-tests/touch-steps.mjs <dist> <empty.json> <out folder>

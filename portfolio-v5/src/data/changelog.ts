@@ -20,6 +20,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v6.7.0',
+    kind: 'released',
+    summary: 'The first round of visitor feedback: a swipe moves one project on a phone, the chat answers questions about the site itself, and the main page always opens on the cracking scene.',
+    body: [
+      'On a phone, a swipe of a few finger widths now moves exactly one project forward or back. A short flick used to fall back to the project it started on, so people had to swipe again.',
+      'The touch trail on the main page is read against the picture itself, so a phone\'s address bar growing and shrinking no longer moves it away from the finger. Phones with four cores or fewer start in a calmer setting and draw fewer pixels.',
+      'The main page opens on the cracking scene every time: on a first visit, on a reload, when you come back from another page and when you press Back.',
+      'The closing board has a Write to me button, its cards lean toward the pointer on a spring with their shadows sliding the other way, and its ground now follows the Dark switch instead of staying paper at night.',
+      'Under the first line of the main page there are three plain links: Work, Resume and Contact. The 3D page has a Send me a shot to make button, because several visitors asked how to see 3D work that is not made yet.',
+      'The chat now answers questions about the site itself: where the 3D work is and that the renders are not made yet, the status page, the feedback form, the list of pages, the feed and the About page. Under every answer a small line says whether it came from the site notes, from an AI model, or from nothing on file.',
+      'On the Resume page the little wire plates were dark on the dark violet band and could not be seen; they now use the band\'s own colours.',
+    ],
+  },
+  {
     version: 'v6.6.1',
     kind: 'released',
     summary: 'The Resume page opens with what a recruiter looks for first, and prints as a plain sheet.',

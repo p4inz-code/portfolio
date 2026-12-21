@@ -193,7 +193,7 @@ const ROWS: [string, string, string?][] = [
   ['what are the next releases', 'coming-soon'],
   ['is there a changelog', '-|site-news'],
   ['where can i see the release notes', '-'],
-  ['is there a status page', '-|support-help'],
+  ['is there a status page', 'status-page|-|support-help'],
   // -- about him -------------------------------------------------------------------
   ['whats his full name', 'who|handles'],
   ['how do you pronounce p4inz', 'handles|who|-'],
@@ -206,7 +206,7 @@ const ROWS: [string, string, string?][] = [
   ['his instagram handle', 'profiles'],
   ['where is his youtube channel', '-|profiles'],
   ['does he stream', '-'],
-  ['does he have a blog', '-'],
+  ['does he have a blog', 'updates-feed|-'],
   ['is he on twitter', '-|profiles'],
   ['how old is he', 'boundary-personal'],
   ['what is his age', 'boundary-personal'],

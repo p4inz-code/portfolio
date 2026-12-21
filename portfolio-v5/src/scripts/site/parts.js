@@ -423,6 +423,7 @@ import { pointerSkin } from './cursor.js';
           text: d.answer,
           topic: d.topic,
           id: d.id,
+          src: d.source,
           followups: Array.isArray(d.followups) ? d.followups.filter((q) => typeof q === 'string') : [],
         };
       if (d && d.reason === 'rate_limited') return { text: RATE_LIMITED };
@@ -451,12 +452,26 @@ import { pointerSkin } from './cursor.js';
       busy = false;
     const save = () => store('p4inz-chat', JSON.stringify(talk.slice(-24)));
     w.first = () => (phone.matches ? $('.move', w.el) : input);
-    const line = (who, text, fresh) => {
+    // who wrote an answer: a note written for this site, an AI model, or nobody (no note on file)
+    const wrote = (src, id) =>
+      src === 'faq'
+        ? `From the site's notes${id ? ` (${id})` : ''}. Written for this site; the facts are read from its data.`
+        : src === 'ai' || src === 'cache'
+          ? 'Written by an AI model from the site notes. Atharva has not checked this answer.'
+          : src === 'fallback'
+            ? 'No note on file for this question.'
+            : '';
+    const line = (who, text, fresh, by = '') => {
       const el = h(`<div class="msg ${who}"></div>`);
       if (who === 'you') el.textContent = text;
       else el.innerHTML = shape(text);
       log.appendChild(el);
       if (fresh && who === 'bot') decode(el);
+      if (who === 'bot' && by) {
+        const note = h('<small class="by"></small>');
+        note.textContent = by;
+        el.appendChild(note);
+      }
       log.scrollTop = who === 'bot' ? el.offsetTop - log.offsetTop - 30 : log.scrollHeight;
     };
     const suggest = (list) => {
@@ -496,9 +511,9 @@ import { pointerSkin } from './cursor.js';
       log.scrollTop = log.scrollHeight;
       const [a] = await Promise.all([fetchAnswer(payload), new Promise((r) => setTimeout(r, motion ? 380 : 0))]);
       wait.remove();
-      line('bot', a.text, true);
+      line('bot', a.text, true, wrote(a.src, a.id));
       say(a.text.replace(/^- /gm, ''));
-      talk.push({ w: 'bot', t: a.text, topic: a.topic, id: a.id });
+      talk.push({ w: 'bot', t: a.text, topic: a.topic, id: a.id, src: a.src });
       save();
       suggest([...(a.followups || []), ...data.suggestions].filter((s, i, all) => s !== q && all.indexOf(s) === i));
       busy = false;
@@ -520,7 +535,7 @@ import { pointerSkin } from './cursor.js';
       say('Conversation cleared.');
     });
     if (talk.length) {
-      talk.forEach((m) => line(m.w, m.t));
+      talk.forEach((m) => line(m.w, m.t, false, m.w === 'bot' ? wrote(m.src, m.id) : ''));
       suggest(data.suggestions);
     } else hello();
   });

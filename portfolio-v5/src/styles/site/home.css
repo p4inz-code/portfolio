@@ -512,3 +512,31 @@ body[data-page='home'] {
     font-size: 0.75rem;
   }
 }
+/* where to go from the first screen: three plain links under the line */
+.intro .go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin: 10px 0 0;
+  font:
+    400 0.9375rem/1 'Fliege Mono',
+    ui-monospace,
+    monospace;
+}
+.intro .go a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  pointer-events: auto;
+}
+.intro .go a:hover {
+  color: var(--accent);
+}
+.intro .go a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
