@@ -1,4 +1,4 @@
-# Quality record, 2026-12-20 (standard S4), updated for v6.5.0
+# Quality record, 2026-12-21 (standard S4), updated for v6.7.0
 
 Each page is scored 1 to 10 against rule 17 and the portfolio standards S1 to S4: **Cin**ematic (a camera, a lead, a pace), **Ani**mation craft,
 **Cre**ative (a signature idea), **Int**eractive, **Uni**que to this site. The bar is 8. These are my own judgements
@@ -61,4 +61,23 @@ Scores are not measurements, and nothing here replaces the owner's eye.
 - Phone and tablet walks of the 3D main page at 360x740, 390x844, 430x932, 768x1024 and 844x390: zero overflow, the
   word whole on every portrait size, the picture above a slim title strip.
 
-Not measured: a real phone, Safari, Firefox, and the owner's own mouse and screen.
+
+## v6.7.0 additions (first round of visitor feedback)
+
+- Eleven people answered the feedback form. Ten of eleven would point someone to the site; the 3D page having nothing to see
+  and phone scrolling were the two most repeated problems. The plan is `PLAN_FEEDBACK_ROUND1` (private), and this release is
+  its phone and wayfinding part.
+- Phone: a swipe is a step. `tools/frame-tests/touch-steps.mjs` emulates a phone and flicks: five flicks move exactly five
+  projects, two flicks back move two back (0 1 2 3 4 5 4 3). With the swipe step switched off the same test fails (0 0 0 0
+  0 0 0 0), so the test does catch the old fault.
+- Both themes: a screenshot of every page in light and dark, and of every world of the main page in dark, was read before
+  release. It found the Resume page's wire plates dark on dark violet and the closing board staying paper at night; both
+  fixed and covered by tests.
+- The main page was opened in a real Chrome: it starts on the cracking scene, again on a return from another page, with no
+  console errors.
+- Chat: 40 website questions added to the corpus (the 3D works, showreel, work, status, feedback, pages, feed, About). All
+  6,185 corpus questions and 723 holdout questions resolve to the right entry, and every answer now shows who wrote it.
+- `npm test`: 68 checks, all passing. `npm run gate`: open.
+
+Not measured: a real phone, Safari, Firefox, and the owner's own mouse and screen. The touch trail's accuracy under a real
+address bar is untested; it is now read against the picture box, which should remove the cause.
