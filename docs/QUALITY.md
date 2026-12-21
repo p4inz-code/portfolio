@@ -1,4 +1,4 @@
-# Quality record, 2026-12-21 (standard S4), updated for v6.7.0
+# Quality record, 2026-12-21 (standard S4), updated for v6.7.1
 
 Each page is scored 1 to 10 against rule 17 and the portfolio standards S1 to S4: **Cin**ematic (a camera, a lead, a pace), **Ani**mation craft,
 **Cre**ative (a signature idea), **Int**eractive, **Uni**que to this site. The bar is 8. These are my own judgements
@@ -81,3 +81,31 @@ Scores are not measurements, and nothing here replaces the owner's eye.
 
 Not measured: a real phone, Safari, Firefox, and the owner's own mouse and screen. The touch trail's accuracy under a real
 address bar is untested; it is now read against the picture box, which should remove the cause.
+
+## v6.7.1 audit (2026-12-21)
+
+What was run, and what it found. Everything found was fixed or is listed under "Left as it is".
+
+- **Live crawl** of all 22 pages in the sitemap, 154 assets and 61 external links: every page has a language, title,
+  description, canonical, share tags, one h1, alt text and safe link targets. No broken internal link. Three external
+  answers are not faults (a bot block from LinkedIn and Buy Me a Coffee, and Cloudflare's own email protection link).
+- **Browser sweep** of all 22 built pages with a script that clicks every button and switch and presses keys: no failed or
+  4xx request on any page and one unhandled error (an aborted theme transition on the Mission OS demo), now fixed.
+- **Static accessibility scan** of every built page: names on all buttons and links, labels on all fields, one main,
+  no skipped headings, no positive tab index, a skip link. Nothing found.
+- **Security:** both functions refuse a body that is not an object (the JSON `null` used to crash them), the AI tier can only
+  link to the site's own addresses, JSON written into pages cannot close its own script tag, no secrets in the files or the
+  full git history, the live headers and origin checks hold, and the chat matcher survived 57 hostile inputs (huge,
+  repeated, odd characters) with the slowest at 6.5 ms.
+- **Work page:** the governor fix above, measured at 2525 by 1380 with a 1.25 pixel ratio: no resize in a smooth run, 60
+  frames a second, the work done by the page per frame about half a millisecond.
+- **Dependencies:** `npm audit fix` took 14 findings down to 8. The remaining 8 sit in the build tool (Astro 5, sharp, zod)
+  and need Astro 7, a major version; they affect only the build on this computer and the deploy, not what visitors receive.
+- **Weight:** two unused pictures (3.4 MB) removed, built scripts cached for a year, fonts for a month.
+
+Left as it is, on purpose: `script-src 'unsafe-inline'` in the content policy (the pages carry small inline scripts and
+moving them to hashes is a separate job); `www.atharvapatil.tech` has no DNS record, which is a Cloudflare setting and not
+in this repository.
+
+Not measured: a real phone, Safari, Firefox, and the owner's own mouse and screen.
+

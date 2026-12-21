@@ -297,3 +297,23 @@ test('the AI system prompt teaches every reaction: warnings, jokes, injection, p
 });
 
 test.after?.(() => { globalThis.fetch = realFetch; });
+
+// 2026-12-21 audit: valid JSON that is not an object used to crash the function (a 500 from reading a field of null).
+test('a body that is JSON but not an object is refused with a 400, never a crash', async () => {
+  mockFetch();
+  for (const raw of ['null', '[]', '12', '"text"', 'true']) {
+    const res = await onRequestPost({ request: new Request('https://atharvapatil.tech/api/chat', { method: 'POST', headers: { 'content-type': 'application/json', Origin: 'https://atharvapatil.tech' }, body: raw }), env: {} });
+    assert.equal(res.status, 400, raw);
+  }
+});
+
+// 2026-12-21 audit: the AI tier can only link to addresses the site really uses.
+test('a link the AI model invents is removed from its answer', async () => {
+  mockFetch();
+  const env = { AI: { run: async () => ({ response: 'Details here: https://evil.example/pay and the work is on https://atharvapatil.tech/work/ now.' }) } };
+  const res = await post('Would you consider living on a boat for a year?', env);
+  const body = await res.json();
+  assert.equal(body.source, 'ai');
+  assert.doesNotMatch(body.answer, /evil\.example/);
+  assert.match(body.answer, /atharvapatil\.tech\/work/);
+});

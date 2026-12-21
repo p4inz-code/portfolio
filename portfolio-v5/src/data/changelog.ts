@@ -20,6 +20,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v6.7.1',
+    kind: 'released',
+    summary: 'A full audit of the site: the Work page no longer lowers its own sharpness for no reason, two crashes and one loose end in the code are closed, and the files are lighter.',
+    body: [
+      'On the Work page, the picture used to drop to a lower density in the middle of a move even on a fast machine, because a pause between moves was counted as a slow frame. It now needs lasting slowness measured against the screen\'s own refresh rate, so a smooth run stays sharp. A new check fails if the picture ever resizes during a smooth run.',
+      'Sending an empty or odd request to the chat or the contact form used to crash the function. Both now answer with a clear refusal. The email subject no longer has a dash in it.',
+      'The chat\'s AI answers can only link to addresses this site really uses; any other address is removed before the answer is shown.',
+      'A quick second click on the theme switch of the Mission OS demo no longer leaves a silent error in the browser, and data written into pages as JSON can no longer close the tag around it.',
+      'Built scripts are kept by the browser for a year (their names change when they change), fonts for a month, and the site has a favicon file. Two unused pictures, 3.4 MB in all, are gone. Build tools were updated for six known issues; the rest need a new major version of the build tool and affect only the build, not what visitors receive.',
+    ],
+  },
+  {
     version: 'v6.7.0',
     kind: 'released',
     summary: 'The first round of visitor feedback: a swipe moves one project on a phone, the chat answers questions about the site itself, and the main page always opens on the cracking scene.',

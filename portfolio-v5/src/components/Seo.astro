@@ -168,6 +168,7 @@ const jsonLd = {
     <!-- v5.20.0: favicon.svg was an older, simpler line-art mark, replaced
          sitewide by the real AP badge artwork. No vector source for the new
          design exists yet, so favicons are PNG-only until one does. -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
     <link rel="icon" href="/favicon-512.png" type="image/png" sizes="512x512" />
     <!-- Real 180x180 PNG with an opaque background (iOS renders transparent
@@ -194,4 +195,4 @@ const jsonLd = {
     <!-- Structured data: Person / Organization / WebSite entity graph.
          Ties p4inz / p4inz-code / Atharva Patil / P4inz Interactive Labs into
          one linked graph so search + LLM crawlers resolve consistently. -->
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />

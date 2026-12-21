@@ -181,10 +181,14 @@
           }
         })
         .catch(() => {});
-      transition.finished.finally(() => {
-        transitionInFlight = false;
-        root.removeAttribute('data-wipe');
-      });
+      // an aborted wipe (a second toggle, a hidden tab) rejects these promises; the page must stay quiet about it
+      transition.updateCallbackDone?.catch(() => {});
+      transition.finished
+        .catch(() => {})
+        .finally(() => {
+          transitionInFlight = false;
+          root.removeAttribute('data-wipe');
+        });
     }
 
     document.querySelectorAll('.theme-toggle').forEach((btn) => {

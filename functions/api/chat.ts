@@ -20,6 +20,7 @@
 // with a soft warning, before any AI call or rate-limit quota is used.
 
 import { resolveTurn, type KbEntry } from '../_lib/faq-match';
+import { stripUnknownLinks } from '../_lib/safe-links';
 
 interface KVNamespaceLike {
   get(key: string): Promise<string | null>;
@@ -187,6 +188,8 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
   } catch {
     return json({ ok: false, reason: 'invalid' }, 400);
   }
+  // `null`, a number or a list are valid JSON but not a request; reading a field of null would be an unhandled 500
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ ok: false, reason: 'invalid' }, 400);
 
   const question = typeof body.question === 'string' ? body.question.trim().slice(0, 500) : '';
   if (!question) return json({ ok: false, reason: 'invalid' }, 400);
@@ -304,7 +307,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       try {
         const result = await ai.run(model, { messages, max_tokens: 260 });
         const answer = typeof result === 'string' ? result : result.response;
-        trimmed = (answer ?? '').trim().slice(0, 900);
+        trimmed = stripUnknownLinks((answer ?? '').trim().slice(0, 900)).trim(); // only the site's own addresses survive
         if (trimmed) break;
       } catch (err) {
         lastError = err;

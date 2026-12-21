@@ -70,7 +70,7 @@ const href = (p: (typeof five)[number]) => (p.isExternal ? p.href : `${p.href}/`
     <div id="p2card" class="p2card">
       <div class="frame" aria-hidden="true"></div>
       <nav id="p2board" class="board" aria-label="The rest of the site"></nav>
-      <script type="application/json" id="p2data" set:html={JSON.stringify(boardData)} />
+      <script type="application/json" id="p2data" set:html={JSON.stringify(boardData).replace(/</g, '\\u003c')} />
     </div>
     <canvas id="p2fg" aria-hidden="true"></canvas>
     <div id="p2ui" class="p2ui"></div>

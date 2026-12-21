@@ -98,6 +98,10 @@ test('the Work page stays light and slow enough to follow', () => {
   assert.ok(number('const NOTCH') >= 500, 'a spinning wheel runs through the projects');
   assert.match(lib, /px = size \* \(devicePixelRatio \|\| 1\)/, 'a wheel notch must be counted in device pixels, or a scaled display reads it as a trackpad');
   assert.match(lib, /const k = Math\.min\(1\.25,/, 'card pictures above 1.25 times are slow to send to the graphics card');
+  // 2026-12-21: idle wake-up gaps were counted as slow frames, so the picture dropped to a lower density in the middle of a move
+  assert.match(lib, /badRuns >= 3/, 'it takes three slow windows in a row to lower the density');
+  assert.doesNotMatch(lib, /mean > 18\.5/, 'one mean over a window with idle gaps is not a verdict');
+  assert.match(read('tools/frame-tests/work-governor.mjs'), /canvas resizes during smooth moves/, 'the governor check exists');
   assert.match(lib, /texImage2D\(gl\.TEXTURE_2D, 0, gl\.RGBA, gl\.RGBA, gl\.UNSIGNED_BYTE, src\)/, 'RGB uploads are converted first');
 });
 
@@ -272,4 +276,32 @@ test('the main page steps on a swipe, links onward, and the board and the Resume
   assert.match(room, /ON_BAND[\s\S]*#f9f2d8/, 'the Resume room takes the band colours');
   assert.match(d3, /Send me a shot to make/, 'the 3D page offers a way to ask');
   assert.match(read('tools/frame-tests/touch-steps.mjs'), /0 1 2 3 4 5 4 3/, 'the flick test exists');
+});
+
+// 2026-12-21 security audit: data written into a page as JSON must not be able to close the script tag around it.
+test('JSON placed in a page with set:html has its < escaped', () => {
+  const files = [...pages, 'src/components/Seo.astro'];
+  for (const f of files) {
+    const src = read(f);
+    for (const m of src.matchAll(/set:html=\{JSON\.stringify\([^}]*\)\}/g)) assert.match(m[0], /u003c/, `${f}: ${m[0].slice(0, 60)}`);
+  }
+});
+
+// 2026-12-21 browser sweep: clicking the Mission OS demo's theme switch quickly aborted a view transition and the rejected
+// promise was never caught, so the browser logged an unhandled error.
+test('the view transition of the old theme toggle never leaves a rejected promise unhandled', () => {
+  const src = read('src/components/ThemeToggle.astro');
+  assert.match(src, /transition\.finished\s*\.catch\(\(\) => \{\}\)\s*\.finally/);
+  assert.match(src, /updateCallbackDone\?\.catch/);
+});
+
+// 2026-12-21 audit: built files are named by their content so they can be kept for a year; a favicon exists; no unused heavy pictures.
+test('built scripts are cached for a year, a favicon.ico exists and the unused heavy pictures are gone', () => {
+  const headers = read('public/_headers');
+  assert.match(headers, /\/_astro\/\*\s+Cache-Control: public, max-age=31536000, immutable/);
+  assert.match(headers, /\/fonts\/\*\s+Cache-Control: public, max-age=2592000/);
+  assert.ok(readFileSync(join(root, 'public/favicon.ico')).length > 1000, 'favicon.ico');
+  assert.match(read('src/components/Seo.astro'), /href="\/favicon\.ico"/);
+  for (const gone of ['public/og-light.png', 'public/assets/about/atharva-portrait.png'])
+    assert.throws(() => readFileSync(join(root, gone)), /ENOENT/, `${gone} was unused and is removed`);
 });

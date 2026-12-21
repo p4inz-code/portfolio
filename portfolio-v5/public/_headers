@@ -48,6 +48,13 @@
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
 
+# Built scripts and styles have a new name whenever they change, so a browser can keep them for a year. Fonts change rarely
+# and are kept for a month. Pictures keep the default (revalidate), because a screenshot may be replaced under the same name.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=2592000
+
 # XML sitemap should serve as XML, not the default text/html fallback.
 /sitemap.xml
   Content-Type: application/xml; charset=utf-8
@@ -58,9 +65,6 @@
 
 # Share pictures and icons have to be loadable by other sites' link previews, so they step out of the same-origin rule above.
 /og.png
-  ! Cross-Origin-Resource-Policy
-  Cross-Origin-Resource-Policy: cross-origin
-/og-light.png
   ! Cross-Origin-Resource-Policy
   Cross-Origin-Resource-Policy: cross-origin
 /apple-touch-icon.png

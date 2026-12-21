@@ -109,6 +109,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
   } catch {
     return json({ ok: false, reason: 'invalid' }, 400);
   }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ ok: false, reason: 'invalid' }, 400);
 
   // Honeypot: a bot that fills a hidden field gets a fake success, never a tell.
   if (typeof body.hp === 'string' && body.hp.trim() !== '') {
@@ -140,6 +141,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
   if (env.TURNSTILE_SECRET_KEY) {
     const token = typeof body.turnstileToken === 'string' ? body.turnstileToken : '';
     if (!token) return json({ ok: false, reason: 'invalid' }, 400);
+    // if the check cannot be reached the message is refused, never waved through (and the visitor gets the mail link)
     const verifyRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
@@ -148,7 +150,8 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         response: token,
         remoteip: ip,
       }),
-    });
+    }).catch(() => null);
+    if (!verifyRes) return json({ ok: false, reason: 'bot_check_unavailable' }, 503);
     const verifyData = await verifyRes.json().catch(() => ({ success: false })) as {
       success?: boolean;
       hostname?: string;
@@ -164,7 +167,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
   }
 
   const to = env.CONTACT_TO_EMAIL || 'atharva.patil.cg@gmail.com';
-  const subject = `Project inquiry — ${name}`;
+  const subject = `Project inquiry from ${name}`;
   const plainBody = [
     `from:     ${name} <${email}>`,
     `service:  ${service || '(not specified)'}`,

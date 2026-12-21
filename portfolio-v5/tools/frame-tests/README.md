@@ -17,3 +17,5 @@ Pass marks: no overshoot, a first-frame speed near zero, jerk in the tens, no fr
   back. Prints PASS or FAIL.
 
     node tools/frame-tests/touch-steps.mjs <dist> <empty.json> <out folder>
+- `work-governor`: on a wide window with a fast machine, a run of wheel notches on `/work/?debug` must not change the canvas
+  size. It fails if the page lowers its own picture density while frames are on time. Prints PASS or FAIL.

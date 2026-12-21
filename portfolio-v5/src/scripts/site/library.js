@@ -10,6 +10,8 @@ import { hasObjects, startObjects } from './feature-objects.js';
   // uploads, with a button that copies the report. Nothing is sent anywhere.
   const debug = location.search.includes('debug') ? recorder() : null;
   let sharp = 1.5; // the highest pixel density the Work screens are drawn at; above this a move costs frames
+  let refresh = 16.7, // the screen's own frame time in ms, learned from the fastest frames
+    badRuns = 0; // how many windows of 24 frames in a row were slow
   const CLEAN = true; // every screen arrives whole, along one 3D path, instead of in pieces
   // How a screen follows the wheel. The goal is eased first (time constant TAU), then a soft spring (natural frequency OMEGA)
   // follows that. Together they give an S-curve: the move starts gently, peaks near one screen a second at about 0.45 s,
@@ -1096,14 +1098,27 @@ import { hasObjects, startObjects } from './feature-objects.js';
   function tick(now) {
     if (flat) return;
     debug?.frame(now - last, p, last);
-    // Smoothness comes before sharpness. If frames of a moving screen run long (more than a 60 Hz frame), the canvas is drawn at
-    // a lower density within a dozen frames and stays there, one step at a time, down to one pixel per CSS pixel.
-    if (Math.abs(vel) > 0.05 && now - last < 200) {
-      slow.push(now - last);
-      if (slow.length >= 12) {
-        const mean = slow.reduce((x, y) => x + y, 0) / slow.length;
+    // Smoothness comes before sharpness, but only when slowness is real and lasting. The first frame after a pause, or one odd
+    // frame, is not slowness (counting them made the picture drop to a lower density on a machine that was running a perfect
+    // 60 frames a second, with a visible resize mid move). The verdict is the median of a window of 24 moving frames against the
+    // screen's own refresh interval, and it takes three bad windows in a row before the picture is drawn one step lower.
+    const gap = now - last;
+    if (Math.abs(vel) > 0.05 && gap < 80) {
+      slow.push(gap);
+      if (slow.length >= 24) {
+        const sorted = [...slow].sort((x, y) => x - y),
+          med = sorted[12];
+        refresh = Math.min(refresh, Math.max(4, sorted[2])); // the fastest frames are the screen's own rate
         slow.length = 0;
-        if (mean > 18.5 && sharp > 1) {
+        // slow when the typical frame is late, or when many frames are (one in six or more is a stutter you can see)
+        const late = sorted.filter((g) => g > refresh * 1.5).length;
+        badRuns = med > Math.max(11, refresh * 1.2) || late >= 4 ? badRuns + 1 : 0;
+        if (debug)
+          (window.__notes ||= []).push(
+            `median ${med.toFixed(1)} refresh ${refresh.toFixed(1)} bad ${badRuns} sharp ${sharp}`,
+          );
+        if (badRuns >= 3 && sharp > 1) {
+          badRuns = 0;
           sharp = Math.max(1, sharp - 0.25);
           measure();
         }

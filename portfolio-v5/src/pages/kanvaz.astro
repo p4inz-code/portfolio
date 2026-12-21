@@ -171,7 +171,7 @@ const data = { releases, pins: features.map((f) => f.pin) };
     </div>
   </div>
 
-  <script type="application/json" id="kz-data" is:inline set:html={JSON.stringify(data)} />
+  <script type="application/json" id="kz-data" is:inline set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
   <script type="application/json" id="kz-shots" is:inline set:html={JSON.stringify(SHOTS).replace(/</g, '\\u003c')} />
   <script>
     import '../scripts/site/case-kanvaz.js';
