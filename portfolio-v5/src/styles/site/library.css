@@ -101,7 +101,6 @@
   bottom: 190px;
   width: 270px;
   overflow: hidden;
-  background: var(--bg);
   outline-offset: -2px;
   transition: opacity 0.25s;
 }
@@ -243,6 +242,12 @@
   background: var(--bg);
   padding: 12px 18px 14px;
   clip-path: var(--cut);
+  transition: opacity 0.16s;
+}
+/* while a screen is on its way, the caption plate steps aside so it never bites a corner out of the screen passing behind it */
+.lib-stage.moving .lib-cap {
+  opacity: 0;
+  pointer-events: none;
 }
 .lib-cap h2 {
   display: flex;

@@ -20,6 +20,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v6.9.0',
+    kind: 'released',
+    summary: 'The Work page follows your wheel or trackpad smoothly and slowly, and the screens flow up and down like the reference, never under the project names.',
+    body: [
+      'A wheel or trackpad now moves the screens as you push, instead of one jump per notch, and the page settles on a project when you stop. The movement is slow and soft: a move to the next project peaks under one screen a second and starts and lands gently, without overshoot.',
+      'The screens now travel vertically, the way the reference site moves its sections: the next one rises from below and the last one leaves upward and into the distance. Nothing passes under the list of project names any more, so no screen is cut off in a straight edge, and the caption steps aside while a screen is moving.',
+    ],
+  },
+  {
     version: 'v6.8.2',
     kind: 'released',
     summary: 'Stronger security: a script slipped into a page would no longer run, the two API endpoints carry the same protective headers as the pages, and the contact form cannot crash.',

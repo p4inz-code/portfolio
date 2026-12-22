@@ -176,14 +176,26 @@ test("the Work page stays light and slow enough to follow", () => {
     number("let sharp") <= 1.5,
     "screen density above 1.5 drops frames",
   );
+  // 2026-12-22: the wheel now moves the goal as it is pushed (like the reference) instead of one screen per notch. Measured with
+  // work-steps.mjs at TAU 0.24 and OMEGA 3.8 (owner: slower and smoother): one screen peaks at 0.98 screens/s, no overshoot, jerk 12.
   assert.ok(
-    number("const TAU") >= 0.2 && number("const OMEGA") <= 5,
+    number("const TAU") >= 0.14 && number("const OMEGA") <= 6,
     "screens start or move too abruptly",
   );
   assert.ok(
-    number("const NOTCH") >= 500,
-    "a spinning wheel runs through the projects",
+    number("const NOTCH_SCREENS") <= 0.5,
+    "a wheel notch moves part of a screen, the rest is a settle",
   );
+  assert.ok(
+    number("const LEAD") <= 1.5,
+    "the goal must not run far ahead of the picture",
+  );
+  assert.match(
+    lib,
+    /settle\(notch \? 3\d\d/,
+    "a spinning wheel must keep moving between notches",
+  );
+  assert.doesNotMatch(lib, /const NOTCH = /, "one screen per notch is gone");
   assert.match(
     lib,
     /px = size \* \(devicePixelRatio \|\| 1\)/,
@@ -617,22 +629,37 @@ test("built scripts are cached for a year, a favicon.ico exists and the unused h
     );
 });
 
-// every frame for nobody. They share one calm mode now (measured with tools/frame-tests/load-test.mjs).
-test("ambient loops go calm when nobody is touching the page", () => {
-  const calm = read("src/scripts/site/calm.js");
-  assert.match(calm, /export function stride/);
-  assert.match(calm, /export function skipper/);
-  for (const f of ["home", "library", "room", "parts", "shards", "depth"])
-    assert.match(
-      read(`src/scripts/site/${f}.js`),
-      /from ['"]\.\/calm\.js['"]/,
-      `${f}.js uses the calm mode`,
-    );
-  // input must bring every frame back at once
-  assert.match(calm, /quiet < 1500\) return 1/);
-  assert.ok(
-    readFileSync(join(root, "tools/frame-tests/load-test.mjs")).length > 1000,
-    "the load test exists",
+// 2026-12-22: screens used to fly behind an opaque plate over the project names and were cut off in straight edges (the owner
+// circled it), and a grain dissolve across the names was rejected. The reference moves its sections vertically, so now the next
+// screen rises from below, the last one leaves upward, nothing travels left, and the caption plate steps aside while one moves.
+test("Work screens move vertically and never pass under the names or the caption plate", () => {
+  const css = read("src/styles/site/library.css");
+  const block = css.match(/\.lib-index \{[^}]*\}/)?.[0] ?? "";
+  assert.doesNotMatch(
+    block,
+    /background/,
+    "a plate behind the list cuts the screens in straight edges",
+  );
+  assert.match(
+    css,
+    /\.lib-stage\.moving \.lib-cap \{\s*opacity: 0/,
+    "the caption steps aside while a screen travels",
+  );
+  const lib = read("src/scripts/site/library.js");
+  assert.doesNotMatch(lib, /u_fade/, "the grain dissolve is gone");
+  assert.match(
+    lib,
+    /y: view\.cy - d \* travel \* view\.halfH \* 1\.7/,
+    "the flow is vertical",
+  );
+  assert.doesNotMatch(
+    lib,
+    /x: view\.cx - /,
+    "no screen travels left of the middle",
+  );
+  assert.match(
+    lib,
+    /stage\.classList\.toggle\("moving"|stage\.classList\.toggle\('moving'/,
   );
 });
 
@@ -664,6 +691,26 @@ test("every project has a page, each with a title of up to 62 and a description 
       `${p.slug}: a long dash`,
     );
   }
+});
+
+// 2026-12-22: an idle main page used 18 to 22 percent of the graphics card and an idle 3D page 10, because ambient loops drew
+// every frame for nobody. They share one calm mode now (measured with tools/frame-tests/load-test.mjs).
+test("ambient loops go calm when nobody is touching the page", () => {
+  const calm = read("src/scripts/site/calm.js");
+  assert.match(calm, /export function stride/);
+  assert.match(calm, /export function skipper/);
+  for (const f of ["home", "library", "room", "parts", "shards", "depth"])
+    assert.match(
+      read(`src/scripts/site/${f}.js`),
+      /from ['"]\.\/calm\.js['"]/,
+      `${f}.js uses the calm mode`,
+    );
+  // input must bring every frame back at once
+  assert.match(calm, /quiet < 1500\) return 1/);
+  assert.ok(
+    readFileSync(join(root, "tools/frame-tests/load-test.mjs")).length > 1000,
+    "the load test exists",
+  );
 });
 
 // 2026-12-22: on some page heights the first swipe on the main page was thrown away: standing on the first project, the reading

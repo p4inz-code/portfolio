@@ -14,12 +14,13 @@ import { skipper } from './calm.js';
   let refresh = 16.7, // the screen's own frame time in ms, learned from the fastest frames
     badRuns = 0; // how many windows of 24 frames in a row were slow
   const CLEAN = true; // every screen arrives whole, along one 3D path, instead of in pieces
-  // How a screen follows the wheel. The goal is eased first (time constant TAU), then a soft spring (natural frequency OMEGA)
-  // follows that. Together they give an S-curve: the move starts gently, peaks near one screen a second at about 0.45 s,
-  // and lands without overshoot at about 1.8 s. Measured on a simulated step: peak 1.15 screens/s, no overshoot.
-  const TAU = 0.25;
-  const OMEGA = 4.4;
-  const NOTCH = 750; // a spinning wheel moves one screen this often (ms)
+  // How a screen follows the wheel. The goal moves with the push, is eased (time constant TAU), and a spring (natural
+  // frequency OMEGA, critically damped) follows that, so the picture trails the hand by a fraction of a second, starts
+  // gently and lands without overshoot. Numbers are re-measured with tools/frame-tests/work-steps.mjs.
+  const TAU = 0.24;
+  const OMEGA = 3.8;
+  const NOTCH_SCREENS = 0.3; // a wheel notch moves this much of a screen at once; the push then settles on a screen
+  const LEAD = 1; // the goal never runs further than this many screens ahead of the picture
   const slow = [];
   function recorder() {
     const gaps = [],
@@ -771,24 +772,24 @@ import { skipper } from './calm.js';
     for (let i = Math.min(from, to); i <= Math.max(from, to); i++) way.set(i, w);
   }
 
-  /* where the screen at distance d from the current one stands */
+  /* Where the screen at distance d from the current one stands. The flow is vertical, like the reference: the next screen
+     rises from below and the last one leaves upward and back into the distance. Nothing travels left, so no screen ever
+     passes under the project names. `way` now only chooses how far to the right a screen leans while it moves. */
   const place = (d, i, travel = 1) => {
     const [wx, wy] = way.get(i) || [1, 0],
       a = Math.abs(d),
-      // the path runs mostly sideways: at least seven tenths of it is across, a third of the up and down is kept
-      px = (wx < 0 ? -1 : 1) * Math.max(Math.abs(wx), 0.7),
-      py = wy * 0.35,
-      n = Math.hypot(px, py) || 1,
-      k = clamp(d, -1.5, 1.5) * (travel < 1 ? 0.5 : 1);
+      t = travel < 1 ? 0.5 : 1,
+      lean = 0.2 + 0.35 * Math.min(1, Math.abs(wx)), // a fifth to a half of the half width, to the right, at one screen away
+      k = clamp(d, -1.5, 1.5) * t;
     return {
-      x: view.cx + d * travel * (px / n) * view.halfW * 1.15,
-      // a small lift in the middle of the flight, so it travels on an arc
-      y: view.cy + d * travel * (py / n) * view.halfH * 0.9 + Math.sin(Math.PI * Math.min(a, 1)) * view.halfH * 0.07,
-      z: -Math.pow(a, 1.5) * 1.5 * (travel < 1 ? 0.5 : 1),
-      // it turns to face the middle as it comes in, a quarter turn at most, with a trace of lean
-      rx: k * wy * -0.06,
-      ry: (-k * px * 0.4) / n,
-      rz: k * px * 0.025,
+      x: view.cx + a * travel * lean * view.halfW * (d > 0 ? 1 : 0.4) * (wx < 0 ? 0.7 : 1),
+      // next below, last above; 1.7 half heights is clear of the window with room to spare
+      y: view.cy - d * travel * view.halfH * 1.7,
+      z: -Math.pow(a, 1.5) * 1.5 * t,
+      // the one rising from below tips its top away and turns toward the middle; the one leaving tips forward as it goes
+      rx: k * 0.34 + wy * k * 0.03,
+      ry: -k * 0.22 * (d > 0 ? 1 : 0.4),
+      rz: k * 0.025,
     };
   };
 
@@ -1153,6 +1154,8 @@ import { skipper } from './calm.js';
     mouse.lx += (mouse.x - mouse.lx) * Math.min(1, dt * 5);
     mouse.ly += (mouse.y - mouse.ly) * Math.min(1, dt * 5);
     const nearest = clamp(Math.round(p), 0, list.length - 1);
+    const travelling = mode === 'lib' && (Math.abs(target - p) > 0.03 || Math.abs(vel) > 0.02);
+    if (travelling !== stage.classList.contains('moving')) stage.classList.toggle('moving', travelling);
     if (mode === 'lib' && ropeFrame(dt, now)) wake(120);
     if (mode === 'lib') drawCloud(now);
     if (mode === 'lib' && p < -0.001) wake(200); // the cloud keeps turning while it is on screen
@@ -1455,29 +1458,71 @@ import { skipper } from './calm.js';
   });
 
   /* ------------------------------------------------------------ scrolling and the pointer */
+  // The screens follow the wheel or the trackpad as it moves, the way the reference does: the push itself moves the goal, a
+  // little at a time, and the eased spring below carries the picture after it. When the push stops, the goal comes to rest on
+  // a screen, one screen on from where it began if it was pushed that way at all. Nothing waits for a notch and nothing jumps.
   const step = () => Math.round(innerHeight * 0.62);
+  let topAt = null; // where the library starts on the page; measured once, again after a resize or a rebuild
   const top = () =>
-    run.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(root).getPropertyValue('--top')) || 64);
+    (topAt ??=
+      run.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(root).getPropertyValue('--top')) || 64));
+  addEventListener('resize', () => (topAt = null));
+  addEventListener('load', () => (topAt = null));
   let snap = 0;
-  function onScroll() {
-    if (flat || mode !== 'lib') return;
+  const lead = { from: null }; // where the push that is moving the goal began
+  // the page's own scroll position follows the goal, so the scroll bar, the keys and a later push all agree with it
+  function syncScroll() {
+    const y = top() + (target + 1) * step();
+    if (Math.abs(scrollY - y) > 2) scrollTo({ top: y, behavior: 'instant' });
+  }
+  // the goal moves to `next`, and a screen that is about to come in decides which side it comes from while the pair is still out of the way
+  function flow(next) {
     const was = target;
-    target = clamp((scrollY - top()) / step() - 1, -1, list.length - 1);
+    if (next === was) return;
+    target = next;
     if (was <= -0.9 && target > was) way.set(0, pickWay(true));
-    // a new pair of screens has come into play: decide the side for it now, while both are still out of the way
     const a = target > was ? Math.floor(was + 0.02) : Math.ceil(was - 0.02),
       b = target > was ? Math.ceil(target) : Math.floor(target);
     if (Math.abs(b - a) >= 1 && Math.abs(was - Math.round(was)) < 0.08)
       setWay(clamp(a, 0, list.length - 1), clamp(b, 0, list.length - 1));
-    clearTimeout(snap);
-    // come to rest on a screen, not between two
-    if (scrollY > top() && scrollY < top() + list.length * step())
-      snap = setTimeout(() => goTo(Math.round(target)), 420);
     wake();
   }
-  function goTo(i, instant) {
-    const y = top() + (i + 1) * step();
-    if (Math.abs(scrollY - y) > 2) scrollTo({ top: y, behavior: instant ? 'instant' : 'smooth' });
+  // come to rest on a screen, not between two
+  function settle(wait) {
+    clearTimeout(snap);
+    snap = setTimeout(rest, wait);
+  }
+  function rest() {
+    if (flat || mode !== 'lib') return;
+    const from = lead.from;
+    lead.from = null;
+    let land = Math.round(target);
+    if (from !== null && Math.abs(target - from) > 0.05) {
+      // a push that went anywhere carries on to the next screen that way, and a long one to the screen it was heading for
+      const sign = Math.sign(target - from);
+      land = clamp(
+        Math.round(from) + sign * Math.max(1, Math.round(Math.abs(target - from) + 0.2)),
+        -1,
+        list.length - 1,
+      );
+    }
+    if (land === target) return;
+    if (Math.abs(land - Math.round(target)) >= 1) setWay(Math.round(target), land);
+    flow(land);
+    syncScroll();
+    wake(1400);
+  }
+  function onScroll() {
+    if (flat || mode !== 'lib') return;
+    const at = clamp((scrollY - top()) / step() - 1, -1, list.length - 1);
+    if (Math.abs(at - target) < 0.003) return; // the echo of a move made here
+    flow(at);
+    if (scrollY > top() && scrollY < top() + list.length * step()) settle(200);
+  }
+  function goTo(i) {
+    target = clamp(i, -1, list.length - 1);
+    syncScroll();
+    wake(1400);
   }
   addEventListener('scroll', onScroll, { passive: true });
   index.addEventListener('click', (e) => {
@@ -1487,41 +1532,9 @@ import { skipper } from './calm.js';
       goTo(+b.dataset.i);
     }
   });
-  // One push moves one screen on a smooth glide. A notched wheel keeps moving while it spins (one screen every 0.6 s),
-  // a trackpad swipe moves exactly one however long its tail runs, and a new, harder push moves the next. A sideways
-  // swipe does the same and brings the screen from that side. At either end, and over the list, the page scrolls as usual.
-  const wheel = { at: 0, step: 0, last: 0, acc: 0, dir: 0, armed: true, queue: { n: 0, dir: 0, across: false, t: 0 } };
-  // one screen, the way the wheel pointed; shared by a step made now and one that waited its turn
-  function fire(sign, across, now) {
-    const goal = Math.round(target),
-      next = clamp(goal + sign, -1, list.length - 1);
-    if (next === goal) {
-      wheel.queue.n = 0;
-      return;
-    }
-    wheel.step = now;
-    if (across) {
-      sideways = sign;
-      sidewaysAt = now;
-    }
-    if (goal < 0) way.set(0, pickWay(true));
-    else if (next >= 0) setWay(goal, next);
-    target = next;
-    goTo(next, true);
-    wake(1400);
-  }
-  // Notches that arrive while a screen is still moving wait their turn (two at most) instead of being thrown away,
-  // so a quick flick of three notches is not read as one.
-  function drain() {
-    const q = wheel.queue;
-    if (!q.n || flat || mode !== 'lib') {
-      q.n = 0;
-      return;
-    }
-    q.n--;
-    fire(q.dir, q.across, performance.now());
-    if (q.n) q.t = setTimeout(drain, NOTCH);
-  }
+  // A wheel notch moves the goal a third of a screen, and a trackpad moves it by the distance it was pushed. The goal never
+  // runs more than LEAD screens ahead of the picture, so a hard spin carries the picture along instead of racing ahead of it.
+  // A sideways push does the same and brings the screen from that side. At either end, and over the list, the page scrolls as usual.
   addEventListener(
     'wheel',
     (e) => {
@@ -1531,43 +1544,24 @@ import { skipper } from './calm.js';
       const r = rect('run', run),
         pinned = r.top <= 66 && r.bottom >= innerHeight - 2;
       if (!pinned || Math.abs(d) < 2) return;
-      const goal = Math.round(target),
-        next = clamp(goal + Math.sign(d), -1, list.length - 1);
-      if (next === goal) return;
+      const sign = Math.sign(d),
+        last = list.length - 1;
+      if ((sign < 0 && target <= -1) || (sign > 0 && target >= last)) return;
       e.preventDefault();
       const now = performance.now(),
-        size = Math.abs(d),
         // a wheel notch is 100 device pixels (or a multiple of 20); on a display scaled to 150% the page is told 66.7
+        size = Math.abs(d),
         px = size * (devicePixelRatio || 1),
-        notch = e.deltaMode !== 0 || (px >= 99 && Math.abs(px / 20 - Math.round(px / 20)) < 0.06);
-      if (now - wheel.at > 110 || Math.sign(d) !== wheel.dir) {
-        wheel.armed = true; // a new gesture, or the other way
-        wheel.acc = 0;
-      } else if (notch || size > wheel.last * 1.6 + 10) wheel.armed = true; // a fresh notch, or a clearly harder push
-      wheel.acc += size;
-      wheel.last = size;
-      wheel.dir = Math.sign(d);
-      wheel.at = now;
-      if (!wheel.armed || wheel.acc < (notch ? 1 : 40)) return;
-      const wait = wheel.step + NOTCH - now;
-      if (wait > 0) {
-        if (!notch) return; // the tail of a trackpad swipe is not a new push
-        wheel.armed = false;
-        wheel.acc = 0;
-        const q = wheel.queue;
-        if (q.dir !== Math.sign(d)) q.n = 0; // the other way cancels what was waiting
-        q.dir = Math.sign(d);
-        q.across = across;
-        q.n = Math.min(q.n + 1, 2);
-        clearTimeout(q.t);
-        q.t = setTimeout(drain, wait);
-        return;
+        notch = e.deltaMode !== 0 || (px >= 99 && Math.abs(px / 20 - Math.round(px / 20)) < 0.06),
+        move = notch ? sign * NOTCH_SCREENS * Math.max(1, Math.round(px / 100)) : d / step();
+      if (lead.from === null || (Math.sign(target - lead.from) && Math.sign(target - lead.from) !== sign))
+        lead.from = target;
+      if (across) {
+        sideways = sign;
+        sidewaysAt = now;
       }
-      wheel.armed = false;
-      wheel.acc = 0;
-      wheel.queue.n = 0;
-      clearTimeout(wheel.queue.t);
-      fire(Math.sign(d), across, now);
+      flow(clamp(target + move, Math.max(-1, p - LEAD), Math.min(last, p + LEAD)));
+      settle(notch ? 380 : 110);
     },
     { passive: false },
   );
@@ -1622,6 +1616,7 @@ import { skipper } from './calm.js';
     });
   }
   function build() {
+    topAt = null;
     flat = !gl || narrow.matches || root.dataset.motion === 'off';
     root.dataset.lib = flat ? 'flat' : '3d';
     way.clear();
