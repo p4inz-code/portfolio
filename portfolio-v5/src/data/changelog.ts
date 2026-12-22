@@ -20,6 +20,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v6.8.1',
+    kind: 'released',
+    summary: 'On a phone, the first swipe on the main page works again on every screen height.',
+    body: [
+      'Standing on the first project, a swipe was ignored on some phone screens and the page slid back, so it looked stuck. The reading position came out a hair below the first project because the scroll position is a whole pixel. The swipe now allows for that. The frame test that checks swipes now runs at five page heights, so a case like this shows up before a release.',
+      'The main page no longer has the row of app links in its footer. It already links the five apps itself, and the row changed the page height that its camera is measured against.',
+    ],
+  },
+  {
     version: 'v6.8.0',
     kind: 'released',
     summary: 'Every project has its own page now, the five main apps are linked from everywhere, search results get proper titles, and idle pages use far less of the graphics card.',

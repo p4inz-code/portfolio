@@ -2427,7 +2427,9 @@ import { skipper, stride } from './calm.js';
     (e) => {
       const s = tStart;
       tStart = null;
-      if (!s || !p2 || root.dataset.home !== '3d' || mode !== 'idle' || state.reduce || s.a < 0) return;
+      // standing on the first project the reading position can come out a hair below 0, because the scroll position is a whole
+      // pixel; with a strict 0 the first swipe was thrown away on some page heights (390 by 844 with a 330 pixel footer)
+      if (!s || !p2 || root.dataset.home !== '3d' || mode !== 'idle' || state.reduce || s.a < -0.02) return;
       const t = e.changedTouches[0],
         dy = s.y - t.clientY,
         dx = s.x - t.clientX,

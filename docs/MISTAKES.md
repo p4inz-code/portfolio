@@ -4,6 +4,7 @@ Read this before starting work (P4INZ_RULES.md, rule 16). Newest first.
 
 | Date | What happened | Why | What stops it now |
 |---|---|---|---|
+| 2026-12-22 | On some page heights the first swipe on the main page did nothing, so a phone reader could not leave the first project; my footer row made 390 by 844 one of them | The swipe was ignored below a reading position of exactly 0, and a whole-pixel scroll position put the first stop a hair below it | A small tolerance; the touch test runs at five page heights; the main page has no footer app row, so its height stays as it was |
 | 2026-12-22 | Twenty projects, one of the owner's five among them, had no page on the portfolio | Their Work entries linked straight out to GitHub, so they could not rank or be linked to | A page is generated for every project that has no case study; a test counts them and checks title and description lengths |
 | 2026-12-22 | A test I had added was deleted while I rewrote the end of the test file, and only a count one short showed it | I cut the file at an index and wrote the rest again | Count the tests before and after any edit to a test file, and restore from git, never retype |
 | 2026-12-22 | A new text page rendered as a column 280 pixels wide | I used the shared document layout without its contents column | New pages are opened in the browser before they are called done |

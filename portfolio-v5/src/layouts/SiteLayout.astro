@@ -82,7 +82,8 @@ const data = {
       <slot />
     </main>
     <footer class="foot">
-      <nav aria-label="Apps">{topFive().map((p) => <a href={pagePath(p)}>{p.name}</a>)}</nav>
+      {/* not on the main page: its camera is mapped to the page height, which the footer is part of, and it links the five apps itself */}
+      {!home && <nav aria-label="Apps">{topFive().map((p) => <a href={pagePath(p)}>{p.name}</a>)}</nav>}
       <nav aria-label="More">{MORE.map(([id, name]) => <a href={`/${id}/`} aria-current={id === page ? 'page' : undefined}>{name}</a>)}</nav>
       <p>{SITE.studio}, Navi Mumbai</p>
     </footer>

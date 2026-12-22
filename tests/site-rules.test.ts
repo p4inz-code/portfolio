@@ -665,3 +665,24 @@ test("every project has a page, each with a title of up to 62 and a description 
     );
   }
 });
+
+// 2026-12-22: on some page heights the first swipe on the main page was thrown away: standing on the first project, the reading
+// position came out a hair below 0 because the scroll position is a whole pixel. Found when a footer row changed the height.
+test("a swipe on the first project of the main page is never thrown away by rounding", () => {
+  const home = read("src/scripts/site/home.js");
+  assert.match(
+    home,
+    /state\.reduce \|\| s\.a < -0\.02\) return;/,
+    "a small tolerance below the first project",
+  );
+  assert.match(
+    read("tools/frame-tests/touch-steps.mjs"),
+    /for \(const pad of \[0, 70, 102, 134, 167\]\)/,
+    "the touch test runs at several page heights",
+  );
+  assert.match(
+    read("src/layouts/SiteLayout.astro"),
+    /\{!home && <nav aria-label="Apps">/,
+    "the main page keeps its own height: no footer app row there",
+  );
+});
