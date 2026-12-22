@@ -4,6 +4,7 @@
  * same: the bar along the bottom is the transfer, and it completes as you reach the end. Facts are from the repository.
  */
 import SiteLayout from '../layouts/SiteLayout.astro';
+import MoreFromP4inz from '../components/MoreFromP4inz.astro';
 import '../styles/site/beamdrop.css';
 import { PROJECTS } from '../data/projects';
 import { projectFacts } from '../lib/machine-docs.ts';
@@ -125,4 +126,5 @@ const json = {
     addEventListener('resize', paint);
     paint();
   </script>
+  <div class="pad"><MoreFromP4inz current="beamdrop" /></div>
 </SiteLayout>

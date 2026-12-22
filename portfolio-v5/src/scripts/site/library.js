@@ -2,6 +2,7 @@
    bottom right and sends the last one off toward the top left, with a water ripple across them as they move.
    Opening a screen flies into it, into a room: three screens on the wall and two benches. Raw WebGL, no libraries. */
 import { hasObjects, startObjects } from './feature-objects.js';
+import { skipper } from './calm.js';
 
 (() => {
   'use strict';
@@ -1095,8 +1096,14 @@ import { hasObjects, startObjects } from './feature-objects.js';
       inFrame = false;
     }
   }
+  const calm = skipper();
   function tick(now) {
     if (flat) return;
+    // at rest, with only the cloud or the rope breathing and nobody touching the page, every second frame is drawn (calm.js)
+    if (mode === 'lib' && p === target && vel === 0 && !debug && calm(now)) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
     debug?.frame(now - last, p, last);
     // Smoothness comes before sharpness, but only when slowness is real and lasting. The first frame after a pause, or one odd
     // frame, is not slowness (counting them made the picture drop to a lower density on a machine that was running a perfect
@@ -1393,7 +1400,7 @@ import { hasObjects, startObjects } from './feature-objects.js';
           .filter(Boolean)
           .map((v) => `<li>${esc(v)}</li>`)
           .join('')}</ul>
-        <div class="room-go">${x.url ? `<a class="act solid" href="${x.url}">Open ${esc(x.name)}</a>` : ''}${x.repo ? `<a class="act" href="${x.repo}">Source</a>` : ''}</div></div>
+        <div class="room-go">${x.url ? `<a class="act solid" href="${x.url}">Open ${esc(x.name)}</a>` : ''}${x.page && x.page !== x.url ? `<a class="act" href="${x.page}">About ${esc(x.name)}</a>` : ''}${x.repo ? `<a class="act" href="${x.repo}">Source</a>` : ''}</div></div>
       <div class="thumbs" role="group" aria-label="More from this shelf">${row.map((y) => `<button type="button" data-slug="${y.slug}" aria-label="${esc(y.name)}" aria-current="${y === x}">${y.picture ? `<img src="${y.picture}" alt="" loading="lazy">` : esc(y.name)}</button>`).join('')}</div></div>`;
     const oc = room.querySelector('.room-objs');
     if (oc && hasObjects(x.slug) && !matchMedia('(max-width: 700px)').matches) startObjects(oc, x.slug);

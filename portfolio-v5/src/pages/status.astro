@@ -29,7 +29,7 @@ function beat(slug: string) {
   return { made: x(h.created), n: h.releases.length, first: h.created, ticks: [...perDay].map(([d, n]) => ({ at: x(d), tall: Math.min(14, 5 + n * 2.2) })) };
 }
 ---
-<SiteLayout page="status" title={`Status | ${SITE.title}`} description="Live status and full version history for atharvapatil.tech and every product: a real changelog, no fabricated uptime claims.">
+<SiteLayout page="status" title={`Status and changelog of all projects | ${SITE.title}`} description="Live status and full version history for atharvapatil.tech and every product: a real changelog, no fabricated uptime claims.">
   <div class="doc-head"><h1>Where every product stands.</h1><p>What has shipped, what is being built, and why each version number changed.</p></div>
   <div class="pad"><p class="plate state"><b>atharvapatil.tech, build {SITE.currentVersion}</b><br />Static site on Cloudflare Pages, deployed from the main branch. Per-product status is below.</p></div>
   <section class="band">

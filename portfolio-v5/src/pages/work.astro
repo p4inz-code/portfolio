@@ -4,6 +4,7 @@ import '../styles/site/library.css';
 import { PROJECTS, SHELVES } from '../data/projects';
 import { SITE } from '../data/site';
 import { projectFacts } from '../lib/machine-docs.ts';
+import { pagePath } from '../lib/project-pages';
 
 const day = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const own = [...PROJECTS].sort((a, b) => SHELVES.indexOf(a.shelf) - SHELVES.indexOf(b.shelf) || a.order - b.order).map((p) => {
@@ -11,7 +12,7 @@ const own = [...PROJECTS].sort((a, b) => SHELVES.indexOf(a.shelf) - SHELVES.inde
   const url = p.isExternal ? p.href : p.slug === 'painfree-vault' ? '' : `${p.href}/`;
   const source = f.repository ?? p.links.find((l) => l.href.startsWith('https://github.com/'))?.href ?? '';
   return {
-    slug: p.slug, name: p.name, shelf: p.shelf as string, status: p.status.label.split(' · ')[0], line: p.tagline,
+    slug: p.slug, name: p.name, page: pagePath(p), shelf: p.shelf as string, status: p.status.label.split(' · ')[0], line: p.tagline,
     version: f.version && /^v\d/.test(f.version) ? f.version : '', date: f.versionDate ? day(f.versionDate) : '',
     platforms: p.platforms ?? [], license: p.license ?? '', url, repo: source === url ? '' : source,
     picture: p.shot ?? '', icon: p.icon ?? '',
@@ -21,12 +22,18 @@ const own = [...PROJECTS].sort((a, b) => SHELVES.indexOf(a.shelf) - SHELVES.inde
 });
 // The 3D work is not made yet, so it stands on its own shelf and says so.
 // The screens and the shelves show the apps that have a design to show. The rest are listed by name underneath.
+const itemList = {
+  '@type': 'ItemList',
+  name: 'Every project by P4INZ',
+  numberOfItems: own.length,
+  itemListElement: own.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, url: `https://atharvapatil.tech${x.page}` })),
+};
 const items = own.filter((x) => x.real);
 const rest = own.filter((x) => !x.real);
 const shelves = SHELVES.filter((shelf) => items.some((x) => x.shelf === shelf));
 const states = ['All', 'Ready', 'Beta', 'Building', 'Paused'].filter((s) => s === 'All' || items.some((x) => x.status === s));
 ---
-<SiteLayout page="work" title={`Work | ${SITE.title}`} description="Everything Atharva Patil (p4inz) has made: apps, developer tools, Linux systems, a browser, games, tools for artists and websites, each with its real version and status." keywords="p4inz projects, atharva patil work, Kanvaz, BeamDrop, MINK, Project Ascent, Painz Browser, Outlinedesk, Pursue OS">
+<SiteLayout page="work" extraJsonLd={[itemList]} title={`Work: apps, tools, Linux systems and games | ${SITE.title}`} description="Every project by Atharva Patil (p4inz): apps, developer tools, Linux systems, a browser, games and websites, each with its real version and status." keywords="p4inz projects, atharva patil work, Kanvaz, BeamDrop, MINK, Project Ascent, Painz Browser, Outlinedesk, Pursue OS">
   <script is:inline slot="head">
     // the curved screens are for wide windows with motion on; everyone else gets the shelf list
     document.documentElement.dataset.lib = matchMedia('(max-width: 900px)').matches || document.documentElement.getAttribute('data-motion') === 'off' ? 'flat' : '3d';
@@ -61,7 +68,7 @@ const states = ['All', 'Ready', 'Beta', 'Building', 'Paused'].filter((s) => s ==
               <h3>{x.icon && <img class="appi" src={x.icon} alt="" width="30" height="30" loading="lazy" />}{x.name}</h3>
               <p>{x.line}</p>
               <p class="facts"><span class="st" data-s={x.status}><i aria-hidden="true"></i>{x.status}</span>{x.version && <span>{x.version}{x.date && `, ${x.date}`}</span>}{x.platforms.length > 0 && <span>{x.platforms.join(', ')}</span>}{x.license && <span>{x.license}</span>}</p>
-              <div class="go">{x.url && <a class="act" href={x.url}>Open {x.name}</a>}{x.repo && <a class="act" href={x.repo}>Source</a>}</div>
+              <div class="go">{x.url && <a class="act" href={x.url}>Open {x.name}</a>}{x.page !== x.url && <a class="act" href={x.page}>About {x.name}</a>}{x.repo && <a class="act" href={x.repo}>Source</a>}</div>
             </li>
           ))}
         </ul>
@@ -73,7 +80,7 @@ const states = ['All', 'Ready', 'Beta', 'Building', 'Paused'].filter((s) => s ==
     <h2 id="also-h">Also made</h2>
     <p>No screens to show for these yet, so they are just listed.</p>
     <ul>
-      {rest.map((x) => <li>{x.url || x.repo ? <a class="link" href={x.url || x.repo}>{x.name}</a> : <span>{x.name}</span>} <small>{x.status}</small></li>)}
+      {rest.map((x) => <li><a class="link" href={x.page}>{x.name}</a> <small>{x.status}</small></li>)}
       <li><a class="link" href="/3d/">3D and VFX</a> <small>Soon</small></li>
     </ul>
   </section>

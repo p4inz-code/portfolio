@@ -10,7 +10,7 @@ const licenseSentence =
   licensed.map((p) => `${p.name} is ${p.license === 'Proprietary' ? 'proprietary' : p.license === 'Source-available' ? 'source-available (free to use, not open source)' : p.license}`).join('. ') + '.' +
   (unlicensed.length ? ` ${unlicensed.join(', ')} has no license listed yet.` : '');
 ---
-<SiteLayout page="terms" title={`Terms | ${SITE.title}`} description="Terms of use for atharvapatil.tech, plain terms covering what you can and can't do with the site's content.">
+<SiteLayout page="terms" title={`Terms of use for atharvapatil.tech | ${SITE.title}`} description="Terms of use for atharvapatil.tech in plain words: what you can and cannot do with the site's content, and where each product's own licence applies.">
   <div class="doc-head"><h1>The terms, in plain words.</h1><p>This is a portfolio site. It exists to show what Atharva Patil builds. These terms cover what you can and can't do with the site itself.</p></div>
   <div class="doc">
     <nav class="toc" aria-label="On this page"><ol><li><a href="#s1">The site</a></li><li><a href="#s2">Downloads on this site</a></li><li><a href="#s3">Warranty</a></li><li><a href="#s4">Liability</a></li><li><a href="#s5">Contact & disclosure</a></li><li><a href="#s6">Changes</a></li></ol></nav>

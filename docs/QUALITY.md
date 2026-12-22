@@ -1,4 +1,4 @@
-# Quality record, 2026-12-21 (standard S4), updated for v6.7.1
+# Quality record, 2026-12-21 (standard S4), updated for v6.8.0
 
 Each page is scored 1 to 10 against rule 17 and the portfolio standards S1 to S4: **Cin**ematic (a camera, a lead, a pace), **Ani**mation craft,
 **Cre**ative (a signature idea), **Int**eractive, **Uni**que to this site. The bar is 8. These are my own judgements
@@ -108,4 +108,27 @@ moving them to hashes is a separate job); `www.atharvapatil.tech` has no DNS rec
 in this repository.
 
 Not measured: a real phone, Safari, Firefox, and the owner's own mouse and screen.
+
+## v6.8.0 pages, search and load (2026-12-22)
+
+**Load.** Measured with `tools/frame-tests/load-test.mjs` on this machine (RTX 4060, 1493 by 1312 at 1.5, page idle for six
+seconds, window focused), live v6.7.1 against this build:
+
+| Page | GPU idle before | GPU idle after |
+| --- | --- | --- |
+| Main | about 18 to 22 percent, 540 GL draws a second | 3.5 percent, 270 draws a second |
+| 3D | 9.9 percent | 1.8 percent |
+| Work | 5.7 to 6.8 percent, 90 canvas redraws a second | about 5 percent, 45 redraws a second |
+| About | 1.4 percent | 1.4 percent |
+
+The main thread was already under 5 percent everywhere. The raw GPU counter moves by a few points from run to run, so the
+redraw and draw call counts are the firmer numbers. The camera frame test on the main page gives the same numbers as the
+unchanged build (dive-spin jerk 131 against 131, chapter spin 0.7, flick within its own run to run range).
+`work-governor` and `touch-steps` pass.
+
+**Search.** 43 pages, 0 problems in the built page check. 20 projects gained a page; the sitemap, `llms.txt`,
+`llms-full.txt` and `projects.json` carry them. Titles are 62 characters or less and descriptions 110 to 160, enforced by a test.
+
+**Not measured:** how any of it ranks (that takes weeks of real crawling), a real phone, Safari, Firefox. Not done here:
+Search Console and Bing verification, which need the owner's accounts.
 

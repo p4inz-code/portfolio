@@ -15,7 +15,7 @@ const downloads = [
 ];
 const projects = R.projects.map((x) => ({ ...x, p: PROJECTS.find((p) => p.slug === x.slug)! }));
 ---
-<SiteLayout page="resume" title={`Resume | ${SITE.title}`} description={`${R.name}: ${R.headline} Creator of Kanvaz. Download the resume as PDF, Word, Markdown or plain text.`}>
+<SiteLayout page="resume" title={`Resume of Atharva Patil: software engineer, 3D and VFX`} description={`${R.name}: ${R.headline} Creator of Kanvaz. Download the resume as PDF, Word, Markdown or plain text.`}>
   <header class="cv-top">
     <h1>{R.name}</h1>
     <p class="cv-role">{R.role}</p>

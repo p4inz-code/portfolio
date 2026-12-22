@@ -2,6 +2,7 @@
    from the same tiny 3D as the main page. They turn toward the pointer and rest when the page is not in view. Pages with no
    features to show yet get no room. Phones and small windows get none, to stay light. */
 import { mix, setFocal, draw3, MESH } from './mini3d.js';
+import { skipper } from './calm.js';
 
 (() => {
   const root = document.documentElement,
@@ -92,22 +93,31 @@ import { mix, setFocal, draw3, MESH } from './mini3d.js';
   addEventListener('resize', size);
   new IntersectionObserver((l) => (on = l[0].isIntersecting)).observe(box);
 
+  // the colours are read from the page when the theme changes, not on every frame
+  let palette = null;
+  const readPalette = () => {
+    const cs = getComputedStyle(root);
+    palette = {
+      bg: hexOf(cs.getPropertyValue('--bg')),
+      text: hexOf(cs.getPropertyValue('--text')),
+      accent: hexOf(cs.getPropertyValue('--accent')),
+    };
+  };
+  new MutationObserver(() => (palette = null)).observe(root, {
+    attributes: true,
+    attributeFilter: ['data-theme', 'style', 'class'],
+  });
+  const calm = skipper();
   const frame = (now) => {
     requestAnimationFrame(frame);
-    if (!on || document.hidden) return;
+    if (!on || document.hidden || calm(now)) return;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    if (!palette && !ON_BAND) readPalette();
     const t = now / 1000,
-      cs = getComputedStyle(root),
       // the Resume page puts its room over a violet band that is the same in both themes, so the room takes the band's colours
       // (cream and yellow on violet), not the page's ink, which would vanish on it
-      pl = ON_BAND
-        ? { bg: '#2a1466', text: '#f9f2d8', accent: '#fbcb2f' }
-        : {
-            bg: hexOf(cs.getPropertyValue('--bg')),
-            text: hexOf(cs.getPropertyValue('--text')),
-            accent: hexOf(cs.getPropertyValue('--accent')),
-          };
+      pl = ON_BAND ? { bg: '#2a1466', text: '#f9f2d8', accent: '#fbcb2f' } : palette;
     aim.x += (want.x - aim.x) * (1 - Math.pow(0.03, dt));
     aim.y += (want.y - aim.y) * (1 - Math.pow(0.03, dt));
     ctx.clearRect(0, 0, W, H);

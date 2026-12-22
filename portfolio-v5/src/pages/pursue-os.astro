@@ -4,6 +4,7 @@
  * thread that is pulled through the core areas as they are pinned. The page has no screenshots because there are none yet.
  */
 import SiteLayout from '../layouts/SiteLayout.astro';
+import MoreFromP4inz from '../components/MoreFromP4inz.astro';
 import '../styles/site/pursue.css';
 import { NOTICE, AREAS, STATUS, NOT_ADVICE } from '../data/pursue-case';
 import { PROJECTS } from '../data/projects';
@@ -34,7 +35,7 @@ const mark = (v: string) => (v.startsWith('Complete') || v.startsWith('Passed') 
 <SiteLayout
   page="work"
   title="Pursue OS: Investigation Linux OS | Atharva Patil"
-  description="Investigation-focused Linux OS for OSINT and DFIR work: Investigation Terminal, Investigation Browser with Tor. Apache 2.0. V1 core complete, hardware testing underway."
+  description="Pursue OS is an investigation-focused Linux OS for OSINT and DFIR work, with an Investigation Terminal and a Tor browser. Apache 2.0. V1 core done, hardware testing."
   keywords="Pursue OS, Pursue OS p4inz, p4inz OSINT tool, investigation Linux OS, painz DFIR tool"
   extraJsonLd={[softwareJsonLd, breadcrumbJsonLd]}
 >
@@ -98,4 +99,5 @@ const mark = (v: string) => (v.startsWith('Complete') || v.startsWith('Passed') 
   <script>
     import '../scripts/site/case-pursue.js';
   </script>
+  <div class="pad"><MoreFromP4inz current="pursue-os" /></div>
 </SiteLayout>

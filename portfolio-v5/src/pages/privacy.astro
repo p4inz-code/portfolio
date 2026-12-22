@@ -6,7 +6,7 @@ import { PROJECTS } from '../data/projects';
 const noTelemetry = PROJECTS.filter((p) => /(zero|no) telemetry/i.test(p.description)).map((p) => p.name);
 const noTelemetryList = noTelemetry.length <= 1 ? noTelemetry.join('') : noTelemetry.slice(0, -1).join(', ') + ' and ' + noTelemetry[noTelemetry.length - 1];
 ---
-<SiteLayout page="privacy" title={`Privacy | ${SITE.title}`} description="Privacy policy for atharvapatil.tech: no tracking cookies, no third-party analytics. What the contact form and the chat assistant do with what you type.">
+<SiteLayout page="privacy" title={`Privacy policy: no tracking, no analytics | ${SITE.title}`} description="Privacy policy for atharvapatil.tech: no tracking cookies, no third-party analytics. What the contact form and the chat assistant do with what you type.">
   <div class="doc-head"><h1>What it collects, and what it doesn't.</h1><p>No cookie banner, because there are no tracking cookies to consent to. Here is what the contact form and the chat do with what you type.</p></div>
   <div class="doc">
     <nav class="toc" aria-label="On this page"><ol><li><a href="#s1">What this site collects about you</a></li><li><a href="#s2">The contact form</a></li><li><a href="#s3">The chat assistant</a></li><li><a href="#s4">What this site does NOT do</a></li><li><a href="#s5">What the products on this site collect</a></li><li><a href="#s6">Third-party services this site loads</a></li><li><a href="#s7">Your rights</a></li><li><a href="#s8">Changes to this policy</a></li><li><a href="#s9">Contact</a></li></ol></nav>

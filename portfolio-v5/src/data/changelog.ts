@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v6.8.0',
+    kind: 'released',
+    summary: 'Every project has its own page now, the five main apps are linked from everywhere, search results get proper titles, and idle pages use far less of the graphics card.',
+    body: [
+      'Twenty projects, MINK among them, only had a link out to GitHub. Each now has a page on this site at /projects/ with what it is, its facts, links, recent releases and the other projects on its shelf, all read from the same data as the Work page, plus its own structured data so search engines can tell it is a piece of software. The Work page links to them from every list and from each project room.',
+      'Kanvaz, BeamDrop, MINK, Project Ascent and Painz Browser are linked from the footer of every page and from a More from P4INZ block under every project, along with the portfolio, GitHub and email. Every page below the home page now carries breadcrumbs and a page description in its structured data, the home page lists the five apps and the Work page lists every project, and the sitemap gives the project pages the date of their latest release instead of today.',
+      'Titles now fit a results page, and every description is between 110 and 160 characters, written from the real facts of each page. The AI index (llms.txt) and the project data file point to each project\'s page on this site as well as to its repository.',
+      'When nobody has touched a page for a moment and nothing is moving, its ambient motion now draws every second frame, and every fourth after a minute or when the window has lost focus. The first touch brings every frame back. Measured on an RTX 4060 with the page idle: the main page went from about 20 percent of the graphics card to 3.5, and the 3D page from 10 to 2. Motion you are steering yourself is never slowed.',
+    ],
+  },
+  {
     version: 'v6.7.1',
     kind: 'released',
     summary: 'A full audit of the site: the Work page no longer lowers its own sharpness for no reason, two crashes and one loose end in the code are closed, and the files are lighter.',

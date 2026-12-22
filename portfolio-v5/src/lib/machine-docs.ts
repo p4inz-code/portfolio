@@ -11,6 +11,7 @@ import { PROJECTS, type Project } from '../data/projects.ts';
 import { SITE, CONTACT, SERVICES, SERVICE_FAQ, BILLING, SKILLS, EDUCATION, NOT_LISTED_TECH } from '../data/site.ts';
 import { CHANGELOG } from '../data/changelog.ts';
 import history from '../data/release-history.json' with { type: 'json' };
+import { pagePath } from './project-pages.ts';
 
 const ORIGIN = 'https://atharvapatil.tech';
 type Hist = { repo: string; created: string; releases: [string, string, string][] };
@@ -28,7 +29,7 @@ export interface ProjectFacts {
   version: string | null; versionDate: string | null; versionUrl: string | null;
   license: string | null; openSource: boolean; platforms: string[]; stack: string[];
   role: string | null; started: string | null; type: 'product' | 'client website';
-  pageUrl: string; links: { label: string; url: string }[];
+  pageUrl: string; portfolioPage: string; links: { label: string; url: string }[];
   repository: string | null; releaseCount: number; firstRepoCommitOrCreated: string | null;
   recentReleases: { tag: string; date: string; url: string }[];
   next: string | null; comingSoon: string | null; pricing: string | null; notes: string | null;
@@ -42,7 +43,7 @@ export function projectFacts(p: Project): ProjectFacts {
     version: last?.[1]?.replace(/^v\./, 'v') ?? p.currentVersion ?? null, versionDate: last?.[0] ?? null, versionUrl: last?.[2] ?? null,
     license: p.license ?? null, openSource: isOpen(p), platforms: p.platforms ?? [], stack: p.stack ?? [],
     role: p.role ?? null, started: p.started ?? null, type: isClient(p) ? 'client website' : 'product',
-    pageUrl: abs(p.href), links: p.links.map((l) => ({ label: l.label, url: abs(l.href) })),
+    pageUrl: abs(p.href), portfolioPage: abs(pagePath(p)), links: p.links.map((l) => ({ label: l.label, url: abs(l.href) })),
     repository: h?.repo ?? null, releaseCount: h?.releases.length ?? 0, firstRepoCommitOrCreated: h?.created ?? null,
     recentReleases: (h?.releases ?? []).slice(-8).reverse().map(([date, tag, url]) => ({ tag, date, url })),
     next: p.nextMilestone ?? null, comingSoon: p.comingSoon ?? null, pricing: p.pricing ?? null, notes: p.notes ?? null,
@@ -146,6 +147,7 @@ export function llmsFull(): string {
       ...(f.next ? [`- What is next: ${f.next}`] : []),
       ...(f.notes ? [`- Notes: ${f.notes}`] : []),
       `- Page: ${f.pageUrl}`,
+      ...(f.portfolioPage !== f.pageUrl ? [`- Page on this site: ${f.portfolioPage}`] : []),
       ...f.links.map((l) => `- Link, ${l.label}: ${l.url}`),
       ...(f.repository ? [`- Repository: ${f.repository}`] : []),
       ...(f.releaseCount ? [`- Releases on GitHub: ${f.releaseCount}. Most recent: ${f.recentReleases.slice(0, 5).map((r) => `${r.tag} (${r.date})`).join(', ')}`] : []),

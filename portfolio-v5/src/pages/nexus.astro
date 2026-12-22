@@ -4,6 +4,7 @@
  * movement is a padlock that closes once when it opens. Everything else holds still.
  */
 import SiteLayout from '../layouts/SiteLayout.astro';
+import MoreFromP4inz from '../components/MoreFromP4inz.astro';
 import '../styles/site/nexus.css';
 import { PROJECTS } from '../data/projects';
 import { PROBLEM, VAULT, STATUS, V11, DECK_NOTE, SHOTS, CHANGES, DISCLAIMER } from '../data/nexus-case';
@@ -107,4 +108,5 @@ const facts: [string, string][] = [
       </section>
     </div>
   </div>
+  <div class="pad"><MoreFromP4inz current="nexus" /></div>
 </SiteLayout>

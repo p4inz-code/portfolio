@@ -4,6 +4,7 @@
  * avoids terminal green. Its one signature is the installer: seven screens, walked through step by step.
  */
 import SiteLayout from '../layouts/SiteLayout.astro';
+import MoreFromP4inz from '../components/MoreFromP4inz.astro';
 import '../styles/site/mission.css';
 import { HEADS, PROBLEM, DESIGN, WHO, PILLARS, STEPS, INSTALLER, STATUS } from '../data/mission-case';
 import { PROJECTS } from '../data/projects';
@@ -89,4 +90,5 @@ const stats: [string, string][] = [['Product pillars', '4'], ['Rust system servi
   <script>
     import '../scripts/site/case-mission.js';
   </script>
+  <div class="pad"><MoreFromP4inz current="mission-os" /></div>
 </SiteLayout>

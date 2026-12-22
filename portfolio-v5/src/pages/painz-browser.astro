@@ -5,6 +5,7 @@
  * The honest spine is kept: what is proven in a build and what is only written.
  */
 import SiteLayout from '../layouts/SiteLayout.astro';
+import MoreFromP4inz from '../components/MoreFromP4inz.astro';
 import '../styles/site/painz.css';
 import { PROJECTS } from '../data/projects';
 import { PROOF, SPRINTS, NOTICE, WHY, PRINCIPLES, SHOTS, NOT, BUILT, ROADMAP, TRY, PROOF_NOTE } from '../data/painz-case';
@@ -47,7 +48,7 @@ const mark = (state: string) => (state.startsWith('Proven') || state === 'Instal
 <SiteLayout
   page="work"
   title="Painz Browser: A Private Browser on Firefox | Atharva Patil"
-  description="Painz Browser is a free, open-source, private and accessible browser built on Firefox ESR: no telemetry as the goal, tracker blocking, an optional Tor window, eight palettes. Pre-release, no download yet."
+  description="Painz Browser is a free, open-source private browser built on Firefox ESR: tracker blocking, an optional Tor window, eight palettes. Pre-release, no download yet."
   keywords="Painz Browser, p4inz browser, private browser, Firefox ESR fork, Tor window"
   extraJsonLd={[softwareJsonLd, breadcrumbJsonLd]}
 >
@@ -130,4 +131,5 @@ const mark = (state: string) => (state.startsWith('Proven') || state === 'Instal
   <script>
     import '../scripts/site/case-painz.js';
   </script>
+  <div class="pad"><MoreFromP4inz current="painz-browser" /></div>
 </SiteLayout>

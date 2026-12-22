@@ -5,6 +5,7 @@
  * app's own design rules. Every version, date and count comes from the release history.
  */
 import SiteLayout from '../layouts/SiteLayout.astro';
+import MoreFromP4inz from '../components/MoreFromP4inz.astro';
 import '../styles/site/kanvaz.css';
 import { PROJECTS } from '../data/projects';
 import history from '../data/release-history.json';
@@ -72,7 +73,7 @@ const data = { releases, pins: features.map((f) => f.pin) };
 <SiteLayout
   page="work"
   title="Kanvaz: Visual Reference Workspace | Atharva Patil"
-  description={`Free, open-source offline reference board for creative artists: live 3D model preview, typed connections, Map View, drawing on the board, 21 templates, plugins. Windows, macOS, Linux. MIT, ${latest[1]}.`}
+  description={`Kanvaz is a free, open-source offline reference board for artists: live 3D model preview, typed connections, 21 templates. Windows, macOS, Linux. MIT, ${latest[1]}.`}
   keywords="Kanvaz, Kanvaz p4inz, Kanvaz painz, p4inz app dev, reference board app, VFX reference tool"
   extraJsonLd={[softwareJsonLd, breadcrumbJsonLd]}
 >
@@ -176,4 +177,5 @@ const data = { releases, pins: features.map((f) => f.pin) };
   <script>
     import '../scripts/site/case-kanvaz.js';
   </script>
+  <div class="pad"><MoreFromP4inz current="kanvaz" /></div>
 </SiteLayout>

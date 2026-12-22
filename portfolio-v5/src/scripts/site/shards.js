@@ -1,6 +1,8 @@
 /* Pieces of the broken disc adrift behind the Support page. Real 3D: each is a thick triangular chip with its own
    face colour, lit from one side, turning slowly at its own depth. They lean with the pointer and rise with the scroll.
    Drawn at the screen's own resolution, stopped when the tab is hidden, held still when motion is off. */
+import { skipper } from './calm.js';
+
 const canvas = document.getElementById('shards');
 const gl = canvas?.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
 if (gl) start();
@@ -133,9 +135,14 @@ function start() {
   let raf = 0,
     clock = 0,
     last = 0;
+  const calm = skipper();
   const draw = (now) => {
     raf = 0;
     const still = root.dataset.motion === 'off';
+    if (!still && !document.hidden && calm(now)) {
+      raf = requestAnimationFrame(draw);
+      return;
+    }
     const dt = Math.min(0.05, (now - last) / 1000 || 0);
     last = now;
     if (!still) clock += dt;

@@ -1,0 +1,31 @@
+---
+/**
+ * The block that ties the site, the apps, the code and the inbox together. It appears under every project page and in the
+ * footer, so each project links to the five main apps and to the portfolio, GitHub and email, and each of those links back.
+ */
+import { CONTACT } from '../data/site';
+import { topFive, pagePath } from '../lib/project-pages';
+interface Props { current?: string }
+const { current } = Astro.props;
+const apps = topFive().filter((p) => p.slug !== current);
+---
+<section class="more-p4inz" aria-labelledby="more-p4inz-h">
+  <h2 id="more-p4inz-h">More from P4INZ</h2>
+  <ul>
+    {apps.map((p) => <li><a href={pagePath(p)}>{p.name}</a><span>{p.tagline}</span></li>)}
+  </ul>
+  <p>
+    <a href="/work/">All projects</a>, <a href="/">the portfolio at atharvapatil.tech</a>,
+    <a href={CONTACT.github} rel="noopener noreferrer">the code on GitHub</a> and
+    <a href={`mailto:${CONTACT.email}`}>email</a>.
+  </p>
+</section>
+<style>
+  .more-p4inz { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--text); }
+  .more-p4inz h2 { margin: 0 0 12px; }
+  .more-p4inz ul { list-style: none; margin: 0 0 16px; padding: 0; }
+  .more-p4inz li { display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 8px 0; border-bottom: 1px solid color-mix(in srgb, var(--text) 18%, transparent); }
+  .more-p4inz li a { font-weight: 600; min-width: 9ch; }
+  .more-p4inz li span { color: var(--muted); }
+  .more-p4inz p { margin: 0; color: var(--muted); }
+</style>

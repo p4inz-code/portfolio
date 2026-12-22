@@ -14,7 +14,7 @@ const products = SHELVES.map((shelf) => [
   '',
   ...PROJECTS.filter((p) => p.shelf === shelf).sort((a, b) => a.order - b.order).map((p) => {
     const f = projectFacts(p);
-    return `- [${p.name}](${f.pageUrl}): ${p.description} Status: ${p.status.label}.${p.license ? ` License: ${p.license}.` : ''}`;
+    return `- [${p.name}](${f.portfolioPage}): ${p.description} Status: ${p.status.label}.${p.license ? ` License: ${p.license}.` : ''}${f.portfolioPage !== f.pageUrl ? ` Site or code: ${f.pageUrl}.` : ''}`;
   }),
   '',
 ].join('\n')).join('\n');

@@ -131,9 +131,39 @@ const website = {
   },
 };
 
+// Breadcrumbs for every page below the home page, unless the page brought its own. The labels are the site's own names for its pages.
+const NAMES: Record<string, string> = {
+  work: 'Work', '3d': '3D and VFX', about: 'About', resume: 'Resume', services: 'Services', contact: 'Contact', status: 'Status',
+  support: 'Support', privacy: 'Privacy', terms: 'Terms', accessibility: 'Accessibility', editorial: 'Editorial policy',
+  projects: 'Projects', demo: 'Demo', 'mission-os': 'Mission OS',
+};
+const segs = currentPath.split('/').filter(Boolean);
+const crumbs = segs.map((s, i) => ({
+  '@type': 'ListItem',
+  position: i + 2,
+  name: NAMES[s] ?? s.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()),
+  item: `https://atharvapatil.tech/${segs.slice(0, i + 1).join('/')}/`,
+}));
+const hasCrumbs = extraJsonLd.some((x: any) => x['@type'] === 'BreadcrumbList');
+const breadcrumb = segs.length && !hasCrumbs
+  ? [{ '@type': 'BreadcrumbList', '@id': `${canonicalURL}#crumbs`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: 'https://atharvapatil.tech/' }, ...crumbs] }]
+  : [];
+const webpage = {
+  '@type': currentPath.replace(/\/$/, '') === '/about' ? ['WebPage', 'ProfilePage'] : currentPath.replace(/\/$/, '') === '/work' ? ['WebPage', 'CollectionPage'] : 'WebPage',
+  '@id': `${canonicalURL}#webpage`,
+  url: canonicalURL.toString(),
+  name: title,
+  description,
+  inLanguage: 'en',
+  isPartOf: { '@id': 'https://atharvapatil.tech/#website' },
+  about: { '@id': 'https://atharvapatil.tech/#person' },
+  primaryImageOfPage: { '@type': 'ImageObject', url: new URL(ogImage, Astro.site).toString(), width: 1200, height: 630 },
+  ...(breadcrumb.length ? { breadcrumb: { '@id': `${canonicalURL}#crumbs` } } : {}),
+};
+
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@graph': [person, studio, website, ...extraJsonLd],
+  '@graph': [person, studio, website, webpage, ...breadcrumb, ...extraJsonLd],
 };
 ---
     <title>{title}</title>

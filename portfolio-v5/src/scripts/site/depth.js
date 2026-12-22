@@ -1,5 +1,7 @@
 /* The big 3D on the 3D page is made solid: fifteen copies of the glyph stacked in depth, darker toward the back, turning
    to face the pointer. With no pointer (a touch screen) it sways slowly by itself. With motion off it stands still. */
+import { skipper } from './calm.js';
+
 (() => {
   const num = document.querySelector('.d-num');
   if (!num) return;
@@ -41,8 +43,13 @@
     { passive: true },
   );
   area.addEventListener('pointerleave', () => ((near = 0), wake()));
+  const calm = skipper();
   const frame = (now) => {
     raf = 0;
+    if (!still() && !document.hidden && calm(now)) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
     const dt = Math.min(0.05, (now - last) / 1000 || 0);
     last = now;
     const sway = still() ? 0 : Math.sin(now / 2600) * 9;

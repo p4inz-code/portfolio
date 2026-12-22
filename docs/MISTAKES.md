@@ -4,6 +4,9 @@ Read this before starting work (P4INZ_RULES.md, rule 16). Newest first.
 
 | Date | What happened | Why | What stops it now |
 |---|---|---|---|
+| 2026-12-22 | Twenty projects, one of the owner's five among them, had no page on the portfolio | Their Work entries linked straight out to GitHub, so they could not rank or be linked to | A page is generated for every project that has no case study; a test counts them and checks title and description lengths |
+| 2026-12-22 | A test I had added was deleted while I rewrote the end of the test file, and only a count one short showed it | I cut the file at an index and wrote the rest again | Count the tests before and after any edit to a test file, and restore from git, never retype |
+| 2026-12-22 | A new text page rendered as a column 280 pixels wide | I used the shared document layout without its contents column | New pages are opened in the browser before they are called done |
 | 2026-12-21 | The Work page lowered its own picture density in the middle of a smooth move, on a machine running a perfect 60 frames a second | The governor counted the first frame after a pause as a slow frame and took a mean over a short window | Median of 24 moving frames against the screen's own refresh, three bad windows in a row, and `tools/frame-tests/work-governor.mjs` fails on any resize |
 | 2026-12-21 | Sending the JSON `null` to the chat or contact function crashed it with a 500 | A field was read from the parsed body before checking it was an object | Both functions refuse a body that is not an object; tests send null, a list, a number and text |
 | 2026-12-21 | The AI tier could link to any address it invented, and the chat widget turns every address into a link | Model output was passed through as it came | `functions/_lib/safe-links.ts` keeps only the site's own addresses; a test checks every real link passes and fake ones are removed |

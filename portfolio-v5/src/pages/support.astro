@@ -13,7 +13,7 @@ const free = PROJECTS.filter((p) => isOpenLicense(p.license) && !p.tags.includes
 const releases = free.reduce((n, { f }) => n + f.releaseCount, 0);
 const day = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
-<SiteLayout page="support" title={`Support the free tools | ${SITE.title}`} description="Kanvaz, BeamDrop, Kinoz, MINK and the other tools here are free and open source. If one of them saved you time, you can chip in on Buy Me a Coffee or by UPI.">
+<SiteLayout page="support" title={`Support the free tools: Kanvaz, BeamDrop, MINK | ${SITE.title}`} description="Kanvaz, BeamDrop, Kinoz, MINK and the other tools here are free and open source. If one of them saved you time, you can chip in on Buy Me a Coffee or by UPI.">
   <canvas id="shards" class="sup-sky" aria-hidden="true"></canvas>
 
   <div class="sup-top">

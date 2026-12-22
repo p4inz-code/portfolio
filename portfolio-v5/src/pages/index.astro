@@ -5,6 +5,7 @@ import '../styles/site/p2.css';
 import { PROJECTS } from '../data/projects';
 import { SITE, CONTACT } from '../data/site';
 import history from '../data/release-history.json';
+import { pagePath } from '../lib/project-pages';
 
 // The owner's five for the main page, in the order of the walkthrough in scripts/site/home.js.
 const notes: Record<string, string> = { 'painz-browser': 'Prototype capture, not a built browser.' };
@@ -24,8 +25,14 @@ const boardData = {
   email: CONTACT.email,
 };
 const href = (p: (typeof five)[number]) => (p.isExternal ? p.href : `${p.href}/`);
+const itemList = {
+  '@type': 'ItemList',
+  name: 'The five main apps by P4INZ',
+  numberOfItems: five.length,
+  itemListElement: five.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: `https://atharvapatil.tech${pagePath(p)}` })),
+};
 ---
-<SiteLayout home page="home" title={`${SITE.title}: Software · 3D · VFX · P4inz`} keywords="Atharva Patil, p4inz, P4INZ, painz, p4inz web dev, p4inz app dev, p4inz cli dev, p4inz game dev, P4inz Interactive Labs">
+<SiteLayout home page="home" extraJsonLd={[itemList]} title={`${SITE.title} (p4inz): software, 3D and VFX | P4INZ`} keywords="Atharva Patil, p4inz, P4INZ, painz, p4inz web dev, p4inz app dev, p4inz cli dev, p4inz game dev, P4inz Interactive Labs">
   <script is:inline slot="head">
     // the 3D walkthrough is for every screen; without WebGL, or with motion off, the page falls back to the plain one
     document.documentElement.dataset.home = '3d';

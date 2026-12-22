@@ -1,0 +1,121 @@
+---
+/**
+ * One page for every project that has no case study of its own (about twenty). Built from projects.ts and the release history,
+ * so nothing here is typed by hand and it cannot drift from the Work library. Gives each product an address on this site,
+ * its own structured data, and links to the five main apps, the portfolio, GitHub and email.
+ */
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import MoreFromP4inz from '../../components/MoreFromP4inz.astro';
+import { PROJECTS } from '../../data/projects';
+import { SITE } from '../../data/site';
+import { projectFacts } from '../../lib/machine-docs.ts';
+import { generated, pagePath, pageTitle, pageDescription, licenceUrl } from '../../lib/project-pages';
+
+export function getStaticPaths() {
+  return generated().map((p) => ({ params: { slug: p.slug }, props: { slug: p.slug } }));
+}
+const { slug } = Astro.props;
+const p = PROJECTS.find((x) => x.slug === slug)!;
+const f = projectFacts(p);
+const url = `https://atharvapatil.tech${pagePath(p)}`;
+const client = f.type === 'client website';
+const own = p.links.filter((l) => l.href.startsWith('http'));
+const related = PROJECTS.filter((x) => x.shelf === p.shelf && x.slug !== p.slug).slice(0, 4);
+const long = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const category = p.shelf === 'Games' ? 'GameApplication' : p.shelf === 'Browser' ? 'BrowserApplication' : p.shelf === 'Tools' ? 'DeveloperApplication' : 'DesktopEnhancementApplication';
+const software = client
+  ? { '@type': 'CreativeWork', '@id': `${url}#work`, name: p.name, description: p.description, url, creator: { '@id': 'https://atharvapatil.tech/#person' }, sameAs: own.map((l) => l.href) }
+  : {
+      '@type': 'SoftwareApplication',
+      '@id': `${url}#software`,
+      name: p.name,
+      description: p.description,
+      url,
+      applicationCategory: category,
+      ...(p.platforms?.length ? { operatingSystem: p.platforms.join(', ') } : {}),
+      ...(f.version ? { softwareVersion: f.version } : {}),
+      ...(licenceUrl(p.license) ? { license: licenceUrl(p.license) } : {}),
+      ...(f.openSource && !p.pricing ? { isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } } : {}),
+      author: { '@id': 'https://atharvapatil.tech/#person' },
+      publisher: { '@id': 'https://atharvapatil.tech/#studio' },
+      sameAs: own.map((l) => l.href),
+      ...(p.icon ? { image: `https://atharvapatil.tech${p.icon}` } : {}),
+    };
+const crumbs = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://atharvapatil.tech/' },
+    { '@type': 'ListItem', position: 2, name: 'Work', item: 'https://atharvapatil.tech/work/' },
+    { '@type': 'ListItem', position: 3, name: p.name, item: url },
+  ],
+};
+const toc: [string, string][] = [
+  ['what', 'What it is'],
+  ['facts', 'Facts'],
+  ...(own.length ? [['links', 'Links'] as [string, string]] : []),
+  ...(f.recentReleases.length ? [['releases', 'Recent releases'] as [string, string]] : []),
+  ...(related.length ? [['shelf', `Also on the ${p.shelf} shelf`] as [string, string]] : []),
+  ['more-p4inz-h', 'More from P4INZ'],
+];
+const facts: [string, string][] = [
+  ['Status', f.status],
+  ...(f.version ? [['Latest version', f.versionDate ? `${f.version}, ${long(f.versionDate)}` : f.version] as [string, string]] : []),
+  ...(p.license ? [['Licence', p.license] as [string, string]] : []),
+  ...(p.platforms?.length ? [['Platforms', p.platforms.join(', ')] as [string, string]] : []),
+  ...(p.stack?.length ? [['Built with', p.stack.join(', ')] as [string, string]] : []),
+  ...(p.role ? [['My role', p.role] as [string, string]] : []),
+  ...(p.started ? [['Started', p.started] as [string, string]] : []),
+  ...(p.pricing ? [['Price', p.pricing] as [string, string]] : []),
+  ...(p.nextMilestone ? [['Next', p.nextMilestone] as [string, string]] : []),
+];
+---
+<SiteLayout page="work" title={pageTitle(p)} description={pageDescription(p)} keywords={`${p.name}, p4inz ${p.name}, ${p.tags.join(', ')}`} extraJsonLd={[software, crumbs]}>
+  <div class="doc-head">
+    <h1>{p.name}</h1>
+    <p>{p.tagline}</p>
+  </div>
+  <div class="doc">
+    <nav class="toc" aria-label="On this page">
+      <ol>
+        {toc.map(([id, name]) => <li><a href={`#${id}`}>{name}</a></li>)}
+      </ol>
+    </nav>
+    <article>
+      <h2 id="what">What it is</h2>
+      <p>{p.description}</p>
+      {p.comingSoon && <p>{p.comingSoon}</p>}
+      {p.notes && <p>{p.notes}</p>}
+      <h2 id="facts">Facts</h2>
+      <dl class="facts">
+        {facts.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}
+      </dl>
+      {own.length > 0 && (
+        <>
+          <h2 id="links">Links</h2>
+          <ul>
+            {own.map((l) => <li><a href={l.href} rel="noopener noreferrer">{l.label}</a></li>)}
+            {f.repository && !own.some((l) => l.href === f.repository) && <li><a href={f.repository} rel="noopener noreferrer">Source on GitHub</a></li>}
+          </ul>
+        </>
+      )}
+      {f.recentReleases.length > 0 && (
+        <>
+          <h2 id="releases">Recent releases</h2>
+          <ul>{f.recentReleases.slice(0, 5).map((r) => <li><a href={r.url} rel="noopener noreferrer">{r.tag}</a>, {long(r.date)}</li>)}</ul>
+        </>
+      )}
+      {related.length > 0 && (
+        <>
+          <h2 id="shelf">Also on the {p.shelf} shelf</h2>
+          <ul>{related.map((r) => <li><a href={pagePath(r)}>{r.name}</a>: {r.tagline}</li>)}</ul>
+        </>
+      )}
+      <MoreFromP4inz current={p.slug} />
+    </article>
+  </div>
+</SiteLayout>
+<style>
+  .facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 24px; margin: 0 0 8px; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; }
+</style>

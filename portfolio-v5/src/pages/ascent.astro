@@ -4,6 +4,7 @@
  * a pixel face, and a tower that rebuilds itself every time the page opens, as the levels do every time you die.
  */
 import SiteLayout from '../layouts/SiteLayout.astro';
+import MoreFromP4inz from '../components/MoreFromP4inz.astro';
 import '../styles/site/ascent.css';
 import { MOVESET, ACTS, BOSSES, HEADS, WHAT, STATUS, SHOTS, MOVE_NOTE, BOSS_NOTE, TESTING, PLATFORMS } from '../data/ascent-case';
 import { PROJECTS } from '../data/projects';
@@ -42,7 +43,7 @@ const stats: [string, string][] = [['Levels', '40'], ['Acts', '8'], ['Bosses', '
 <SiteLayout
   page="work"
   title="Project Ascent: Pixel Platformer | Atharva Patil"
-  description="Project Ascent: a pixel-art climbing platformer with 40 levels in 8 acts, eight bosses, and levels that re-roll every time you die. Windows, macOS, Linux and browser."
+  description="Project Ascent is a pixel-art climbing platformer: 40 levels in 8 acts, eight bosses, and levels that re-roll every time you die. Windows, macOS, Linux, browser."
   keywords="Project Ascent, Ascent p4inz, pixel platformer, indie game"
   extraJsonLd={[softwareJsonLd, breadcrumbJsonLd]}
 >
@@ -114,4 +115,5 @@ const stats: [string, string][] = [['Levels', '40'], ['Acts', '8'], ['Bosses', '
   <script>
     import '../scripts/site/case-ascent.js';
   </script>
+  <div class="pad"><MoreFromP4inz current="ascent" /></div>
 </SiteLayout>

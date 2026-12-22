@@ -2,6 +2,7 @@
    for chat, search, contact and the privacy counter. No libraries. */
 import { CONTACT } from '../../data/site.ts';
 import { pointerSkin } from './cursor.js';
+import { stride } from './calm.js';
 
 (() => {
   'use strict';
@@ -858,7 +859,7 @@ import { pointerSkin } from './cursor.js';
   seedField();
   function tick(now) {
     requestAnimationFrame(tick);
-    if (now - last < 30 || document.hidden) return;
+    if (now - last < 30 * stride(now) || document.hidden) return; // about 30 frames a second, fewer when nobody is here
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     const top = railTop() + 'px';

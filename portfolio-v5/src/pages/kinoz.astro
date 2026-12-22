@@ -4,6 +4,7 @@
  * along the bottom shows where you are and jumps to any of them. Facts are from the repository.
  */
 import SiteLayout from '../layouts/SiteLayout.astro';
+import MoreFromP4inz from '../components/MoreFromP4inz.astro';
 import '../styles/site/kinoz.css';
 import { PROJECTS } from '../data/projects';
 import { projectFacts } from '../lib/machine-docs.ts';
@@ -126,4 +127,5 @@ const json = {
     addEventListener('resize', paint);
     paint();
   </script>
+  <div class="pad"><MoreFromP4inz current="kinoz" /></div>
 </SiteLayout>

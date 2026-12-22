@@ -3,6 +3,7 @@
    Phones, upright tablets and machines without WebGL keep the plain page underneath. */
 import { GLYPHS, UNITS } from './word-glyphs.js';
 import { createP2 } from './p2.js';
+import { skipper, stride } from './calm.js';
 
 (() => {
   'use strict';
@@ -2520,11 +2521,22 @@ import { createP2 } from './p2.js';
   }
 
   const TRACE = location.search.includes('debug') ? (window.__trace = []) : null;
+  const calmSkip = skipper();
   function loop(now) {
     requestAnimationFrame(loop);
+    // With the camera at rest, nothing playing and nobody touching the page, the scene only breathes: every second frame is enough
+    // (calm.js). tPrev is left alone on a skipped frame, so the next drawn one gets the time of both.
+    const atRest =
+      ready &&
+      mode === 'idle' &&
+      !state.reduce &&
+      Math.abs(sTarget - sCur) < 0.0001 &&
+      Math.abs(sVel) < 0.001 &&
+      (!shock.t0 || now - shock.t0 > 5300);
+    if (atRest && calmSkip(now)) return;
     const dt = Math.min(0.05, (now - tPrev) / 1000);
     tPrev = now;
-    govern(dt);
+    govern(atRest ? dt / stride(now) : dt); // the governor reads frame time, so it is told the time of one frame
     const T = state.reduce ? 4000 : now; // with motion off, time stands still
     if (TRACE) TRACE.push([now - dt * 1000, sCur]); // ?debug keeps every frame's camera position for the frame by frame test
     if (state.reduce) sCur = sTarget;

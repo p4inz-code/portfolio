@@ -1,4 +1,6 @@
 import type { APIRoute } from 'astro';
+import { generated, topFive } from '../lib/project-pages';
+import { projectFacts } from '../lib/machine-docs.ts';
 
 /**
  * Hand-generated sitemap. Emits XML for every real route on atharvapatil.tech.
@@ -39,11 +41,19 @@ const routes: Array<{ path: string; priority: number; changefreq: string }> = [
 
 export const GET: APIRoute = () => {
   const lastmod = new Date().toISOString().slice(0, 10);
+  // every project without a case study of its own has a generated page; its lastmod is its latest real release, not today
+  const five = new Set(topFive().map((p) => p.slug));
+  const projectRoutes = generated().map((p) => ({
+    path: `/projects/${p.slug}/`,
+    priority: five.has(p.slug) ? 0.8 : 0.6,
+    changefreq: p.status.kind === 'active' || p.status.kind === 'building' ? 'monthly' : 'yearly',
+    lastmod: projectFacts(p).versionDate ?? lastmod,
+  }));
 
-  const urls = routes.map((r) =>
+  const urls = [...routes.map((r) => ({ ...r, lastmod })), ...projectRoutes].map((r) =>
     `  <url>\n` +
     `    <loc>${SITE}${r.path}</loc>\n` +
-    `    <lastmod>${lastmod}</lastmod>\n` +
+    `    <lastmod>${r.lastmod}</lastmod>\n` +
     `    <changefreq>${r.changefreq}</changefreq>\n` +
     `    <priority>${r.priority.toFixed(1)}</priority>\n` +
     `  </url>`
