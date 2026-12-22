@@ -686,3 +686,24 @@ test("a swipe on the first project of the main page is never thrown away by roun
     "the main page keeps its own height: no footer app row there",
   );
 });
+
+// 2026-12-22: script-src carried 'unsafe-inline' with nothing stronger, so an injected script would have run. Every inline script
+// is now hashed after the build, and the browser audit fails on any policy violation (it used to miss them).
+test("inline scripts are hashed into the policy after every build, and a blocked script fails the audit", () => {
+  const pkg = JSON.parse(read("package.json"));
+  assert.match(pkg.scripts.build, /astro build && node tools\/csp-hash\.mjs/);
+  const tool = read("tools/csp-hash.mjs");
+  assert.match(
+    tool,
+    /Content-Security-Policy:/,
+    "only the real header line is changed, never a comment",
+  );
+  assert.match(
+    tool,
+    /csp\.length > 1900/,
+    "a policy too long for Cloudflare stops the build",
+  );
+  const audit = read("tools/audit-site.mjs");
+  assert.match(audit, /Log\.entryAdded/);
+  assert.match(audit, /securitypolicyviolation/);
+});

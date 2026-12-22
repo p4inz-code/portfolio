@@ -8,6 +8,7 @@
 // Rate limiting only runs once a RATE_LIMIT KV namespace is bound; until
 // then it's skipped rather than blocking legitimate traffic by accident.
 
+import { API_HEADERS } from '../_lib/headers';
 interface KVNamespaceLike {
   get(key: string): Promise<string | null>;
   put(key: string, value: string, opts?: { expirationTtl?: number }): Promise<void>;
@@ -48,7 +49,7 @@ const EXPECTED_TURNSTILE_HOSTNAME = 'atharvapatil.tech';
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { 'content-type': 'application/json' },
+    headers: API_HEADERS,
   });
 }
 
@@ -191,9 +192,9 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       subject,
       text: plainBody,
     }),
-  });
+  }).catch(() => null); // a network failure is a failed send, not a crash
 
-  if (!sendRes.ok) {
+  if (!sendRes || !sendRes.ok) {
     return json({ ok: false, reason: 'send_failed' }, 502);
   }
 

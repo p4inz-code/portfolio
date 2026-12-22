@@ -20,6 +20,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v6.8.2',
+    kind: 'released',
+    summary: 'Stronger security: a script slipped into a page would no longer run, the two API endpoints carry the same protective headers as the pages, and the contact form cannot crash.',
+    body: [
+      'Every small script the pages carry is now listed in the security policy by its exact fingerprint, worked out after each build. A browser runs only those scripts, so a script that somehow got into a page would be refused. The release check now fails if the policy ever blocks anything.',
+      'The chat and contact endpoints now answer with headers that stop caching, content sniffing and framing, like the pages already did. The contact form returns a clear error instead of crashing if the mail service cannot be reached, and it has its own tests now: odd requests, the spam trap, posts from other sites, the bot check failing closed, and line breaks kept out of the mail headers.',
+    ],
+  },
+  {
     version: 'v6.8.1',
     kind: 'released',
     summary: 'On a phone, the first swipe on the main page works again on every screen height.',

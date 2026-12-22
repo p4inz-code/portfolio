@@ -19,6 +19,7 @@
 // jokes, off-topic, private) are answered by free rules in the knowledge base
 // with a soft warning, before any AI call or rate-limit quota is used.
 
+import { API_HEADERS } from '../_lib/headers';
 import { resolveTurn, type KbEntry } from '../_lib/faq-match';
 import { stripUnknownLinks } from '../_lib/safe-links';
 
@@ -49,7 +50,7 @@ const MODELS = [
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { 'content-type': 'application/json' },
+    headers: API_HEADERS,
   });
 }
 

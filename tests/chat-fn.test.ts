@@ -317,3 +317,17 @@ test('a link the AI model invents is removed from its answer', async () => {
   assert.doesNotMatch(body.answer, /evil\.example/);
   assert.match(body.answer, /atharvapatil\.tech\/work/);
 });
+
+// 2026-12-22: the pages had strict security headers but the API answers had none, because Cloudflare's _headers file does not
+// cover Functions.
+test('every API answer is never cached, never sniffed, never framed and loads nothing', async () => {
+  mockFetch();
+  for (const res of [await post('What license is Nexus?'), await post('')]) {
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+    assert.match(res.headers.get('content-security-policy') ?? '', /default-src 'none'/);
+    assert.equal(res.headers.get('x-frame-options'), 'DENY');
+    assert.match(res.headers.get('content-type') ?? '', /application\/json/);
+  }
+});
+

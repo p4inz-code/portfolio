@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node tools/csp-hash.mjs",
     "preview": "astro preview",
     "test": "node --test \"../tests/*.test.ts\"",
     "audit": "node tools/audit-site.mjs",

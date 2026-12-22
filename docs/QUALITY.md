@@ -1,4 +1,4 @@
-# Quality record, 2026-12-21 (standard S4), updated for v6.8.0
+# Quality record, 2026-12-21 (standard S4), updated for v6.8.2
 
 Each page is scored 1 to 10 against rule 17 and the portfolio standards S1 to S4: **Cin**ematic (a camera, a lead, a pace), **Ani**mation craft,
 **Cre**ative (a signature idea), **Int**eractive, **Uni**que to this site. The bar is 8. These are my own judgements
@@ -131,4 +131,20 @@ unchanged build (dive-spin jerk 131 against 131, chapter spin 0.7, flick within 
 
 **Not measured:** how any of it ranks (that takes weeks of real crawling), a real phone, Safari, Firefox. Not done here:
 Search Console and Bing verification, which need the owner's accounts.
+
+## v6.8.1 and v6.8.2 (2026-12-22)
+
+**v6.8.1.** The first swipe on the main page was ignored on some phone page heights (the first stop read a hair below 0).
+Found by the touch test after v6.8.0, root cause proved by changing only the footer height (298 and 396 pass, 330 fails, the old
+footer at +70 fails too). Fixed with a tolerance; `touch-steps.mjs` now runs at five page heights and passed all five.
+
+**v6.8.2, security.** Inline scripts are hashed into script-src after every build (20 today, policy 1,567 characters, a guard
+stops the build past 1,900). Checked that every inline script on the live pages is in that set, so Cloudflare does not alter
+them. The browser audit now fails on any policy violation, proved by planting an unhashed script (audit exit 1) and then
+passing on six real pages. API answers carry no-store, nosniff, DENY framing and a default-src 'none' policy. The contact
+function got its own end to end tests (7), one of which found and now guards a crash when the mail service is unreachable.
+
+Not changed, on purpose: style-src keeps 'unsafe-inline' (Astro writes scoped styles and the pages set style attributes); the
+remaining npm advisories sit in the build tool and need Astro 7. Repository settings (Dependabot alerts are off on 29 public
+repos, secret scanning is off on kanvaz-beta) are the owner's to switch on.
 

@@ -3,10 +3,11 @@
 # to every response. No dashboard configuration needed.
 #
 # ── CSP notes for the v5 Astro build ────────────────────────────────
-#   - script-src needs 'unsafe-inline' because BaseLayout ships a short
-#     inline <script is:inline> block that reads localStorage['nb-theme']
-#     and sets [data-theme] before first paint to avoid a theme flash.
-#     Astro also inlines a small hydration script per-page. No eval(),
+#   - script-src: after every build, tools/csp-hash.mjs adds the SHA-256 of
+#     each inline script the pages carry (the theme script before first
+#     paint, a few small page scripts). Browsers that know hashes then run
+#     only those exact scripts and ignore 'unsafe-inline', which stays only
+#     for very old browsers. An injected script would not run. No eval(),
 #     no new Function(), no document.write() anywhere in runtime code.
 #     static.cloudflareinsights.com is allowed because Cloudflare Pages
 #     auto-injects the Web Analytics beacon; without it in script-src

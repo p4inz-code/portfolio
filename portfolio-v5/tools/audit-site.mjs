@@ -20,26 +20,54 @@ const browser = [
 ].find((p) => p && existsSync(p));
 if (!browser) throw new Error('no browser found: set AUDIT_BROWSER to its full path');
 
-const only = process.argv.find((a) => a.startsWith('--pages='))?.slice(8).split(','); // --pages=/work/,/beamdrop/
+const only = process.argv
+  .find((a) => a.startsWith('--pages='))
+  ?.slice(8)
+  .split(','); // --pages=/work/,/beamdrop/
 const walk = (d) =>
   readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
 const pages = walk(dist)
   .filter((f) => f.endsWith('.html'))
-  .map((f) => '/' + relative(dist, f).replace(/\\/g, '/').replace(/index\.html$/, ''))
+  .map(
+    (f) =>
+      '/' +
+      relative(dist, f)
+        .replace(/\\/g, '/')
+        .replace(/index\.html$/, ''),
+  )
   .filter((p) => !/BingSite|google/i.test(p))
   .filter((p) => !only || only.includes(p))
   .sort();
 
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.wav': 'audio/wav', '.mp4': 'video/mp4', '.webm': 'video/webm', '.pdf': 'application/pdf' };
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+  '.wav': 'audio/wav',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.pdf': 'application/pdf',
+};
 const headers = existsSync(join(dist, '_headers')) ? readFileSync(join(dist, '_headers'), 'utf8') : '';
 const csp = /Content-Security-Policy: (.*)/.exec(headers)?.[1].trim();
 const server = http.createServer((q, r) => {
   const path = decodeURIComponent(new URL(q.url, 'http://x').pathname);
-  if (path.startsWith('/api/')) return r.writeHead(200, { 'content-type': 'application/json' }).end('{"ok":true,"answer":"Test answer","followups":[]}');
+  if (path.startsWith('/api/'))
+    return r
+      .writeHead(200, { 'content-type': 'application/json' })
+      .end('{"ok":true,"answer":"Test answer","followups":[]}');
   let file = join(dist, path);
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
   if (!existsSync(file)) return r.writeHead(404, { 'content-type': 'text/plain' }).end('not found');
-  r.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream', ...(csp ? { 'content-security-policy': csp } : {}) });
+  r.writeHead(200, {
+    'content-type': types[extname(file)] || 'application/octet-stream',
+    ...(csp ? { 'content-security-policy': csp } : {}),
+  });
   r.end(readFileSync(file));
 });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
@@ -47,7 +75,20 @@ const base = `http://127.0.0.1:${server.address().port}`;
 
 // always a full path under the system's temp folder: a relative one once put an error window on the owner's screen
 const profile = mkdtempSync(join(tmpdir(), 'site-audit-'));
-const edge = spawn(browser, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', '--use-angle=d3d11', '--ignore-gpu-blocklist', 'about:blank'], { stdio: 'ignore' });
+const edge = spawn(
+  browser,
+  [
+    '--headless=new',
+    '--remote-debugging-port=0',
+    `--user-data-dir=${profile}`,
+    '--no-first-run',
+    '--hide-scrollbars',
+    '--use-angle=d3d11',
+    '--ignore-gpu-blocklist',
+    'about:blank',
+  ],
+  { stdio: 'ignore' },
+);
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 let port;
 for (let i = 0; i < 100 && !port; i++) {
@@ -65,13 +106,29 @@ let errors = [];
 ws.onmessage = (m) => {
   const d = JSON.parse(m.data);
   if (d.id) return void (waiting.get(d.id)?.(d), waiting.delete(d.id));
-  if (d.method === 'Runtime.exceptionThrown') errors.push((d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text).split('\n')[0]);
-  if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') errors.push(d.params.args.map((a) => a.value || a.description).join(' ').slice(0, 160));
+  if (d.method === 'Runtime.exceptionThrown')
+    errors.push((d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text).split('\n')[0]);
+  if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error')
+    errors.push(
+      d.params.args
+        .map((a) => a.value || a.description)
+        .join(' ')
+        .slice(0, 160),
+    );
+  // a script or style the security policy blocks is reported here, not as an exception; it has to fail the audit too
+  if (d.method === 'Log.entryAdded' && d.params.entry.level === 'error') errors.push(d.params.entry.text.slice(0, 160));
 };
-const send = (method, params = {}) => new Promise((ok) => (waiting.set(++id, ok), ws.send(JSON.stringify({ id, method, params }))));
-const run = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.result?.value;
+const send = (method, params = {}) =>
+  new Promise((ok) => (waiting.set(++id, ok), ws.send(JSON.stringify({ id, method, params }))));
+const run = async (expression) =>
+  (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.result?.value;
 await send('Page.enable');
 await send('Runtime.enable');
+await send('Log.enable');
+// every policy violation is named in the console, so it is caught above whatever kind of report Chrome gives
+await send('Page.addScriptToEvaluateOnNewDocument', {
+  source: `document.addEventListener('securitypolicyviolation', (e) => console.error('CSP blocked', e.violatedDirective, e.blockedURI || 'inline', (e.sample || '').slice(0, 40)))`,
+});
 
 const found = new Map(); // problem -> where
 const report = (problem, where) => (found.get(problem) ?? found.set(problem, new Set()).get(problem)).add(where);
@@ -81,14 +138,17 @@ const size = async (width, height, mobile = false) => {
 };
 /* While a page loads it must never be wider than the screen, even for a moment: a recorder that starts at the first painted frame
    (not before: until then the page is not on screen) samples the width every 40 ms for two seconds and keeps the widest moment and what caused it. */
-await send('Page.addScriptToEvaluateOnNewDocument', { source: `(()=>{window.__wide={w:0,who:''};let t0=performance.now();const tick=()=>{const d=document.documentElement;if(d&&document.body){const over=d.scrollWidth-d.clientWidth; if(over>window.__wide.w){let who='';document.querySelectorAll('body *').forEach(e=>{if(who)return;const r=e.getBoundingClientRect();if(r.width>0&&r.right>d.clientWidth+over/2&&!e.closest('.win,.sheet'))who=e.tagName+'.'+(typeof e.className==='string'?e.className:'').slice(0,24)});window.__wide={w:over,who,at:Math.round(performance.now()-t0)}}}if(performance.now()-t0<2200)setTimeout(tick,40)};requestAnimationFrame(()=>{t0=performance.now();tick()})})()` });
+await send('Page.addScriptToEvaluateOnNewDocument', {
+  source: `(()=>{window.__wide={w:0,who:''};let t0=performance.now();const tick=()=>{const d=document.documentElement;if(d&&document.body){const over=d.scrollWidth-d.clientWidth; if(over>window.__wide.w){let who='';document.querySelectorAll('body *').forEach(e=>{if(who)return;const r=e.getBoundingClientRect();if(r.width>0&&r.right>d.clientWidth+over/2&&!e.closest('.win,.sheet'))who=e.tagName+'.'+(typeof e.className==='string'?e.className:'').slice(0,24)});window.__wide={w:over,who,at:Math.round(performance.now()-t0)}}}if(performance.now()-t0<2200)setTimeout(tick,40)};requestAnimationFrame(()=>{t0=performance.now();tick()})})()`,
+});
 const open = async (url, wait = url === '/' ? 4000 : Number(process.env.AUDIT_WAIT) || 900) => {
   errors = [];
   await send('Page.navigate', { url: base + url });
   await sleep(wait);
 };
 const press = async (key, code, keyCode) => {
-  for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode: keyCode });
+  for (const type of ['keyDown', 'keyUp'])
+    await send('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode: keyCode });
 };
 
 const SEEN = `const seen=e=>{const r=e.getBoundingClientRect(); if(!e.getClientRects().length||r.width<2||r.height<2) return false;
@@ -121,7 +181,16 @@ const LOOKS = `(()=>{${SEEN} const out=new Set();
   return [...out]})()`;
 
 async function looks() {
-  const sizes = [[320, 640, true], [390, 844, true], [844, 390, true], [768, 1024, true], [1024, 768], [1366, 768], [1920, 1080], [2560, 1440]];
+  const sizes = [
+    [320, 640, true],
+    [390, 844, true],
+    [844, 390, true],
+    [768, 1024, true],
+    [1024, 768],
+    [1366, 768],
+    [1920, 1080],
+    [2560, 1440],
+  ];
   for (const [w, h, mobile] of sizes) {
     await size(w, h, mobile);
     for (const url of pages) {
@@ -137,10 +206,16 @@ async function looks() {
         for (const problem of (await run(LOOKS)) || []) report(problem, `${w}x${h} ${url} ${state}`);
         if (!state) {
           const wide = await run('window.__wide');
-          if (wide && wide.w > 1) report(`page is ${wide.w}px wider than the screen while loading (${wide.who} at ${wide.at} ms)`, `${w}x${h} ${url}`);
+          if (wide && wide.w > 1)
+            report(
+              `page is ${wide.w}px wider than the screen while loading (${wide.who} at ${wide.at} ms)`,
+              `${w}x${h} ${url}`,
+            );
         }
         if (state === 'menu') {
-          const ok = await run(`(()=>{const s=document.querySelector('.sheet#sheet'); return !!s && !s.hidden && s.querySelectorAll('.elsewhere a').length>=5})()`);
+          const ok = await run(
+            `(()=>{const s=document.querySelector('.sheet#sheet'); return !!s && !s.hidden && s.querySelectorAll('.elsewhere a').length>=5})()`,
+          );
           if (ok === false) report('the phone menu does not open with its links', `${w}x${h} ${url}`);
         }
         if (state) {
@@ -148,7 +223,8 @@ async function looks() {
           await sleep(250);
         }
       }
-      for (const e of errors) if (!/404|Failed to load resource/.test(e)) report('script error: ' + e.slice(0, 100), `${w}x${h} ${url}`);
+      for (const e of errors)
+        if (!/404|Failed to load resource/.test(e)) report('script error: ' + e.slice(0, 100), `${w}x${h} ${url}`);
     }
     console.log(`  looks ${w}x${h} done`);
   }
@@ -252,7 +328,8 @@ async function hover() {
         await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
         await sleep(480);
         const r = await run(HOVERED);
-        if (r && r.ratio < 3) report(`text vanishes on hover (${r.ratio.toFixed(1)}:1) "${r.text || label}"`, `${theme} ${url}`);
+        if (r && r.ratio < 3)
+          report(`text vanishes on hover (${r.ratio.toFixed(1)}:1) "${r.text || label}"`, `${theme} ${url}`);
       }
       await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
     }
@@ -269,7 +346,8 @@ async function shutter() {
     await send('Emulation.setCPUThrottlingRate', { rate: slow });
     for (const url of ['/work/', '/about/', '/services/', '/kanvaz/']) {
       await open(url, 2500);
-      const r = await run(`(async()=>{const w=document.createElement('div');w.className='mg-shutter';w.dataset.lite=String(${slow}>1&&navigator.hardwareConcurrency<=4);
+      const r =
+        await run(`(async()=>{const w=document.createElement('div');w.className='mg-shutter';w.dataset.lite=String(${slow}>1&&navigator.hardwareConcurrency<=4);
         w.style.setProperty('--n','6');for(let i=0;i<7;i++)w.append(Object.assign(document.createElement('i'),{style:'--i:'+i}));document.body.append(w);
         const d=[];let last=performance.now(),go=true;const f=n=>{d.push(n-last);last=n;if(go)requestAnimationFrame(f)};requestAnimationFrame(f);
         await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));w.dataset.state='covered';await new Promise(r=>setTimeout(r,1100));
@@ -277,7 +355,11 @@ async function shutter() {
         const s=d.slice(3).sort((a,b)=>a-b);return {p95:s[Math.floor(s.length*.95)],max:s[s.length-1],n:s.length}})()`);
       const limitP95 = slow > 1 ? 40 : 20,
         limitMax = slow > 1 ? 80 : 34;
-      if (r && (r.p95 > limitP95 || r.max > limitMax)) report(`page shutter drops frames (p95 ${r.p95.toFixed(1)} ms, worst ${r.max.toFixed(1)} ms${slow > 1 ? ', processor slowed 4 times' : ''})`, url);
+      if (r && (r.p95 > limitP95 || r.max > limitMax))
+        report(
+          `page shutter drops frames (p95 ${r.p95.toFixed(1)} ms, worst ${r.max.toFixed(1)} ms${slow > 1 ? ', processor slowed 4 times' : ''})`,
+          url,
+        );
     }
   }
   await send('Emulation.setCPUThrottlingRate', { rate: 1 });
@@ -286,9 +368,11 @@ async function shutter() {
 
 const sections = { looks, contrast, keyboard, motion, hover, shutter };
 const asked = process.argv.slice(2).filter((a) => sections[a]);
-for (const name of asked.length ? asked : ['looks', 'contrast', 'keyboard', 'motion', 'hover', 'shutter']) await sections[name]();
+for (const name of asked.length ? asked : ['looks', 'contrast', 'keyboard', 'motion', 'hover', 'shutter'])
+  await sections[name]();
 
-for (const [problem, where] of found) console.log(problem.slice(0, 90).padEnd(92), where.size, [...where].slice(0, 3).join(' | '));
+for (const [problem, where] of found)
+  console.log(problem.slice(0, 90).padEnd(92), where.size, [...where].slice(0, 3).join(' | '));
 console.log(found.size ? `${found.size} kinds of problem` : 'nothing found', `across ${pages.length} pages`);
 ws.close();
 edge.kill();
