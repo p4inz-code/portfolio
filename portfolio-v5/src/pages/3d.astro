@@ -1,20 +1,30 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
+import { CONTACT } from '../data/site';
+import { WORKS_3D, picSrc, picSet } from '../data/works-3d';
 
+/* shown only while src/data/works-3d.ts is empty: what the page is for, marked as not made */
 const plates = [
   ['R1', 'Product renders: Nexus + Mission OS marketing frames', 'Cycles and lit studio setups.'],
   ['R2', 'Lighting study series, cathedral, cinematic, product', 'Three-scene series with same asset re-lit under each brief.'],
   ['R3', 'Short-form motion: 6-second brand-mark reveal', 'Motion identity work for P4inz Interactive Labs.'],
   ['R4', 'Turntables: 3 to 4 assets with breakdown captions', 'Modelling + shading breakdown per asset, not just glamour frames.'],
 ];
+const first = WORKS_3D[0];
+const intro = first
+  ? `I'm a second-year VFX and 3D animation student at D. Y. Patil University. ${first.title} is the first finished 3D project on this site. New pieces go up here and on ArtStation as each one is done.`
+  : "I'm a second-year VFX and 3D animation student at D. Y. Patil University. The software side of my work is public; the 3D side is still being put together. Turntables, lighting breakdowns and short process videos are added here as each one is finished.";
+const description = first
+  ? `3D and VFX work from Atharva Patil, animation student at D. Y. Patil University. First project: ${first.title}, ${first.line.charAt(0).toLowerCase()}${first.line.slice(1)}`.slice(0, 160)
+  : '3D and VFX work from Atharva Patil, second-year animation student at D. Y. Patil University. Renders, lighting studies and turntables are being added.';
 ---
-<SiteLayout page="3d" title="3D and VFX by Atharva Patil: renders, lighting, turntables" description="3D and VFX work from Atharva Patil, second-year animation student at D. Y. Patil University. Renders, lighting studies and turntables are being added.">
+<SiteLayout page="3d" title="3D and VFX by Atharva Patil: the projects, on this site and ArtStation" description={description}>
   <div class="d-head">
     <span class="d-num" aria-hidden="true">3D</span>
     <div>
       <h1>The 3D work, from the same person building the software.</h1>
-      <p>I'm a second-year VFX and 3D animation student at D. Y. Patil University. The software side of my work is public; the 3D side is still being put together. This page is being rebuilt around 2026 work: turntables, lighting breakdowns and short process videos, added as each one is finished.</p>
-      <p><a class="act solid" href="/contact/">Send me a shot to make</a></p>
+      <p>{intro}</p>
+      <p><a class="act solid" href="/contact/">Send me a shot to make</a> <a class="act" href={CONTACT.artstation} target="_blank" rel="noopener noreferrer">All my 3D work is on ArtStation</a></p>
       <table class="sheet-table">
         <tbody>
           <tr><th scope="row">Program</th><td>B.Sc. Animation, D. Y. Patil University, 2025 to 2028</td></tr>
@@ -25,15 +35,54 @@ const plates = [
       </table>
     </div>
   </div>
-  <section class="band">
-    <h2>What's landing here soon</h2>
-    <ul class="board">
-      {plates.map(([n, title, note]) => (
-        <li class="shot"><div class="frame"><b>{n}</b><span>Not made yet</span></div><h3>{title}</h3><p>{note}</p></li>
-      ))}
-    </ul>
-    <p style="margin-top:32px">Meanwhile, the code side is on <a class="link" href="/work/">the Work page</a>. If you have a specific 3D shot in mind, <a class="link" href="/contact/">get in touch</a>: shot-scoped work is happening even without a published gallery.</p>
-  </section>
+  {WORKS_3D.length > 0 ? (
+    <section class="band w3-band" aria-labelledby="w3-h">
+      <h2 id="w3-h">The projects</h2>
+      <ul class="w3-list">
+        {WORKS_3D.map((w) => {
+          const strip = w.pictures.filter((p) => p.base !== w.poster.base).slice(0, 4);
+          return (
+            <li class="w3" id={w.slug}>
+              <a class="w3-poster" href={`/3d/${w.slug}/`} aria-label={`${w.title}: see the project`}>
+                <img src={picSrc(w.slug, w.poster)} srcset={picSet(w.slug, w.poster)} sizes="(max-width: 900px) 100vw, 90vw" alt={w.poster.alt} width={w.poster.width} height={w.poster.height} decoding="async" />
+              </a>
+              <div class="w3-row">
+                <div class="w3-text">
+                  <h3><a href={`/3d/${w.slug}/`}>{w.title}</a></h3>
+                  <p>{w.line}</p>
+                  <p class="w3-meta">{w.year}, {w.tools.join(', ')}. {w.pictures.length} pictures.</p>
+                  <p class="w3-acts">
+                    <a class="act solid" href={`/3d/${w.slug}/`}>See the project</a>
+                    {w.artstation && <a class="act" href={w.artstation} target="_blank" rel="noopener noreferrer">On ArtStation</a>}
+                  </p>
+                </div>
+                <ul class="w3-strip">
+                  {strip.map((p) => (
+                    <li>
+                      <a href={`/3d/${w.slug}/#${p.base}`}>
+                        <img src={picSrc(w.slug, p, p.sizes[0])} srcset={picSet(w.slug, p)} sizes="(max-width: 900px) 50vw, 15vw" alt={p.alt} width={p.width} height={p.height} loading="lazy" decoding="async" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <p class="w3-after">The software side is on <a class="link" href="/work/">the Work page</a>. If you have a 3D shot in mind, <a class="link" href="/contact/">get in touch</a>.</p>
+    </section>
+  ) : (
+    <section class="band">
+      <h2>What's landing here soon</h2>
+      <ul class="board">
+        {plates.map(([n, title, note]) => (
+          <li class="shot"><div class="frame"><b>{n}</b><span>Not made yet</span></div><h3>{title}</h3><p>{note}</p></li>
+        ))}
+      </ul>
+      <p style="margin-top:32px">Meanwhile, the code side is on <a class="link" href="/work/">the Work page</a>. If you have a specific 3D shot in mind, <a class="link" href="/contact/">get in touch</a>: shot-scoped work is happening even without a published gallery.</p>
+    </section>
+  )}
   <script>
     import '../scripts/site/depth.js';
   </script>

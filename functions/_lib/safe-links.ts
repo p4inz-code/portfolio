@@ -10,6 +10,7 @@ const RULES: Array<[RegExp, RegExp | null]> = [
   [/^discord\.gg$/i, /^\/8UKt8s5FbW$/],
   [/^(www\.)?instagram\.com$/i, /^\/p4inzinteractivelabs\/?$/i],
   [/^(www\.)?linkedin\.com$/i, /^\/in\/p4inz\/?$/i],
+  [/^(www\.)?artstation\.com$/i, /^\/atharva_patil_cg\/?$/i],
   [/^buymeacoffee\.com$/i, /^\/p4inz\/?$/i],
   [/^docs\.google\.com$/i, /^\/forms\/d\/e\/1FAIpQLScInFBDk9QQnzrRgV1KXtYG0QgQFQcUj_WAlJuZMEn1B95UXw\/viewform$/],
   [/^(www\.)?anifx-fest\.com$/i, null],

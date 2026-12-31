@@ -271,7 +271,7 @@ export function createP2({ host, items, pal, onStop }) {
       cy = (k) => g.nodes[k][1] + nh(g.nodes[k][2]) / 2;
     board.dataset.shape = lay ? 'wide' : 'tall';
     board.innerHTML =
-      `<h3>The rest of the site</h3><a class="write" href="/contact/">Write to me</a>` +
+      `<h3>The rest of the site</h3><div class="writes">${DATA.artstation ? `<a class="write" href="${esc(DATA.artstation)}" target="_blank" rel="noopener noreferrer">3D on ArtStation</a>` : ''}<a class="write" href="/contact/">Write to me</a></div>` +
       `<svg class="links" viewBox="0 0 100 ${g.h.toFixed(2)}" preserveAspectRatio="none" aria-hidden="true">${g.edges
         .map(
           ([p, q]) =>

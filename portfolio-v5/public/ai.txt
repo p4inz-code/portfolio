@@ -14,6 +14,7 @@
 
 Owner: Atharva Patil <atharva.patil.cg@gmail.com>
 Handle: p4inz  (github.com/p4inz-code)
+3D work: artstation.com/atharva_patil_cg
 Site: https://atharvapatil.tech
 Language: en
 Effective-Date: 2026-08-10

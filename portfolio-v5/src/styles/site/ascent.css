@@ -320,3 +320,10 @@
     grid-column: auto;
   }
 }
+
+/* touch: the reroll button reaches 44 px so a finger can hit it */
+@media (pointer: coarse) {
+  .as-btn {
+    min-height: 44px;
+  }
+}

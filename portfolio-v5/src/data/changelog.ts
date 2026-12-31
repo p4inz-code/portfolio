@@ -20,6 +20,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v6.10.0',
+    kind: 'released',
+    summary: 'The first 3D project, Studio Suite, with its own page; ArtStation everywhere the site lists where to find me; and smoother on phones.',
+    body: [
+      'Studio Suite is on the 3D page: a gaming room and server rig built as low poly and high poly in Blender. It has its own page with 22 pictures in parts (the room, up close, from every side, low poly and high poly, textures), and each picture opens at full size. The pictures are Blender viewport captures, not renders, and the page says what Claude built with Python scripts in Blender. The empty plates that said "Not made yet" are gone.',
+      'My ArtStation, where all my 3D work goes, is now in the side rail, the phone menu, the Contact page, the closing board on the main page, the 3D page, the resume and its downloads, and the chat answers.',
+      'The small turning objects at the top of some pages, and in the project rooms on the Work page, are no longer cut flat at the edge of their box. Each one now checks its scene first and draws it smaller if anything would reach past the edge.',
+      'On a slow phone the main page used to stop for over half a second while it built the disc from the portrait. It now builds in short steps with breaks between them, so it can answer a touch while it loads. Measured as a four core phone with the processor slowed six times, the longest freeze went from 553 to about 250 milliseconds.',
+      'Big screenshots were sent to phones at full size, up to 2,560 pixels wide. Every wide picture now has a 1,280 pixel copy for phones. Links and buttons on Services, Status, Support, Painz Browser and Project Ascent grow to 44 pixels on touch screens, the size a finger needs.',
+    ],
+  },
+  {
     version: 'v6.9.0',
     kind: 'released',
     summary: 'The Work page follows your wheel or trackpad smoothly and slowly, and the screens flow up and down like the reference, never under the project names.',

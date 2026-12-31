@@ -704,7 +704,9 @@ import { skipper, stride } from './calm.js';
   }
 
   const CELL_STEP = 1;
-  function buildHero(img) {
+  // a short break between heavy steps, so a slow phone can paint and answer a touch (each phase here is about 100 ms at 6x CPU)
+  const breath = () => new Promise((res) => setTimeout(res, 0));
+  async function buildHero(img) {
     const w = img.naturalWidth,
       h = img.naturalHeight;
     const c = document.createElement('canvas');
@@ -716,20 +718,13 @@ import { skipper, stride } from './calm.js';
     const H = 1.95,
       W = (H * w) / h;
     const shardMap = segmentShards(d, w, h, W, H).label;
+    await breath();
     // the disc is a shallow dome with a raised rim, so tilting it shows the edge
     const place = (i, j, l) => {
       const px = (i / w - 0.5) * W,
         py = (0.5 - j / h) * H,
         r = Math.hypot(px, py) / (H * 0.46);
       return [px, py, Math.max(0, 1 - r * r) * 0.08 + (l - 0.5) * 0.04];
-    };
-    const px4 = (i, j) => {
-      const k = (j * w + i) * 4,
-        r = d[k] / 255,
-        g = d[k + 1] / 255,
-        b = d[k + 2] / 255,
-        v = Math.max(r, g, b);
-      return { r, g, b, l: Math.min(1, v), bg: v < 0.1 };
     };
     // 1. cells: one square for every pixel of the picture, in the picture's own colour
     const cp = [],
@@ -738,6 +733,8 @@ import { skipper, stride } from './calm.js';
       crgb = [];
     for (let j = 1; j < h - 1; j++)
       for (let i = 1; i < w - 1; i++) {
+        // the sums for the nine pixels around this one, read straight from the array: px4 made nine small
+        // objects per pixel, which on a phone cost more in garbage collection than the arithmetic itself
         let R = 0,
           G = 0,
           B = 0,
@@ -745,12 +742,15 @@ import { skipper, stride } from './calm.js';
           bgc = 0;
         for (let dj = -1; dj <= 1; dj++)
           for (let di = -1; di <= 1; di++) {
-            const v = px4(i + di, j + dj);
-            R += v.r;
-            G += v.g;
-            B += v.b;
+            const k = ((j + dj) * w + (i + di)) * 4,
+              r = d[k] / 255,
+              g = d[k + 1] / 255,
+              b = d[k + 2] / 255;
+            R += r;
+            G += g;
+            B += b;
             n++;
-            if (v.bg) bgc++;
+            if (Math.max(r, g, b) < 0.1) bgc++;
           }
         if (bgc > 6) continue;
         const l = Math.max(R, G, B) / n;
@@ -760,6 +760,7 @@ import { skipper, stride } from './calm.js';
         cr.push(Math.random());
         crgb.push(R / n, G / n, B / n);
       }
+    await breath();
     const cn = cr.length,
       cdata = new Float32Array(cn * 10);
     for (let t = 0; t < cn; t++) {
@@ -787,6 +788,7 @@ import { skipper, stride } from './calm.js';
     gl.bufferData(gl.ARRAY_BUFFER, cdata, gl.STATIC_DRAW);
     sets.push({ buf: cbuf, n: cn, kind: 4, chap: -1 });
     CELL_WORLD = H / h;
+    await breath();
     // 2. fine grain for the close view: tiny round particles on the bright parts, with the picture's colour
     const pos = [],
       lum = [],
@@ -796,16 +798,22 @@ import { skipper, stride } from './calm.js';
     let tries = 0;
     while (rnd.length < 70000 && tries < 3000000) {
       tries++;
+      // the pixel read straight from the array, without a new object for each of the hundreds of thousands of tries
       const i = Math.floor(Math.random() * w),
         j = Math.floor(Math.random() * h),
-        v = px4(i, j);
-      if (v.bg || Math.random() > 0.2 + 0.8 * v.l) continue;
-      const pz = place(i, j, v.l);
+        k = (j * w + i) * 4,
+        vr = d[k] / 255,
+        vg = d[k + 1] / 255,
+        vb = d[k + 2] / 255,
+        vmax = Math.max(vr, vg, vb),
+        vl = Math.min(1, vmax);
+      if (vmax < 0.1 || Math.random() > 0.2 + 0.8 * vl) continue;
+      const pz = place(i, j, vl);
       pos.push(pz[0], pz[1], pz[2] + (Math.random() - 0.5) * 0.02);
-      lum.push(v.l);
+      lum.push(vl);
       rnd.push(Math.random());
       ids.push(shardMap[j * w + i]);
-      rgb.push(v.r, v.g, v.b);
+      rgb.push(vr, vg, vb);
     }
     pointSet(
       Float32Array.from(pos),
@@ -2814,12 +2822,16 @@ import { skipper, stride } from './calm.js';
     size();
     applyPalette();
     try {
+      const t0 = performance.now();
       initMetal();
+      performance.measure('home:metal', { start: t0 });
     } catch (err) {
       console.error(err);
     }
     try {
+      const t1 = performance.now();
       initGL();
+      performance.measure('home:gl', { start: t1 });
     } catch (err) {
       console.error(err);
       hasGL = false;
@@ -2829,11 +2841,22 @@ import { skipper, stride } from './calm.js';
     requestAnimationFrame(loop);
     try {
       const disc = await load('/assets/home/disc.png');
+      // Each step is followed by a short break, so on a slow phone the page can paint and answer a touch between them instead
+      // of freezing for half a second (measured: one 471 ms task at 6x CPU). The render loop waits for `ready` before drawing.
+      let tt = performance.now();
+      const mark = (n) => (performance.measure('home:' + n, { start: tt }), (tt = performance.now()));
       buildWorld();
+      mark('world');
+      await breath();
       await buildWord();
-      buildHero(disc);
+      mark('word');
+      await breath();
+      await buildHero(disc);
+      mark('hero');
+      await breath();
       buildKeys();
       startP2();
+      mark('p2');
       ready = true;
       if (!intro) {
         body.dataset.curtain = 'done';

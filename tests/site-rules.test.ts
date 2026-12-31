@@ -738,7 +738,11 @@ test("a swipe on the first project of the main page is never thrown away by roun
 // is now hashed after the build, and the browser audit fails on any policy violation (it used to miss them).
 test("inline scripts are hashed into the policy after every build, and a blocked script fails the audit", () => {
   const pkg = JSON.parse(read("package.json"));
-  assert.match(pkg.scripts.build, /astro build && node tools\/csp-hash\.mjs/);
+  assert.match(
+    pkg.scripts.build,
+    /^astro build && .*node tools\/csp-hash\.mjs$/,
+    "hashing runs last, after anything that rewrites the pages",
+  );
   const tool = read("tools/csp-hash.mjs");
   assert.match(
     tool,
@@ -753,4 +757,52 @@ test("inline scripts are hashed into the policy after every build, and a blocked
   const audit = read("tools/audit-site.mjs");
   assert.match(audit, /Log\.entryAdded/);
   assert.match(audit, /securitypolicyviolation/);
+});
+
+// 2026-12-23: the phone audit (390x844, 4 cores, CPU 6x slower) found the main page blocking for 553 ms while it built the disc,
+// phones decoding 2,560 pixel screenshots shown 1,074 wide, and links and buttons too small for a finger.
+test("phones: the main page builds in short steps, wide pictures have a phone sized copy, and touch targets reach 44 px", () => {
+  const home = read("src/scripts/site/home.js");
+  assert.match(
+    home,
+    /async function buildHero/,
+    "the disc build yields between its phases",
+  );
+  assert.ok(
+    (home.match(/await breath\(\)/g) ?? []).length >= 5,
+    "breaks between the load steps",
+  );
+  assert.doesNotMatch(
+    home,
+    /const px4 = /,
+    "no object per pixel in the disc build",
+  );
+  const pkg = JSON.parse(read("package.json"));
+  assert.match(
+    pkg.scripts.build,
+    /astro build && node tools\/img-sizes\.mjs && node tools\/csp-hash\.mjs/,
+  );
+  const img = read("tools/img-sizes.mjs");
+  assert.match(
+    img,
+    /sizes="100vw"/,
+    "100vw never asks for less than the picture is shown at, so desktops stay sharp",
+  );
+  assert.match(
+    img,
+    /sharp is not available/,
+    "a missing sharp skips the step instead of breaking the build",
+  );
+  assert.match(
+    read("src/styles/site/site.css"),
+    /@media \(pointer: coarse\) \{[^}]*min-height: 44px/,
+  );
+  assert.match(
+    read("src/styles/site/painz.css"),
+    /pointer: coarse[\s\S]*min-height: 44px/,
+  );
+  assert.match(
+    read("src/styles/site/ascent.css"),
+    /pointer: coarse[\s\S]*min-height: 44px/,
+  );
 });

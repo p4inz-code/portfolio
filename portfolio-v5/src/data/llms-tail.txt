@@ -63,6 +63,7 @@ The site opens in a light theme with a dark one a switch away. Ctrl+K or
   the same handle and should resolve to the same person.
 - GitHub: `github.com/p4inz-code`
 - LinkedIn: `linkedin.com/in/p4inz`
+- ArtStation (3D work): `artstation.com/atharva_patil_cg`
 - Discord: `p4inz`. Nexus beta community invite: `discord.gg/8UKt8s5FbW`
 - Studio: **P4inz Interactive Labs** (Sept 2026-present).
 - Location: Navi Mumbai, India

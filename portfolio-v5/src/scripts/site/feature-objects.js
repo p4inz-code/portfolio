@@ -1,6 +1,6 @@
 /* Tiny objects for the project rooms on the Work page: what each product does, as wire and flat solids on a canvas laid over
    the room. Only products with something to show get objects; the rest get none, never a stand-in. */
-import { mix, setFocal, draw3, MESH } from './mini3d.js';
+import { mix, setFocal, draw3, MESH, collectPoints, fitScale } from './mini3d.js';
 
 const hexOf = (css) => {
   const x = document.createElement('canvas').getContext('2d');
@@ -101,6 +101,105 @@ export function startObjects(cv, slug) {
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    measure();
+  };
+  /* the helper kit a scene draws with; each side's group is scaled by its own fit, about its own anchor */
+  let fitL = 1,
+    fitR = 1;
+  const k = (side) => (side < 0 ? fitL : fitR);
+  const kit = (t, ax, ay, pl, u) => {
+    const card = [mix(pl.bg, pl.text, 0.5), mix(pl.bg, pl.text, 0.14)],
+      acc = [pl.accent, mix(pl.accent, pl.bg, 0.55)];
+    const at = (side) => ({ x: W * (side < 0 ? 0.075 : 0.925), y: H * 0.68 });
+    const base = (side, x, y, z) => ({
+      x: at(side).x + x * u * k(side),
+      y: at(side).y + y * u * k(side),
+      z: z * u * k(side),
+      rx: ax,
+      ry: ay,
+    });
+    return {
+      slab: (side, x, y, z, s, hot) =>
+        draw3(ctx, MESH.slab, { ...base(side, x, y, z), s: s * u * k(side), line: pl.accent, fill: hot ? acc : card }),
+      sheet: (side, x, y, z, s, show = true) =>
+        show &&
+        draw3(ctx, MESH.sheet, {
+          ...base(side, x, y, z),
+          s: 1,
+          sx: s * u * k(side),
+          sz: s * 0.8 * u * k(side),
+          rx: ax + 0.5,
+          line: pl.text,
+          fill: null,
+        }),
+      cube: (side, x, y, z, s, hot, sx = 1, sy = 1, sz = 1) =>
+        draw3(ctx, MESH.cube, {
+          ...base(side, x, y, z),
+          s: s * u * k(side),
+          sx,
+          sy,
+          sz,
+          rx: ax + (sx === 1 ? t * 0.3 : 0.15),
+          ry: ay + (sx === 1 ? t * 0.4 : 0),
+          line: pl.accent,
+          fill: hot ? acc : card,
+        }),
+      octa: (side, x, y, z, s, hot) =>
+        draw3(ctx, MESH.octa, {
+          ...base(side, x, y, z),
+          s: s * u * k(side),
+          rx: ax + t * 0.2,
+          ry: ay + t * 0.3,
+          line: pl.accent,
+          fill: hot ? acc : null,
+        }),
+      ico: (side, x, y, z, s) =>
+        draw3(ctx, MESH.ico, {
+          ...base(side, x, y, z),
+          s: s * u * k(side),
+          rx: ax + t * 0.1,
+          ry: ay + t * 0.15,
+          line: pl.text,
+          fill: null,
+          lw: 1,
+        }),
+      line: (side, a, b) => {
+        const p = at(side);
+        ctx.strokeStyle = pl.accent;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(p.x + a[0] * u * k(side), p.y + a[1] * u * k(side));
+        ctx.lineTo(p.x + b[0] * u * k(side), p.y + b[1] * u * k(side));
+        ctx.stroke();
+      },
+    };
+  };
+  /* the objects turn and move, so each side is tried over many moments and leans, and drawn smaller if any vertex would reach
+     past the edge of the canvas, where it would be cut flat */
+  const only = (o, s) =>
+    Object.fromEntries(Object.entries(o).map(([n, f]) => [n, (side, ...a) => side === s && f(side, ...a)]));
+  const measure = () => {
+    fitL = fitR = 1;
+    setFocal(Math.min(W, H) * 1.9);
+    const pl = { bg: '#000000', text: '#ffffff', accent: '#ffffff' },
+      u = Math.min(H / 110, W / 170);
+    for (const s of [-1, 1]) {
+      const pts = collectPoints(() => {
+        for (let t = 0; t < 40; t += 0.37)
+          for (const [mx, my] of [
+            [0, 0],
+            [1, 1],
+            [1, -1],
+            [-1, 1],
+            [-1, -1],
+          ])
+            make(only(kit(t, -my * 0.35, mx * 0.5 + Math.sin(t * 0.3) * 0.12, pl, u), s), t);
+      });
+      const a = { x: W * (s < 0 ? 0.075 : 0.925), y: H * 0.68 },
+        f = fitScale(pts, a.x, a.y, W, H, 6);
+      if (s < 0) fitL = f;
+      else fitR = f;
+    }
   };
   const frame = (now) => {
     if (!cv.isConnected) {
@@ -119,69 +218,7 @@ export function startObjects(cv, slug) {
     aim.y += (want.y - aim.y) * (1 - Math.pow(0.03, dt));
     ctx.clearRect(0, 0, W, H);
     setFocal(Math.min(W, H) * 1.9);
-    const u = Math.min(H / 110, W / 170),
-      ay = aim.x * 0.5 + Math.sin(t * 0.3) * 0.12,
-      ax = -aim.y * 0.35,
-      card = [mix(pl.bg, pl.text, 0.5), mix(pl.bg, pl.text, 0.14)],
-      acc = [pl.accent, mix(pl.accent, pl.bg, 0.55)];
-    const at = (side) => ({ x: W * (side < 0 ? 0.075 : 0.925), y: H * 0.68 });
-    const base = (side, x, y, z) => ({ x: at(side).x + x * u, y: at(side).y + y * u, z: z * u, rx: ax, ry: ay });
-    const o = {
-      slab: (side, x, y, z, s, hot) =>
-        draw3(ctx, MESH.slab, { ...base(side, x, y, z), s: s * u, line: pl.accent, fill: hot ? acc : card }),
-      sheet: (side, x, y, z, s, show = true) =>
-        show &&
-        draw3(ctx, MESH.sheet, {
-          ...base(side, x, y, z),
-          s: 1,
-          sx: s * u,
-          sz: s * 0.8 * u,
-          rx: ax + 0.5,
-          line: pl.text,
-          fill: null,
-        }),
-      cube: (side, x, y, z, s, hot, sx = 1, sy = 1, sz = 1) =>
-        draw3(ctx, MESH.cube, {
-          ...base(side, x, y, z),
-          s: s * u,
-          sx,
-          sy,
-          sz,
-          rx: ax + (sx === 1 ? t * 0.3 : 0.15),
-          ry: ay + (sx === 1 ? t * 0.4 : 0),
-          line: pl.accent,
-          fill: hot ? acc : card,
-        }),
-      octa: (side, x, y, z, s, hot) =>
-        draw3(ctx, MESH.octa, {
-          ...base(side, x, y, z),
-          s: s * u,
-          rx: ax + t * 0.2,
-          ry: ay + t * 0.3,
-          line: pl.accent,
-          fill: hot ? acc : null,
-        }),
-      ico: (side, x, y, z, s) =>
-        draw3(ctx, MESH.ico, {
-          ...base(side, x, y, z),
-          s: s * u,
-          rx: ax + t * 0.1,
-          ry: ay + t * 0.15,
-          line: pl.text,
-          fill: null,
-          lw: 1,
-        }),
-      line: (side, a, b) => {
-        const p = at(side);
-        ctx.strokeStyle = pl.accent;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(p.x + a[0] * u, p.y + a[1] * u);
-        ctx.lineTo(p.x + b[0] * u, p.y + b[1] * u);
-        ctx.stroke();
-      },
-    };
-    make(o, t);
+    make(kit(t, -aim.y * 0.35, aim.x * 0.5 + Math.sin(t * 0.3) * 0.12, pl, Math.min(H / 110, W / 170)), t);
   };
   requestAnimationFrame(frame);
 }

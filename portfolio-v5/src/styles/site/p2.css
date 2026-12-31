@@ -505,10 +505,18 @@ html[data-motion='off'] .board .t .th * {
   font-size: 4.3cqw;
 }
 /* the board says how to start: a button in the heading row, the same size as the heading's line */
-.board .write {
+/* the two ways on from the board: the 3D work on ArtStation, and writing */
+.board .writes {
   position: absolute;
   right: 3.6%;
   top: 2.4%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  pointer-events: auto;
+}
+.board .write {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -531,9 +539,13 @@ html[data-motion='off'] .board .t .th * {
   outline: 3px solid #f7e785;
   outline-offset: 3px;
 }
-.board[data-shape='tall'] .write {
+/* a finger needs 44 px (rule 11), so the buttons keep their height on the upright board too */
+.board[data-shape='tall'] .writes {
   top: 1.2%;
-  min-height: 32px;
+  gap: 8px;
+}
+.board[data-shape='tall'] .write {
+  min-height: 44px;
   padding: 0 12px;
   font-size: 0.75rem;
 }

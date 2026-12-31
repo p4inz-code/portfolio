@@ -4,6 +4,10 @@ Read this before starting work (P4INZ_RULES.md, rule 16). Newest first.
 
 | Date | What happened | Why | What stops it now |
 |---|---|---|---|
+| 2026-12-31 | On the 3D page a cube and a ball were cut flat at the edge of their small canvas | The scenes were placed by hand in a 320 by 200 box and some objects reached past it as they turned | Each room of objects tries its scene first and draws it smaller if anything would leave the canvas; a test checks both rooms use it |
+| 2026-12-23 | On a slow phone the main page blocked for 553 ms while it built the disc, so a touch or the intro could hitch | Every build step ran in one go, and the disc build made nine small objects per pixel | Breaks between steps and between the disc's phases, no per pixel objects; worst task 238 to 256 ms, measured with the phone audit |
+| 2026-12-23 | Phones decoded 2,560 pixel screenshots shown about 1,074 pixels wide (four on About) | Pictures had one size for every screen | `tools/img-sizes.mjs` makes a 1,280 pixel copy and a srcset after each build; a test checks it |
+| 2026-12-23 | Links and buttons on Services, Status, Support, Painz Browser and Ascent were 18 to 39 pixels for a finger | Sized for a mouse | 44 pixel targets on coarse pointers only |
 | 2026-12-22 | The API answers had none of the site's security headers | Cloudflare's _headers file covers static files, not Functions | `functions/_lib/headers.ts` on every answer; tests on both functions |
 | 2026-12-22 | The contact function would crash with a 500 if the mail service could not be reached | The send had no error handling | It returns a clean 502; the contact function has its own test file now |
 | 2026-12-22 | The browser audit would not have noticed a script blocked by the security policy | It listened for exceptions and console.error only | It records policy violations and browser log errors; proved by planting an unhashed script |

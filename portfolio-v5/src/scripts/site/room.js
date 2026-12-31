@@ -1,7 +1,7 @@
 /* A small room of objects at the top right of a page, made of what that page is about (standard S3). Wire and flat solids
    from the same tiny 3D as the main page. They turn toward the pointer and rest when the page is not in view. Pages with no
    features to show yet get no room. Phones and small windows get none, to stay light. */
-import { mix, setFocal, draw3, MESH } from './mini3d.js';
+import { mix, setFocal, draw3, MESH, collectPoints, fitScale } from './mini3d.js';
 import { skipper } from './calm.js';
 
 (() => {
@@ -88,8 +88,8 @@ import { skipper } from './calm.js';
     cv.style.height = H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     setFocal(Math.min(W, H) * 2.2);
+    measure();
   };
-  size();
   addEventListener('resize', size);
   new IntersectionObserver((l) => (on = l[0].isIntersecting)).observe(box);
 
@@ -107,29 +107,14 @@ import { skipper } from './calm.js';
     attributes: true,
     attributeFilter: ['data-theme', 'style', 'class'],
   });
-  const calm = skipper();
-  const frame = (now) => {
-    requestAnimationFrame(frame);
-    if (!on || document.hidden || calm(now)) return;
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    if (!palette && !ON_BAND) readPalette();
-    const t = now / 1000,
-      // the Resume page puts its room over a violet band that is the same in both themes, so the room takes the band's colours
-      // (cream and yellow on violet), not the page's ink, which would vanish on it
-      pl = ON_BAND ? { bg: '#2a1466', text: '#f9f2d8', accent: '#fbcb2f' } : palette;
-    aim.x += (want.x - aim.x) * (1 - Math.pow(0.03, dt));
-    aim.y += (want.y - aim.y) * (1 - Math.pow(0.03, dt));
-    ctx.clearRect(0, 0, W, H);
-    const u = H / 40,
-      cx = W / 2,
+  /* the helper kit a scene draws with, at the unit u (pixels per scene step) */
+  const kit = (t, ax, ay, pl, u) => {
+    const cx = W / 2,
       cy = H / 2,
       card = [mix(pl.bg, pl.text, 0.42), mix(pl.bg, pl.text, 0.1)],
-      acc = [pl.accent, mix(pl.accent, pl.bg, 0.55)],
-      ay = aim.x * 0.6 + Math.sin(t * 0.3) * 0.15,
-      ax = -aim.y * 0.4;
+      acc = [pl.accent, mix(pl.accent, pl.bg, 0.55)];
     const base = (x, y, z) => ({ x: cx + x * u, y: cy + y * u, z: z * u, rx: ax, ry: ay });
-    const o = {
+    return {
       slab: (x, y, z, s, hot) =>
         draw3(ctx, MESH.slab, { ...base(x, y, z), s: s * u, line: pl.accent, fill: hot ? acc : card, alpha: 1 }),
       sheet: (x, y, z, s) =>
@@ -183,7 +168,43 @@ import { skipper } from './calm.js';
           fill: hot ? acc : card,
         }),
     };
-    make(ctx, t, o);
+  };
+  /* objects turn and move, so the scene is tried over many moments and every way the pointer can lean it, and drawn smaller if
+     any vertex would reach past the edge of the canvas (it would be cut flat there) */
+  let fit = 1;
+  const measure = () => {
+    const pl = { bg: '#000000', text: '#ffffff', accent: '#ffffff' },
+      pts = collectPoints(() => {
+        for (let t = 0; t < 40; t += 0.37)
+          for (const [mx, my] of [
+            [0, 0],
+            [1, 1],
+            [1, -1],
+            [-1, 1],
+            [-1, -1],
+          ])
+            make(null, t, kit(t, -my * 0.4, mx * 0.6 + Math.sin(t * 0.3) * 0.15, pl, H / 40));
+      });
+    fit = fitScale(pts, W / 2, H / 2, W, H, 6);
+  };
+  size();
+  const calm = skipper();
+  const frame = (now) => {
+    requestAnimationFrame(frame);
+    if (!on || document.hidden || calm(now)) return;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (!palette && !ON_BAND) readPalette();
+    const t = now / 1000,
+      // the Resume page puts its room over a violet band that is the same in both themes, so the room takes the band's colours
+      // (cream and yellow on violet), not the page's ink, which would vanish on it
+      pl = ON_BAND ? { bg: '#2a1466', text: '#f9f2d8', accent: '#fbcb2f' } : palette;
+    aim.x += (want.x - aim.x) * (1 - Math.pow(0.03, dt));
+    aim.y += (want.y - aim.y) * (1 - Math.pow(0.03, dt));
+    ctx.clearRect(0, 0, W, H);
+    const ay = aim.x * 0.6 + Math.sin(t * 0.3) * 0.15,
+      ax = -aim.y * 0.4;
+    make(ctx, t, kit(t, ax, ay, pl, (H / 40) * fit));
   };
   requestAnimationFrame(frame);
 })();

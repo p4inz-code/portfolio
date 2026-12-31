@@ -12,6 +12,7 @@ import { stride } from './calm.js';
   const LINKS = [
     ['email', 'Email', 'mailto:' + EMAIL],
     ['code', 'GitHub', CONTACT.github],
+    ['art', 'ArtStation', CONTACT.artstation],
     ['in', 'LinkedIn', CONTACT.linkedin],
     ['voice', 'Nexus beta on Discord', CONTACT.discordInvite],
     ['photo', 'Instagram', CONTACT.instagram],
@@ -65,6 +66,7 @@ import { stride } from './calm.js';
   };
   /* the apps the rail links to wear their own marks (Simple Icons, CC0); actions use the line icons */
   const BRANDS = {
+    art: 'M0 17.723l2.027 3.505h.001a2.424 2.424 0 0 0 2.164 1.333h13.457l-2.792-4.838H0zm24 .025c0-.484-.143-.935-.388-1.314L15.728 2.728a2.424 2.424 0 0 0-2.142-1.289H9.419L21.598 22.54l1.92-3.325c.378-.637.482-.919.482-1.467zm-11.129-3.462L7.428 4.858l-5.444 9.428h10.887z',
     code: 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12',
     in: 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z',
     voice:
@@ -359,8 +361,8 @@ import { stride } from './calm.js';
         (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u.replace(/^https?:\/\//, '')}</a>`,
       )
       .replace(
-        /(^|[\s(])\/(contact|resume|services|support|status|privacy|terms|work|about|3d)\b\/?/g,
-        (m, a, p) => `${a}<a href="/${p}/">/${p}</a>`,
+        /(^|[\s(])\/(contact|resume|services|support|status|privacy|terms|work|about|3d)\b(\/[a-z0-9-]+)?\/?/g,
+        (m, a, p, sub = '') => `${a}<a href="/${p}${sub}/">/${p}${sub}</a>`,
       );
   const shape = (answer) => {
     let out = '',
@@ -563,6 +565,7 @@ import { stride } from './calm.js';
         page('Home', '/', 'main'),
         page('Work', '/work/', 'projects library'),
         page('3D and VFX', '/3d/', 'render'),
+        page('Studio Suite', '/3d/studio-suite/', '3d blender room gaming server'),
         page('About', '/about/', 'who'),
         page('Resume', '/resume/', 'cv hire'),
         page('Contact', '/contact/', 'message'),
@@ -745,7 +748,7 @@ import { stride } from './calm.js';
     `class="ri" ${attrs} aria-label="${name}" data-hint="${name}">${icon(ic)}<span class="w" aria-hidden="true">${word}</span>`;
   const opener = (id, name, ic, word) =>
     `<button type="button" ${item(`data-open="${id}" data-name="${name}" aria-expanded="false"`, ic, word, name)}</button>`;
-  const WORDS = { email: 'mail', code: 'github', in: 'linkedin', voice: 'discord', photo: 'insta' };
+  const WORDS = { email: 'mail', code: 'github', art: 'artstation', in: 'linkedin', voice: 'discord', photo: 'insta' };
   const rail = h(`<aside class="pdock" aria-label="Tools and links">
     <svg class="thread" aria-hidden="true"><path/></svg>
     ${opener('chat', 'Ask about the work', 'chat', 'ask')}${opener('search', 'Search, Ctrl K', 'search', 'search')}${opener('contact', 'Contact', 'contact', 'contact')}<span class="gap" aria-hidden="true"></span>

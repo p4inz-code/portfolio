@@ -16,7 +16,7 @@ export const SITE = {
   // Named since Sept 2026.
   studio: 'P4inz Interactive Labs',
   studioFounded: '2026',
-  currentVersion: 'v6.9.0',
+  currentVersion: 'v6.10.0',
   domain: 'atharvapatil.tech',
   // Sitewide meta-keywords fallback, covers name/handle variants people
   // actually type (including the retired "painz" spelling and the
@@ -32,6 +32,9 @@ export const CONTACT = {
   email: 'atharva.patil.cg@gmail.com',
   github: 'https://github.com/p4inz-code',
   githubHandle: 'github.com/p4inz-code',
+  // the 3D work: renders, lighting and animation (the owner's official account, confirmed 2026-12-30)
+  artstation: 'https://www.artstation.com/atharva_patil_cg',
+  artstationHandle: 'artstation.com/atharva_patil_cg',
   linkedin: 'https://www.linkedin.com/in/p4inz',
   linkedinHandle: 'linkedin.com/in/p4inz',
   instagram: 'https://instagram.com/p4inzinteractivelabs',

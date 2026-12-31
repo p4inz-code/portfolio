@@ -1,0 +1,94 @@
+---
+/**
+ * One page for each 3D piece in src/data/works-3d.ts: the owner's own text and facts, every picture with its caption, the real
+ * products used for size and shape (as text, never their logos), and the piece on ArtStation.
+ */
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { WORKS_3D, picSrc, picSet } from '../../data/works-3d';
+import { CONTACT } from '../../data/site';
+
+export function getStaticPaths() {
+  return WORKS_3D.map((w) => ({ params: { slug: w.slug }, props: { slug: w.slug } }));
+}
+const { slug } = Astro.props;
+const w = WORKS_3D.find((x) => x.slug === slug)!;
+/* the pictures in their parts; a piece with no parts gets one, and a picture left out of every part still shows, under More */
+const rest = w.pictures.filter((p) => p.base !== w.poster.base);
+const byBase = new Map(rest.map((p) => [p.base, p]));
+const parts = (w.groups ?? [{ title: 'The pictures', bases: rest.map((p) => p.base) }]).map((g) => ({
+  title: g.title,
+  pics: g.bases.map((b) => byBase.get(b)).filter((p) => p !== undefined),
+}));
+const placed = new Set(parts.flatMap((g) => g.pics.map((p) => p.base)));
+const loose = rest.filter((p) => !placed.has(p.base));
+if (loose.length) parts.push({ title: 'More', pics: loose });
+const full = (p: (typeof rest)[number]) => picSrc(w.slug, p, p.sizes[p.sizes.length - 1]);
+const url = `https://atharvapatil.tech/3d/${w.slug}/`;
+const json = {
+  '@type': 'VisualArtwork',
+  '@id': `${url}#work`,
+  name: w.title,
+  description: w.line,
+  url,
+  artMedium: 'Digital 3D, Blender viewport captures',
+  dateCreated: w.year,
+  creator: { '@id': 'https://atharvapatil.tech/#person' },
+  image: w.pictures.map((p) => `https://atharvapatil.tech${picSrc(w.slug, p)}`),
+  ...(w.artstation ? { sameAs: [w.artstation] } : {}),
+};
+const crumbs = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://atharvapatil.tech/' },
+    { '@type': 'ListItem', position: 2, name: '3D and VFX', item: 'https://atharvapatil.tech/3d/' },
+    { '@type': 'ListItem', position: 3, name: w.title, item: url },
+  ],
+};
+---
+<SiteLayout page="3d" title={`${w.title}: ${w.line.replace(/\.$/, '')} | Atharva Patil`.length <= 62 ? `${w.title}: ${w.line.replace(/\.$/, '')} | Atharva Patil` : `${w.title}, 3D work by Atharva Patil`} description={`${w.line} ${w.facts[0]}`.slice(0, 160)} ogImage={w.share} extraJsonLd={[json, crumbs]}>
+  <div class="doc-head">
+    <h1>{w.title}</h1>
+    <p>{w.line}</p>
+    <p>
+      {w.artstation && <a class="act solid" href={w.artstation} target="_blank" rel="noopener noreferrer">See it on ArtStation</a>}
+      <a class="act" href="/3d/">All the 3D work</a>
+    </p>
+  </div>
+  <div class="pad w3-page">
+    <figure class="w3-hero">
+      <img src={picSrc(w.slug, w.poster)} srcset={picSet(w.slug, w.poster)} sizes="100vw" alt={w.poster.alt} width={w.poster.width} height={w.poster.height} decoding="async" />
+      <figcaption>{w.poster.caption}</figcaption>
+    </figure>
+    <div class="w3-about">
+      <div>{w.text.map((t) => <p>{t}</p>)}</div>
+      <ul>{w.facts.map((f) => <li>{f}</li>)}</ul>
+    </div>
+    {parts.map((g, gi) => (
+      <section class="w3-group" aria-labelledby={`g${gi}`}>
+        <h2 id={`g${gi}`}>{g.title}<small>{g.pics.length === 1 ? '1 picture' : `${g.pics.length} pictures`}</small></h2>
+        <ul class:list={['w3-grid', { odd: g.pics.length > 1 && g.pics.length % 2 === 0 }]}>
+          {g.pics.map((p, i) => (
+            <li class="w3-shot" id={p.base}>
+              <figure>
+                <a href={full(p)} aria-label={`${p.caption}: open the full size picture`}>
+                  <img src={picSrc(w.slug, p, p.sizes[0])} srcset={picSet(w.slug, p)} sizes={i === 0 ? '(max-width: 900px) 100vw, 80vw' : '(max-width: 600px) 100vw, (max-width: 900px) 50vw, 40vw'} alt={p.alt} width={p.width} height={p.height} loading="lazy" decoding="async" />
+                </a>
+                <figcaption>{p.caption}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    {w.references && w.references.length > 0 && (
+      <section class="w3-refs">
+        <h2>Real products used for size and shape</h2>
+        <p>These brands are references, not partners.</p>
+        <ul>{w.references.map((r) => <li><a class="link" href={r.href} target="_blank" rel="noopener noreferrer">{r.name}</a></li>)}</ul>
+      </section>
+    )}
+    <p class="w3-end">
+      Want a shot like this? <a class="link" href="/contact/">Get in touch</a>, or write to <a class="link" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.
+    </p>
+  </div>
+</SiteLayout>

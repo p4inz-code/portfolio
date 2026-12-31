@@ -3,7 +3,7 @@
 **Software engineer. Founder, P4inz Interactive Labs.**
 *I find gaps in software and turn them into products.*
 
-[atharva.patil.cg@gmail.com](mailto:atharva.patil.cg@gmail.com) · [atharvapatil.tech](https://atharvapatil.tech/) · [github.com/p4inz-code](https://github.com/p4inz-code) · [linkedin.com/in/p4inz](https://www.linkedin.com/in/p4inz) · [@p4inzinteractivelabs](https://instagram.com/p4inzinteractivelabs) · Discord `p4inz`
+[atharva.patil.cg@gmail.com](mailto:atharva.patil.cg@gmail.com) · [atharvapatil.tech](https://atharvapatil.tech/) · [github.com/p4inz-code](https://github.com/p4inz-code) · [artstation.com/atharva_patil_cg](https://www.artstation.com/atharva_patil_cg) · [linkedin.com/in/p4inz](https://www.linkedin.com/in/p4inz) · [@p4inzinteractivelabs](https://instagram.com/p4inzinteractivelabs) · Discord `p4inz`
 
 ---
 

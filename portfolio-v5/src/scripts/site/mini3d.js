@@ -183,6 +183,32 @@ const ico = (r) => {
 };
 let FL = 1200;
 export const setFocal = (v) => (FL = v);
+/* where a scene lands, without drawing it: inside collectPoints every draw3 call only adds its vertices to the list. The rooms
+   of objects use it to find the size at which no object reaches past the edge of its canvas, where it would be cut flat. */
+let SINK = null;
+export const collectPoints = (fn) => {
+  const pts = [];
+  SINK = pts;
+  try {
+    fn();
+  } finally {
+    SINK = null;
+  }
+  return pts;
+};
+/* the largest scale (at most 1), about the point (ox, oy), that keeps every point at least pad inside a W by H box */
+export const fitScale = (pts, ox, oy, W, H, pad) => {
+  let k = 1;
+  for (const p of pts) {
+    const dx = p.x - ox,
+      dy = p.y - oy;
+    if (dx > 0.01) k = Math.min(k, (W - pad - ox) / dx);
+    else if (dx < -0.01) k = Math.min(k, (pad - ox) / dx);
+    if (dy > 0.01) k = Math.min(k, (H - pad - oy) / dy);
+    else if (dy < -0.01) k = Math.min(k, (pad - oy) / dy);
+  }
+  return Math.max(0.25, k);
+};
 export const DUMMY = document.createElement('canvas').getContext('2d'); // for working out where a vertex lands without drawing it
 export const MESH = {
   slab: box(1, 0.62, 0.06),
@@ -222,6 +248,10 @@ export function draw3(c, m, o) {
       k = fl / (fl + zz);
     return { x: o.x + x * k, y: o.y + y * k, z, k };
   });
+  if (SINK) {
+    for (const p of P) SINK.push(p);
+    return P;
+  }
   const al = o.alpha === undefined ? 1 : o.alpha;
   if (al <= 0) return;
   if (o.fill) {

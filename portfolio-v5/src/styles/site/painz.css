@@ -501,3 +501,10 @@ html[data-motion='off'] .pz-crack path {
     position: static;
   }
 }
+
+/* touch: the palette buttons reach 44 px so a finger can hit them */
+@media (pointer: coarse) {
+  .pz-bar button {
+    min-height: 44px;
+  }
+}
