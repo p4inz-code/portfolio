@@ -22,11 +22,13 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: 'v6.11.0',
     kind: 'released',
-    summary: 'Real models for the small turning objects on the pages and in the Work rooms, and a second 3D project, Website objects, with all thirteen.',
+    summary: 'Real models for the small objects on the pages and in the Work rooms, a second 3D project, Website objects, with all thirteen, and quicker changes of page.',
     body: [
-      'The small objects that turn at the top of the pages are now real models, each from what its page is about: a sketchbook and pencil on About, a studio light and camera on 3D, three tools on Services, a server rack whose lights take turns on Status, an envelope and paper plane on Contact, a cup on Support, sheets and a clip on the Resume, and the broken disc, coming apart and back together, on the 404 page.',
+      'The small objects at the top of the pages are now real models, each from what its page is about: a sketchbook and pencil on About, a studio light and camera on 3D, three tools on Services, a server rack whose lights take turns on Status, an envelope and paper plane on Contact, a cup on Support, and sheets and a clip on the Resume.',
       'The project rooms on the Work page have them too, split across the two sides of the room: Kanvaz cards and toolbar, BeamDrop packets leaving a laptop and arriving at a phone, MINK sheets pressing into one block, the Project Ascent tower and its climber, and the Painz Browser sphere and shield.',
-      'Each model is seen three quarters on and a little from above at rest, the way its renders show it, and leans a little with the pointer. A page loads only its own model, at 2 to 7 KB.',
+      'Each model is seen three quarters on and a little from above, the way its renders show it. It holds still and leans toward the pointer only while the pointer is over it. A page loads only its own model, at 2 to 7 KB.',
+      'The game on the page not found screen is quicker and smoother: the disc you play stays sharp and round while it spins and ducks, the game runs at the same speed on any screen, and letting go of jump early makes a short hop.',
+      'Going from one page to another is quicker and no longer stops for a second: the cover shuts and opens in about half a second, and a page starts loading as soon as the pointer rests on its link.',
       'Website objects is on the 3D page: the thirteen models as renders, each with a turntable that plays only when you press its button. Art direction by Atharva Patil; models and textures built by Claude, an AI assistant, with Python scripts in Blender. No image generator and no downloaded models were used.',
     ],
   },

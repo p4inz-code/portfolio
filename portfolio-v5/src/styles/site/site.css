@@ -2665,23 +2665,23 @@ h2.mg-rule.mg-in::before {
   transform-origin: top;
   will-change: transform;
   /* closing: it gathers speed and slows into the shut position, the slats following one another down the screen */
-  transition: transform 560ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i) * 42ms);
+  transition: transform 260ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i) * 18ms);
 }
 .mg-shutter[data-state='covered'] i {
   transform: scaleY(1);
 }
-/* opening: a slow start, a long ease to rest, and the last slat leads */
+/* opening: quick, easing to rest, and the last slat leads */
 /* the lighter shutter for devices that cannot hold 60 frames a second: fewer, shorter moves, still held at 30 */
 .mg-shutter[data-lite='true'] i {
-  transition-duration: 380ms;
+  transition-duration: 200ms;
 }
 .mg-shutter[data-lite='true'][data-state='open'] i {
-  transition-duration: 520ms;
+  transition-duration: 300ms;
 }
 .mg-shutter[data-state='open'] i {
   transform-origin: bottom;
   transform: scaleY(0);
-  transition: transform 780ms cubic-bezier(0.16, 1, 0.3, 1) calc((var(--n) - var(--i)) * 38ms);
+  transition: transform 380ms cubic-bezier(0.16, 1, 0.3, 1) calc((var(--n) - var(--i)) * 16ms);
 }
 @media (prefers-reduced-motion: reduce) {
   .mg-w > span,

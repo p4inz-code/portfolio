@@ -54,7 +54,7 @@ export const WORKS_3D: Work3D[] = [
     year: '2026',
     line: 'Thirteen small objects for the pages of this site, each one made from what its page is about.',
     text: [
-      'Every page of this site has a small object that turns at the top: a letter on Contact, a server rack on Status, a laptop and a phone in the BeamDrop room on the Work page. These are the thirteen models behind them.',
+      "Every page of this site has a small 3D object at the top: a letter on Contact, a server rack on Status, a laptop and a phone in the BeamDrop room on the Work page. These are the twelve models behind them, and a thirteenth, the studio's mark: the broken disc.",
       'Each one comes in two versions. A very simple cage of flat parts is what the site draws live, in its own colours. The textured model is what these pictures and turntables show.',
       'Art direction by Atharva Patil. Models and textures built by Claude, an AI assistant, with Python scripts in Blender. No image generator and no downloaded models were used.',
     ],
@@ -184,8 +184,8 @@ export const WORKS_3D: Work3D[] = [
       },
       {
         base: 'website-objects-disc',
-        caption: "The broken disc, the studio's mark, in 11 pieces that come apart. It is on the 404 page.",
-        alt: "The broken disc, the studio's mark, in 11 pieces that come apart. It is on the 404 page, rendered on a lilac background.",
+        caption: "The broken disc, the studio's mark, in 11 pieces that come apart.",
+        alt: "The broken disc, the studio's mark, in 11 pieces that come apart, rendered on a lilac background.",
         width: 1920,
         height: 1440,
         sizes: [640, 1280, 1920],
@@ -197,8 +197,9 @@ export const WORKS_3D: Work3D[] = [
       { title: 'In the Work page rooms', bases: ['kanvaz', 'beamdrop', 'mink', 'ascent', 'browser'] },
       {
         title: 'On the other pages',
-        bases: ['status', 'letter', 'cup', 'sketchbook', 'studio', 'tools', 'resume', 'disc'],
+        bases: ['status', 'letter', 'cup', 'sketchbook', 'studio', 'tools', 'resume'],
       },
+      { title: "The studio's mark", bases: ['disc'] },
     ].map((x) => ({ ...x, bases: x.bases.map((b) => `website-objects-${b}`) })),
   },
   {

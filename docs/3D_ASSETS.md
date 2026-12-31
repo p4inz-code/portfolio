@@ -127,7 +127,7 @@ objects in code, which are light and always sharp.
 
 ## The models on the pages (since 2026-12-31)
 
-The small turning objects at the top of the pages and in the Work rooms come from the thirteen website models (the brief is in
+The small objects at the top of the pages and in the Work rooms come from the thirteen website models (the brief is in
 the redesign branch, `docs/3d-model-brief/`). Each object has a live cage: a few closed, convex parts, each named with its
 colour (`body_violet`, `lid_cream`).
 

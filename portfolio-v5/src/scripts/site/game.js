@@ -14,19 +14,44 @@
   const W = 640,
     H = 220,
     GROUND = 168,
-    GRAV = 0.62,
-    JUMP = -11.2,
-    STAND = 26,
-    DUCK = 15;
-  const START = 3.6,
-    MAX = 14,
-    ACCEL = 0.0034;
+    GRAV = 0.8,
+    JUMP = -12.6, // the same height as before, but a quicker, snappier jump
+    STAND = 30,
+    DUCK = 17;
+  const START = 5,
+    MAX = 15,
+    ACCEL = 0.0048;
   const dpr = Math.min(devicePixelRatio || 1, 2);
   cv.width = W * dpr;
   cv.height = H * dpr;
   g.scale(dpr, dpr);
+  /* the runner: the studio's disc, drawn once at its final size with high quality smoothing, so it stays crisp while it
+     spins instead of shimmering from a 406 pixel picture squeezed down every frame */
   const disc = new Image();
   disc.src = '/assets/home/disc-cut.webp';
+  let sprite = null;
+  const bake = () => {
+    if (!disc.naturalWidth) return;
+    const px = Math.round(STAND * dpr * 2),
+      c = document.createElement('canvas');
+    c.width = c.height = px;
+    const x = c.getContext('2d');
+    x.imageSmoothingQuality = 'high';
+    // step down in halves for a clean small picture
+    let src = disc,
+      w = disc.naturalWidth;
+    while (w / 2 > px) {
+      const h = document.createElement('canvas');
+      h.width = h.height = Math.round(w / 2);
+      const hx = h.getContext('2d');
+      hx.imageSmoothingQuality = 'high';
+      hx.drawImage(src, 0, 0, h.width, h.height);
+      src = h;
+      w = h.width;
+    }
+    x.drawImage(src, 0, 0, px, px);
+    sprite = c;
+  };
   let col = {};
   const colours = () => {
     const cs = getComputedStyle(document.documentElement);
@@ -101,12 +126,14 @@
       burst(p.x + 8, p.y, col.accent2, 5);
     }
   }
-  function step() {
-    t++;
-    dist += speed;
-    if (speed < MAX) speed += ACCEL;
-    p.vy += GRAV;
-    p.y += p.vy;
+  /* one step of k frames of 1/60 s: the game moves by the real time that passed, so it runs as smoothly at 120 or 144 frames
+     a second as at 60 */
+  function step(k) {
+    t += k;
+    dist += speed * k;
+    if (speed < MAX) speed += ACCEL * k;
+    p.vy += GRAV * k;
+    p.y += p.vy * k;
     if (p.y >= GROUND) {
       p.y = GROUND;
       p.vy = 0;
@@ -124,16 +151,16 @@
       else obstacles.push({ coin: true, x: W + 10, w: 18, h: 18, y: GROUND - STAND - 17 + Math.random() * 5 });
       next = t + 46 - Math.min(speed * 2.6, 30) + (2 + Math.random() * 4) * 6.5;
     }
-    for (const o of obstacles) o.x -= speed;
+    for (const o of obstacles) o.x -= speed * k;
     for (const s of stars) {
-      s.x -= s.v * speed * 0.5;
+      s.x -= s.v * speed * 0.5 * k;
       if (s.x < 0) s.x += W;
     }
     for (const b of bits) {
-      b.x += b.vx;
-      b.y += b.vy;
-      b.vy += 0.15;
-      b.life--;
+      b.x += b.vx * k;
+      b.y += b.vy * k;
+      b.vy += 0.15 * k;
+      b.life -= k;
     }
     bits = bits.filter((b) => b.life > 0);
     for (const o of obstacles) {
@@ -169,12 +196,21 @@
     g.globalAlpha = 1;
     g.fillStyle = col.muted;
     for (let x = -((dist || 0) % 12); x < W; x += 12) g.fillRect(x, GROUND + 2, 8, 2);
-    if (disc.complete && disc.naturalWidth) {
+    if (sprite) {
+      // a soft shadow on the ground that shrinks as the disc rises
+      const lift = Math.min(1, (GROUND - p.y) / 100);
+      g.fillStyle = col.text;
+      g.globalAlpha = 0.18 * (1 - lift * 0.7);
+      g.beginPath();
+      g.ellipse(p.x + STAND / 2, GROUND + 1, (STAND / 2) * (1 - lift * 0.4), 3, 0, 0, Math.PI * 2);
+      g.fill();
+      g.globalAlpha = 1;
+      // ducking makes the disc smaller and keeps it round, rolling on the ground, never squashed flat
+      const size = p.h;
       g.save();
-      g.translate(p.x + STAND / 2, p.y - p.h / 2);
-      g.scale(1, p.h / STAND);
-      g.rotate((dist || 0) / 22);
-      g.drawImage(disc, -STAND / 2, -STAND / 2, STAND, STAND);
+      g.translate(p.x + STAND / 2, p.y - size / 2);
+      g.rotate((dist || 0) / (size * 0.5));
+      g.drawImage(sprite, -size / 2, -size / 2, size, size);
       g.restore();
     }
     for (const o of obstacles || []) {
@@ -213,16 +249,16 @@
   }
   function loop(now) {
     raf = 0;
-    let n = Math.min(3, Math.round((now - last) / 16.67));
-    last = n ? now : last; // same speed on any screen
-    while (n-- > 0 && running) step();
+    const k = Math.min(3, (now - last) / 16.67); // frames of 1/60 s since the last one, at most three after a pause
+    last = now;
+    if (running && k > 0) step(k);
     draw();
     if (running || bits.length) {
       if (!running)
         for (const b of bits) {
-          b.x += b.vx;
-          b.y += b.vy;
-          b.life--;
+          b.x += b.vx * k;
+          b.y += b.vy * k;
+          b.life -= k;
         }
       bits = bits.filter((b) => b.life > 0);
       raf = requestAnimationFrame(loop);
@@ -277,13 +313,23 @@
       setDuck(true);
     }
   });
+  // letting go of jump early cuts the jump short, so small blocks need only a tap
+  const cut = () => {
+    if (p.air && p.vy < -5) p.vy = -5;
+  };
   addEventListener('keyup', (e) => {
     if (e.code === 'ArrowDown') setDuck(false);
+    if (e.code === 'Space' || e.code === 'ArrowUp') cut();
   });
+  cv.addEventListener('pointerup', cut);
   new MutationObserver(colours).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['style', 'data-theme'],
   });
-  disc.onload = () => draw();
+  disc.onload = () => {
+    bake();
+    draw();
+  };
+  if (disc.complete) bake();
   colours();
 })();

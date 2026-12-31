@@ -113,12 +113,22 @@ function run(cv, scene, groups) {
   let W = 0,
     H = 0,
     last = performance.now();
-  const aim = { x: 0, y: 0 },
-    want = { x: 0, y: 0 };
+  /* each side's group leans toward the pointer only while the pointer is near it (within 180 by 150 pixels of its anchor);
+     anywhere else, and when the pointer leaves the page, it goes back to rest */
+  const aim = { [-1]: { x: 0, y: 0 }, 1: { x: 0, y: 0 } },
+    want = { [-1]: { x: 0, y: 0 }, 1: { x: 0, y: 0 } };
   const move = (e) => {
-    want.x = (e.clientX / innerWidth) * 2 - 1;
-    want.y = -((e.clientY / innerHeight) * 2 - 1);
+    const r = cv.getBoundingClientRect();
+    for (const side of [-1, 1]) {
+      const dx = (e.clientX - r.left - W * (side < 0 ? 0.075 : 0.925)) / 180,
+        dy = (e.clientY - r.top - H * 0.68) / 150,
+        over = Math.abs(dx) <= 1 && Math.abs(dy) <= 1;
+      want[side].x = over ? dx : 0;
+      want[side].y = over ? -dy : 0;
+    }
   };
+  const rest = () => [-1, 1].forEach((side) => (want[side].x = want[side].y = 0));
+  root.addEventListener('pointerleave', rest);
   addEventListener('pointermove', move, { passive: true });
   const size = () => {
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -133,7 +143,7 @@ function run(cv, scene, groups) {
   let fitL = 1,
     fitR = 1;
   const k = (side) => (side < 0 ? fitL : fitR);
-  const kit = (t, ax, ay, pl, u) => {
+  const kit = (t, ax, ay, pl, u, lean = () => ({ x: 0, y: 0 })) => {
     const at = (side) => ({ x: W * (side < 0 ? 0.075 : 0.925), y: H * 0.68 });
     return {
       /* a group of parts on one side, size in scene steps, its own tilt, and a move for its parts as drawModel takes it */
@@ -146,8 +156,8 @@ function run(cv, scene, groups) {
             y: at(side).y,
             z: 0,
             s: s * u * k(side),
-            rx: ax + tilt,
-            ry: ay - 0.3, // both sides a little turned, so the fronts (screens, lights, the shield) face the room
+            rx: ax + tilt - lean(side).y * 0.35,
+            ry: ay + lean(side).x * 0.5 - 0.3, // a little turned, so the fronts (screens, lights, the shield) face the room
             line: '#0e0624',
             lw: 1,
           },
@@ -175,7 +185,7 @@ function run(cv, scene, groups) {
             [-1, 1],
             [-1, -1],
           ])
-            make(only(kit(t, -my * 0.35, mx * 0.5 + Math.sin(t * 0.3) * 0.12, pl, u), s), t);
+            make(only(kit(t, -my * 0.35, mx * 0.5, pl, u), s), t);
       });
       const a = { x: W * (s < 0 ? 0.075 : 0.925), y: H * 0.68 },
         f = fitScale(pts, a.x, a.y, W, H, 6);
@@ -186,6 +196,7 @@ function run(cv, scene, groups) {
   const frame = (now) => {
     if (!cv.isConnected) {
       removeEventListener('pointermove', move);
+      root.removeEventListener('pointerleave', rest);
       return;
     }
     requestAnimationFrame(frame);
@@ -195,11 +206,16 @@ function run(cv, scene, groups) {
     last = now;
     const t = root.dataset.motion === 'off' ? 4 : now / 1000,
       pl = null; // the rooms are dark in both themes, so the models take the dark colours
-    aim.x += (want.x - aim.x) * (1 - Math.pow(0.03, dt));
-    aim.y += (want.y - aim.y) * (1 - Math.pow(0.03, dt));
+    for (const side of [-1, 1]) {
+      aim[side].x += (want[side].x - aim[side].x) * (1 - Math.pow(0.03, dt));
+      aim[side].y += (want[side].y - aim[side].y) * (1 - Math.pow(0.03, dt));
+    }
     ctx.clearRect(0, 0, W, H);
     setFocal(Math.min(W, H) * 1.9);
-    make(kit(t, -aim.y * 0.35, aim.x * 0.5 + Math.sin(t * 0.3) * 0.12, pl, Math.min(H / 110, W / 170)), t);
+    make(
+      kit(t, 0, 0, pl, Math.min(H / 110, W / 170), (side) => aim[side]),
+      t,
+    );
   };
   requestAnimationFrame(frame);
 }

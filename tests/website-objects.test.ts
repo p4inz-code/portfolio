@@ -28,7 +28,7 @@ test("every room loads a cage that exists", () => {
     for (const n of names) assert.ok(have.has(n), `${f} loads cages/${n}, which is missing`);
   }
   const room = read("src/scripts/site/room.js");
-  for (const page of ["'3d'", "about", "services", "status", "contact", "support", "resume", "404"])
+  for (const page of ["'3d'", "about", "services", "status", "contact", "support", "resume"])
     assert.match(room, new RegExp(`\\n    ${page}: \\{`), `the ${page} page has a model`);
 });
 
@@ -53,7 +53,46 @@ test("every page scene sets its own resting angle", () => {
   const room = read("src/scripts/site/room.js");
   const scenes = room.slice(room.indexOf("const SCENES"), room.indexOf("const ON_BAND"));
   const count = (re: RegExp) => (scenes.match(re) || []).length;
-  assert.equal(count(/cage: \(\) => import/g), 8, "eight page scenes");
-  assert.equal(count(/tilt: -?[0-9.]+/g), 8, "each has a tilt");
-  assert.equal(count(/yaw: -?[0-9.]+/g), 8, "each has a yaw");
+  assert.equal(count(/cage: \(\) => import/g), 7, "seven page scenes");
+  assert.equal(count(/tilt: -?[0-9.]+/g), 7, "each has a tilt");
+  assert.equal(count(/yaw: -?[0-9.]+/g), 7, "each has a yaw");
+});
+
+// 2026-12-31, the owner: the models moved while the pointer was elsewhere on the page and when nothing happened. They now
+// hold still and lean only while the pointer is over them.
+test("the models hold still and lean only while the pointer is over them", () => {
+  for (const f of ["src/scripts/site/room.js", "src/scripts/site/feature-objects.js"]) {
+    const src = read(f);
+    assert.match(src, /over \?/, `${f} leans only when the pointer is over the model`);
+    assert.match(src, /pointerleave/, `${f} goes back to rest when the pointer leaves the page`);
+    assert.doesNotMatch(src, /innerWidth\) \* 2 - 1/, `${f} does not follow the pointer across the whole window`);
+    assert.doesNotMatch(src, /Math\.sin\(t \* 0\.3\) \* (scene\.turn|0\.12)/, `${f} has no idle sway`);
+  }
+});
+
+// 2026-12-31, the owner: going from one page to another was slow and stopped for a second. The cover waited for the whole new
+// page to load before opening. The change of page now takes about half a second.
+test("a change of page is short", () => {
+  const css = read("src/styles/site/site.css");
+  const block = css.slice(css.indexOf(".mg-shutter i {"), css.indexOf("@media (prefers-reduced-motion: reduce)", css.indexOf(".mg-shutter i {")));
+  for (const m of block.matchAll(/transition: transform (\d+)ms/g)) assert.ok(+m[1] <= 400, `a shutter move of ${m[1]} ms`);
+  const mg = read("src/scripts/site/mg.js");
+  const cap = mg.match(/const cap = setTimeout\(go, (\d+)\)/);
+  assert.ok(cap && +cap[1] <= 400, "the cover waits at most 0.4 s for the new page");
+  assert.doesNotMatch(mg, /addEventListener\('load'/, "the cover does not wait for the whole page to load");
+  assert.match(mg, /rel: 'prefetch'/, "a page is fetched when the pointer rests on its link");
+});
+
+// 2026-12-31, the owner: the simple disc model beside the 404 looked gross next to the real disc in the 404 itself.
+test("the 404 page has no room model; its own disc is the only one", () => {
+  assert.doesNotMatch(read("src/scripts/site/room.js"), /cages\/disc\.js/);
+});
+
+// 2026-12-31, the owner: the disc you play in the 404 game looked rough and the game felt slow. It was a 406 pixel picture
+// squeezed down every frame and squashed flat to duck, and the game counted whole 60 Hz frames.
+test("the 404 game draws a crisp round disc and moves by real time", () => {
+  const game = read("src/scripts/site/game.js");
+  assert.match(game, /const bake = /, "the disc is drawn once at its final size");
+  assert.doesNotMatch(game, /g\.scale\(1, p\.h \/ STAND\)/, "ducking never squashes the disc");
+  assert.match(game, /function step\(k\)/, "a step moves by the time that passed");
 });

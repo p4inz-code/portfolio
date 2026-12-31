@@ -1,6 +1,7 @@
 /* A small room of objects at the top right of a page, made of what that page is about (standard S3). Each page has one model
-   from the 3D model brief (cages/), drawn in flat solids by the same tiny 3D as the main page. They turn toward the pointer and rest when the page is not in view. Pages with no
-   features to show yet get no room. Phones and small windows get none, to stay light. */
+   from the 3D model brief (cages/), drawn in flat solids by the same tiny 3D as the main page. They lean toward the pointer
+   only while it is over them, and rest when the page is not in view. Pages with no features to show yet get no room. Phones
+   and small windows get none, to stay light. */
 import { setFocal, drawModel, PART_COLOURS, collectPoints, fitScale } from './mini3d.js';
 import { skipper } from './calm.js';
 
@@ -10,16 +11,16 @@ import { skipper } from './calm.js';
     main = document.querySelector('main');
   /* each page's model (from the 3D model brief, cages in cages/) and how it moves. At rest a model is seen three quarters on
      and a little from above (tilt and yaw, in radians), the way its renders show it, because straight on a flat part is only
-     a line. It sways a little around that and leans with the pointer; parts that mean something move on their own. */
+     a line. It holds still there and leans toward the pointer only while the pointer is over it; parts that mean something (the
+     rack's lights, the paper plane, the disc's pieces) move on their own. */
   const SCENES = {
-    '3d': { cage: () => import('./cages/studio.js'), tilt: 0.3, yaw: 0.5, turn: 0.22 },
-    about: { cage: () => import('./cages/sketchbook.js'), tilt: 1.0, yaw: 0.35, turn: 0.22 },
-    services: { cage: () => import('./cages/tools.js'), tilt: 0.25, yaw: -0.4, turn: 0.22 },
+    '3d': { cage: () => import('./cages/studio.js'), tilt: 0.3, yaw: 0.5 },
+    about: { cage: () => import('./cages/sketchbook.js'), tilt: 1.0, yaw: 0.35 },
+    services: { cage: () => import('./cages/tools.js'), tilt: 0.25, yaw: -0.4 },
     status: {
       cage: () => import('./cages/status.js'),
       tilt: 0.2,
       yaw: -0.45,
-      turn: 0.22,
       // a heartbeat: the five light strips take turns, top to bottom
       move: (n, t) => {
         if (!n.startsWith('light')) return null;
@@ -32,7 +33,6 @@ import { skipper } from './calm.js';
       cage: () => import('./cages/letter.js'),
       tilt: -0.6,
       yaw: 0.3,
-      turn: 0.22,
       // the paper plane drifts in towards the envelope and back
       move: (n, t) => {
         if (!/^(wing|keel)/.test(n)) return null;
@@ -41,27 +41,12 @@ import { skipper } from './calm.js';
       },
     },
     // the Support page's bill covers most of the room, so the cup stands small on its top edge
-    support: { cage: () => import('./cages/cup.js'), tilt: 0.55, yaw: 0.3, turn: 0.22, at: [0.6, 0.2], size: 0.5 },
+    support: { cage: () => import('./cages/cup.js'), tilt: 0.55, yaw: 0.3, at: [0.6, 0.2], size: 0.5 },
     resume: {
       cage: () => import('./cages/resume.js'),
       tilt: 0.15,
       yaw: 0.3,
-      turn: 0.22,
       move: (n, t) => (n.startsWith('sheet') ? { x: Math.sin(t * 0.5 + +n.slice(5)) * 0.025 } : null),
-    },
-    404: {
-      cage: () => import('./cages/disc.js'),
-      tilt: 0.3,
-      yaw: 0.35,
-      turn: 0.22,
-      // the broken disc: the pieces drift apart from the middle and come back together
-      move: (n, t, part) => {
-        const m = part.mid,
-          d = Math.hypot(m[0], m[1]) || 1,
-          k = 0.22 * (0.5 - 0.5 * Math.cos(t * 0.55)),
-          i = +n.slice(5);
-        return { x: (m[0] / d) * k, y: (m[1] / d) * k, z: Math.sin(i * 1.7) * k * 0.8 };
-      },
     },
   };
   const ON_BAND = page === 'resume';
@@ -84,14 +69,21 @@ import { skipper } from './calm.js';
   };
   const aim = { x: 0, y: 0 },
     want = { x: 0, y: 0 };
+  /* the model leans toward the pointer only while the pointer is over its box; anywhere else, and when the pointer leaves
+     the page, it goes back to rest at its own angle */
   addEventListener(
     'pointermove',
     (e) => {
-      want.x = (e.clientX / innerWidth) * 2 - 1;
-      want.y = -((e.clientY / innerHeight) * 2 - 1);
+      const r = box.getBoundingClientRect(),
+        x = (e.clientX - r.left) / r.width,
+        y = (e.clientY - r.top) / r.height,
+        over = x >= 0 && x <= 1 && y >= 0 && y <= 1;
+      want.x = over ? x * 2 - 1 : 0;
+      want.y = over ? -(y * 2 - 1) : 0;
     },
     { passive: true },
   );
+  document.documentElement.addEventListener('pointerleave', () => (want.x = want.y = 0));
   let W = 0,
     H = 0,
     on = true,
@@ -139,7 +131,7 @@ import { skipper } from './calm.js';
         z: 0,
         s: 18 * u * (scene.size || 1),
         rx: ax + scene.tilt,
-        ry: ay + scene.yaw + Math.sin(t * 0.3) * scene.turn,
+        ry: ay + scene.yaw,
         line: ON_BAND ? '#130a2a' : dark ? '#0e0624' : pl.text,
         lw: 1,
       },

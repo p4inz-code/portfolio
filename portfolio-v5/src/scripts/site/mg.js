@@ -7,7 +7,8 @@
   const off = () => root.dataset.motion === 'off';
   const home = document.body.dataset.page === 'home';
   /* Frame rate comes first. A device that can hold 60 frames a second gets the full shutter. One that cannot (few processor
-     cores, or a slow first thirty frames) gets a lighter one that still holds 30: three slats, shorter moves. */
+     cores, or a slow first thirty frames) gets a lighter one: three slats, shorter moves. Either way the whole change of page
+     takes about half a second. */
   let avg = 16;
   (() => {
     let last = 0,
@@ -44,24 +45,16 @@
     document.querySelectorAll('.mg-shutter').forEach((n) => n.remove()); // back from the history: no stuck cover
     if (e.persisted) leaving = false;
   });
-  /* Arriving: the cover stays shut until the new page has loaded its fonts and settled, so the opening is not fighting the
-     page's own start up for frames. Then it opens slowly at the start and eases to rest, the slats following one another
-     from the last to the first. */
+  /* Arriving: the cover stays shut only until the fonts are in (at most a third of a second), then opens quickly, the slats
+     following one another from the last to the first. Waiting for the whole page to load held the cover for over a second. */
   const settled = () =>
     new Promise((res) => {
-      const cap = setTimeout(res, 1500);
-      const done = () => {
+      const go = () => requestAnimationFrame(() => requestAnimationFrame(res));
+      const cap = setTimeout(go, 320);
+      (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
         clearTimeout(cap);
-        (window.requestIdleCallback || ((f) => setTimeout(f, 60)))(
-          () => requestAnimationFrame(() => requestAnimationFrame(res)),
-          { timeout: 400 },
-        );
-      };
-      const loaded =
-        document.readyState === 'complete'
-          ? Promise.resolve()
-          : new Promise((r) => addEventListener('load', r, { once: true }));
-      Promise.all([loaded, document.fonts ? document.fonts.ready : 0]).then(done, done);
+        go();
+      }, go);
     });
   try {
     if (sessionStorage.getItem('p4inz-shutter') === '1') {
@@ -72,13 +65,28 @@
         settled().then(() => {
           w.dataset.state = 'open';
           document.documentElement.classList.add('mg-open');
-          setTimeout(() => w.remove(), 1600);
+          setTimeout(() => w.remove(), 700);
         });
       }
     }
   } catch (e) {
     /* storage blocked: pages just change */
   }
+  /* a page on this site is fetched when the pointer rests on its link, so it is ready by the time the cover shuts */
+  const fetched = new Set();
+  addEventListener(
+    'pointerover',
+    (e) => {
+      const a = e.target.closest?.('a[href]');
+      if (!a || a.target || a.hasAttribute('download')) return;
+      const u = new URL(a.href, location.href);
+      if (u.origin !== location.origin || u.pathname === location.pathname || /\.[a-z0-9]+$/i.test(u.pathname)) return;
+      if (fetched.has(u.pathname)) return;
+      fetched.add(u.pathname);
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href: u.pathname }));
+    },
+    { passive: true },
+  );
   addEventListener('click', (e) => {
     if (off() || leaving || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
       return;
@@ -104,7 +112,7 @@
       location.href = u.href;
     };
     w.lastElementChild.addEventListener('transitionend', go, { once: true });
-    setTimeout(go, 1300);
+    setTimeout(go, 600);
   });
 
   if (home) return;
@@ -138,7 +146,7 @@
     h1.classList.add('mg-title');
     ready();
     // wait for the shutter to open if there is one, so the title is seen arriving
-    const delay = document.querySelector('.mg-shutter') ? 900 : 60; // the title rises as the cover is half open, one move overlapping the next
+    const delay = document.querySelector('.mg-shutter') ? 240 : 60; // the title rises as the cover opens, one move overlapping the next
     setTimeout(() => requestAnimationFrame(() => h1.classList.add('mg-in')), delay);
   } else ready();
   setTimeout(ready, 1200); // a failsafe: the title is never left hidden
