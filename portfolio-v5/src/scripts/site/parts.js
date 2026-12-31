@@ -566,6 +566,7 @@ import { stride } from './calm.js';
         page('Work', '/work/', 'projects library'),
         page('3D and VFX', '/3d/', 'render'),
         page('Studio Suite', '/3d/studio-suite/', '3d blender room gaming server'),
+        page('Website objects', '/3d/website-objects/', '3d blender models objects turntables'),
         page('About', '/about/', 'who'),
         page('Resume', '/resume/', 'cv hire'),
         page('Contact', '/contact/', 'message'),

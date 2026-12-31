@@ -1,77 +1,98 @@
-/* Tiny objects for the project rooms on the Work page: what each product does, as wire and flat solids on a canvas laid over
-   the room. Only products with something to show get objects; the rest get none, never a stand-in. */
-import { mix, setFocal, draw3, MESH, collectPoints, fitScale } from './mini3d.js';
+/* Objects for the project rooms on the Work page: each product's model from the 3D model brief (cages/), split between the
+   two sides of the room, with what the product does as motion. Only products with a model get objects; the rest get none,
+   never a stand-in. */
+import { setFocal, drawModel, PART_COLOURS, collectPoints, fitScale } from './mini3d.js';
 
-const hexOf = (css) => {
-  const x = document.createElement('canvas').getContext('2d');
-  x.fillStyle = css || '#000';
-  return x.fillStyle.startsWith('#') ? x.fillStyle : '#000000';
+/* a part's middle; a group of parts moved so its own middle is at 0, 0, 0 (each side of a room is drawn about its anchor) */
+const mid = (p) => [0, 1, 2].map((k) => p.v.reduce((s, v) => s + v[k], 0) / p.v.length);
+const group = (parts, test) => {
+  const g = parts.filter((p) => test.test(p.n)),
+    vs = g.flatMap((p) => p.v),
+    c = [0, 1, 2].map((k) => (Math.min(...vs.map((v) => v[k])) + Math.max(...vs.map((v) => v[k]))) / 2);
+  return g.map((p) => {
+    const v = p.v.map((q) => [q[0] - c[0], q[1] - c[1], q[2] - c[2]]);
+    return { ...p, v, mid: mid({ v }) };
+  });
 };
+/* 0 to 1 and back, smoothly, over a period of length per seconds */
+const wave = (t, per) => 0.5 - 0.5 * Math.cos((t / per) * Math.PI * 2);
 
-/* each scene gets the helper kit and the time, and draws a left group (side -1) and a right group (side 1) */
+/* each product: which cage, how its parts split into a left group (side -1) and a right group (side 1), and how they move.
+   draw(o, t, g) gets the kit, the time and the groups. */
 const SCENES = {
-  kanvaz: (o, t) => {
-    // cards joined by typed connections on the left, the floating island toolbar and a small always on top window on the right
-    const P = [
-      [-10, -6, 0],
-      [4, -10, 30],
-      [8, 4, -20],
-      [-6, 8, 10],
-    ];
-    P.forEach(([x, y, z], k) => o.slab(-1, x, y + Math.sin(t * 0.6 + k) * 0.6, z, 12, k === 3));
-    [
-      [0, 1],
-      [1, 2],
-      [2, 3],
-      [3, 0],
-    ].forEach(([a, b]) => o.line(-1, P[a], P[b]));
-    o.cube(1, -4, -6, 0, 3, false);
-    o.slab(1, 0, 6, 10, 20, true); // the island
-    o.slab(1, -2, -8, -10, 9, false); // MoodLock
+  kanvaz: {
+    cage: () => import('./cages/kanvaz.js'),
+    split: (p) => [group(p, /^card/), group(p, /^toolbar/)],
+    // the cards float at their own depths; the floating island toolbar on the right
+    draw: (o, t, [cards, bar]) => {
+      o.model(-1, cards, 15, 0.2, (n) => ({ y: Math.sin(t * 0.6 + +n.slice(4)) * 0.03 }));
+      o.model(1, bar, 16, 0.5);
+    },
   },
-  beamdrop: (o, t) => {
-    // a computer and a phone with packets between them, and the QR code the phone scans
-    o.cube(-1, -8, 6, 0, 1, false, 13, 0.9, 8);
-    o.cube(-1, -8, 1, 4, 1, false, 13, 8, 0.5);
-    for (let k = 0; k < 4; k++) {
-      const f = (t * 0.32 + k / 4) % 1;
-      o.cube(-1, -6 + f * 16, 2 - f * 10 - Math.sin(f * Math.PI) * 10, 12, 1.6, true);
-    }
-    o.cube(-1, 10, -4, 0, 1, true, 4.4, 9, 0.8);
-    const qr = [1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1];
-    qr.forEach(
-      (v, i) => v && o.cube(1, (i % 5) * 3 - 6, Math.floor(i / 5) * 3 - 6, 0, 2.6, i % 7 === 0, 2.6, 2.6, 0.6),
-    );
+  beamdrop: {
+    cage: () => import('./cages/beamdrop.js'),
+    split: (p) => [group(p, /^(base|lid|screen|packet)/), group(p, /^(phone|packet)/)],
+    // packets leave the computer on the left and arrive at the phone on the right
+    draw: (o, t, [pc, phone]) => {
+      const go = (n, side) => {
+        if (!n.startsWith('packet')) return null;
+        const f = (t * 0.3 + +n.slice(6) / 3) % 1;
+        return side < 0
+          ? { x: 0.25 + f * 0.6, y: -Math.sin(f * Math.PI) * 0.25, a: f < 0.5 ? 1 : 2 - f * 2 }
+          : { x: -0.9 + f * 0.7, y: -Math.sin(f * Math.PI) * 0.2, a: f < 0.5 ? f * 2 : 1, s: f > 0.9 ? 0 : 1 };
+      };
+      o.model(-1, pc, 15, 0.25, (n) => go(n, -1));
+      o.model(1, phone, 12, 0.15, (n) => go(n, 1));
+    },
   },
-  mink: (o, t) => {
-    // source sheets press into one block, and the block is the one .exe
-    const f = (t * 0.16) % 1;
-    for (let k = 0; k < 5; k++) {
-      const q = Math.min(1, Math.max(0, f * 1.5 - k * 0.07));
-      o.sheet(-1, 0, (k - 2) * 2.6 * (1 - q), 10 * (1 - q), 12 * (1 - q * 0.4), f < 0.62);
-    }
-    o.cube(-1, 0, 0, 0, 1, true, 6.4 * Math.min(1, Math.max(0, (f - 0.6) * 10)), 2.6, 4.4);
-    o.cube(1, 0, 0, 0, 1, true, 9, 5, 5);
+  mink: {
+    cage: () => import('./cages/mink.js'),
+    split: (p) => [group(p, /^sheet/), group(p, /^block/)],
+    // the source sheets press together into one block, and the block is the one .exe
+    draw: (o, t, [sheets, block]) => {
+      const f = wave(t, 6.5);
+      o.model(-1, sheets, 14, 0.45, (n, i, part) => ({ y: -part.mid[1] * f * 0.8 }));
+      o.model(1, block, 8, 0.4);
+    },
   },
-  ascent: (o, t) => {
-    // a tower of platforms that re-rolls, a climber, and a second tower being rebuilt
-    const cyc = Math.floor(t / 6.9);
-    for (const side of [-1, 1]) {
-      for (let k = 0; k < 6; k++) {
-        const r = Math.sin((cyc + (side > 0 ? 5 : 0) + k) * 12.9898) * 43758.5453,
-          ox = ((r - Math.floor(r)) * 2 - 1) * 5;
-        o.cube(side, ox, (2.5 - k) * 5, 0, 1, false, 7, 0.8, 3.6);
-      }
-    }
-    const f = ((t % 6.9) / 1.15) % 1;
-    o.cube(-1, Math.sin(t * 2) * 3, 2 - f * 10 - Math.sin(f * Math.PI) * 4, 4, 1.8, true);
+  ascent: {
+    cage: () => import('./cages/ascent.js'),
+    split: (p) => [group(p, /./), group(p, /^platform/)],
+    // a tower whose platforms re-roll every few seconds, a climber that hops up it, and a second tower being rebuilt
+    draw: (o, t, [tower, rebuild]) => {
+      const cyc = Math.floor(t / 6.9),
+        roll = (i, c) => {
+          const r = Math.sin((c + i) * 12.9898) * 43758.5453;
+          return ((r - Math.floor(r)) * 2 - 1) * 0.12;
+        };
+      o.model(-1, tower, 15, 0.15, (n) =>
+        n.startsWith('platform')
+          ? { x: roll(+n.slice(8), cyc) }
+          : { y: -Math.abs(Math.sin(t * 2.2)) * 0.08, x: Math.sin(t * 0.7) * 0.1 },
+      );
+      o.model(1, rebuild, 13, 0.15, (n) => {
+        const k = +n.slice(8),
+          f = (t % 6.9) / 6.9;
+        return { x: roll(k, cyc + 5), a: f * 7 > k - 1 ? 1 : 0 };
+      });
+    },
   },
-  'painz-browser': (o, t) => {
-    // quiet: one fine sphere with a small orbiting part, a column of tabs, a shield that keeps the trackers out
-    o.ico(-1, 0, 0, 0, 9 * (1 + Math.sin(t * 0.5) * 0.015));
-    o.octa(-1, Math.cos(t * 0.45) * 14, Math.sin(t * 0.3) * 4, Math.sin(t * 0.45) * 12, 1.8, true);
-    for (let k = 0; k < 4; k++) o.slab(1, -8, (k - 1.5) * 7, 0, 9, k === 1);
-    o.octa(1, 8, -2, 0, 5, false);
+  'painz-browser': {
+    cage: () => import('./cages/browser.js'),
+    split: (p) => [group(p, /^(sphere|octahedron)/), group(p, /^shield/)],
+    // quiet: one sphere with a small part going round it, and the shield that keeps trackers out
+    draw: (o, t, [sphere, shield]) => {
+      o.model(-1, sphere, 14, 0.15, (n, i, part) =>
+        n === 'octahedron'
+          ? {
+              x: Math.cos(t * 0.45) * 0.9 - part.mid[0],
+              z: Math.sin(t * 0.45) * 0.7 - part.mid[2],
+              y: Math.sin(t * 0.3) * 0.15 - part.mid[1],
+            }
+          : null,
+      );
+      o.model(1, shield, 9, 0.1);
+    },
   },
 };
 
@@ -80,8 +101,13 @@ export function hasObjects(slug) {
 }
 
 export function startObjects(cv, slug) {
-  const make = SCENES[slug];
-  if (!make) return;
+  const scene = SCENES[slug];
+  if (!scene) return;
+  scene.cage().then((m) => run(cv, scene, scene.split(m.default)));
+}
+
+function run(cv, scene, groups) {
+  const make = (o, t) => scene.draw(o, t, groups);
   const ctx = cv.getContext('2d'),
     root = document.documentElement;
   let W = 0,
@@ -108,70 +134,26 @@ export function startObjects(cv, slug) {
     fitR = 1;
   const k = (side) => (side < 0 ? fitL : fitR);
   const kit = (t, ax, ay, pl, u) => {
-    const card = [mix(pl.bg, pl.text, 0.5), mix(pl.bg, pl.text, 0.14)],
-      acc = [pl.accent, mix(pl.accent, pl.bg, 0.55)];
     const at = (side) => ({ x: W * (side < 0 ? 0.075 : 0.925), y: H * 0.68 });
-    const base = (side, x, y, z) => ({
-      x: at(side).x + x * u * k(side),
-      y: at(side).y + y * u * k(side),
-      z: z * u * k(side),
-      rx: ax,
-      ry: ay,
-    });
     return {
-      slab: (side, x, y, z, s, hot) =>
-        draw3(ctx, MESH.slab, { ...base(side, x, y, z), s: s * u * k(side), line: pl.accent, fill: hot ? acc : card }),
-      sheet: (side, x, y, z, s, show = true) =>
-        show &&
-        draw3(ctx, MESH.sheet, {
-          ...base(side, x, y, z),
-          s: 1,
-          sx: s * u * k(side),
-          sz: s * 0.8 * u * k(side),
-          rx: ax + 0.5,
-          line: pl.text,
-          fill: null,
-        }),
-      cube: (side, x, y, z, s, hot, sx = 1, sy = 1, sz = 1) =>
-        draw3(ctx, MESH.cube, {
-          ...base(side, x, y, z),
-          s: s * u * k(side),
-          sx,
-          sy,
-          sz,
-          rx: ax + (sx === 1 ? t * 0.3 : 0.15),
-          ry: ay + (sx === 1 ? t * 0.4 : 0),
-          line: pl.accent,
-          fill: hot ? acc : card,
-        }),
-      octa: (side, x, y, z, s, hot) =>
-        draw3(ctx, MESH.octa, {
-          ...base(side, x, y, z),
-          s: s * u * k(side),
-          rx: ax + t * 0.2,
-          ry: ay + t * 0.3,
-          line: pl.accent,
-          fill: hot ? acc : null,
-        }),
-      ico: (side, x, y, z, s) =>
-        draw3(ctx, MESH.ico, {
-          ...base(side, x, y, z),
-          s: s * u * k(side),
-          rx: ax + t * 0.1,
-          ry: ay + t * 0.15,
-          line: pl.text,
-          fill: null,
-          lw: 1,
-        }),
-      line: (side, a, b) => {
-        const p = at(side);
-        ctx.strokeStyle = pl.accent;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(p.x + a[0] * u * k(side), p.y + a[1] * u * k(side));
-        ctx.lineTo(p.x + b[0] * u * k(side), p.y + b[1] * u * k(side));
-        ctx.stroke();
-      },
+      /* a group of parts on one side, size in scene steps, its own tilt, and a move for its parts as drawModel takes it */
+      model: (side, parts, s, tilt, move) =>
+        drawModel(
+          ctx,
+          parts,
+          {
+            x: at(side).x,
+            y: at(side).y,
+            z: 0,
+            s: s * u * k(side),
+            rx: ax + tilt,
+            ry: ay - 0.3, // both sides a little turned, so the fronts (screens, lights, the shield) face the room
+            line: '#0e0624',
+            lw: 1,
+          },
+          PART_COLOURS.dark,
+          move && ((n, i) => move(n, i, parts[i])),
+        ),
     };
   };
   /* the objects turn and move, so each side is tried over many moments and leans, and drawn smaller if any vertex would reach
@@ -212,8 +194,7 @@ export function startObjects(cv, slug) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     const t = root.dataset.motion === 'off' ? 4 : now / 1000,
-      cs = getComputedStyle(root);
-    const pl = { bg: '#140c24', text: '#f2ebd5', accent: hexOf(cs.getPropertyValue('--accent')) };
+      pl = null; // the rooms are dark in both themes, so the models take the dark colours
     aim.x += (want.x - aim.x) * (1 - Math.pow(0.03, dt));
     aim.y += (want.y - aim.y) * (1 - Math.pow(0.03, dt));
     ctx.clearRect(0, 0, W, H);

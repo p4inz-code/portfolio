@@ -30,7 +30,7 @@ const json = {
   name: w.title,
   description: w.line,
   url,
-  artMedium: 'Digital 3D, Blender viewport captures',
+  artMedium: w.medium ?? 'Digital 3D',
   dateCreated: w.year,
   creator: { '@id': 'https://atharvapatil.tech/#person' },
   image: w.pictures.map((p) => `https://atharvapatil.tech${picSrc(w.slug, p)}`),
@@ -70,9 +70,16 @@ const crumbs = {
           {g.pics.map((p, i) => (
             <li class="w3-shot" id={p.base}>
               <figure>
-                <a href={full(p)} aria-label={`${p.caption}: open the full size picture`}>
-                  <img src={picSrc(w.slug, p, p.sizes[0])} srcset={picSet(w.slug, p)} sizes={i === 0 ? '(max-width: 900px) 100vw, 80vw' : '(max-width: 600px) 100vw, (max-width: 900px) 50vw, 40vw'} alt={p.alt} width={p.width} height={p.height} loading="lazy" decoding="async" />
-                </a>
+                {p.turn ? (
+                  <div class="w3-turn" data-turn>
+                    <video src={p.turn} poster={picSrc(w.slug, p, 1280)} preload="none" loop muted playsinline width={p.width} height={p.height} aria-label={p.alt}></video>
+                    <button type="button" class="act w3-play" aria-pressed="false">Play the turn</button>
+                  </div>
+                ) : (
+                  <a href={full(p)} aria-label={`${p.caption}: open the full size picture`}>
+                    <img src={picSrc(w.slug, p, p.sizes[0])} srcset={picSet(w.slug, p)} sizes={i === 0 ? '(max-width: 900px) 100vw, 80vw' : '(max-width: 600px) 100vw, (max-width: 900px) 50vw, 40vw'} alt={p.alt} width={p.width} height={p.height} loading="lazy" decoding="async" />
+                  </a>
+                )}
                 <figcaption>{p.caption}</figcaption>
               </figure>
             </li>
@@ -92,3 +99,21 @@ const crumbs = {
     </p>
   </div>
 </SiteLayout>
+<script>
+  // a turntable plays only when its button is pressed, and the same button stops it (rule 19: it can be undone)
+  for (const box of document.querySelectorAll<HTMLElement>('[data-turn]')) {
+    const v = box.querySelector('video')!,
+      b = box.querySelector('button')!;
+    const set = (on: boolean) => {
+      b.textContent = on ? 'Stop' : 'Play the turn';
+      b.setAttribute('aria-pressed', String(on));
+    };
+    b.addEventListener('click', () => {
+      if (v.paused) v.play().then(() => set(true), () => set(false));
+      else {
+        v.pause();
+        set(false);
+      }
+    });
+  }
+</script>

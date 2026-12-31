@@ -1184,7 +1184,8 @@ function personalityEntries(): KbEntry[] {
       followups: ['Do you take on 3D and VFX work?', 'What should I look at first?', 'What are you working on right now?'],
       answer: bullets('My 3D work is on ArtStation:', [
         CONTACT.artstation,
-        'The first finished project is Studio Suite, a gaming room and server rig built in Blender: /3d/studio-suite',
+        'Studio Suite, a gaming room and server rig built in Blender: /3d/studio-suite',
+        'Website objects, the thirteen models behind the small objects on these pages: /3d/website-objects',
         'The 3D and VFX page on this site is /3d, and pieces are added there as they are finished',
         'The software side is on /work',
         'Freelance 3D and VFX is taken shot by shot. Ask on /contact',

@@ -326,3 +326,71 @@ export function draw3(c, m, o) {
   c.globalAlpha = 1;
   return P;
 }
+
+/* The colours of the models' parts (named in the cage files) in each place a room can sit: the light page, the dark page, and
+   a violet band (the Resume page's, and the Work page's dark rooms use 'dark'). [lit, shadow] for the flat light. Each set
+   keeps ink parts visible on its own background and violet parts off a violet one. */
+export const PART_COLOURS = {
+  light: {
+    cream: ['#eee5c6', '#c4ba98'],
+    sand: ['#ddd6ba', '#aea486'],
+    ink: ['#3a2c5e', '#180d32'],
+    violet: ['#6f48bd', '#3f2180'],
+    lilac: ['#8e63d8', '#5f37a8'],
+    yellow: ['#fbcb2f', '#c99a12'],
+  },
+  dark: {
+    cream: ['#f2ebd5', '#bdb497'],
+    sand: ['#d4ccb2', '#a39a7d'],
+    ink: ['#4a3a7c', '#2a1d52'],
+    violet: ['#9b78e0', '#6a46b8'],
+    lilac: ['#c19fe9', '#8e6bc4'],
+    yellow: ['#fbcb2f', '#c99a12'],
+  },
+  band: {
+    cream: ['#f9f2d8', '#cfc6a8'],
+    sand: ['#e2dcc3', '#b3aa8e'],
+    ink: ['#2a1d52', '#130a2a'],
+    violet: ['#c19fe9', '#9677c8'],
+    lilac: ['#d8c2f2', '#a98fd0'],
+    yellow: ['#fbcb2f', '#c99a12'],
+  },
+};
+
+/* Draws a model made of convex parts (from cages/*.js). Each part goes through draw3 on its own, back to front by the depth of
+   its middle after turning, so parts hide each other properly. o is as for draw3 (x, y, z, s, rx, ry, rz, line, lw, alpha);
+   colours is one of PART_COLOURS. move(name, i) may return { x, y, z } (an offset in model units), c (another colour name),
+   a (alpha, 0 hides the part) and s (scale of the part about its own middle). Each part's middle is kept on it as mid. */
+export function drawModel(c, parts, o, colours, move) {
+  const cx = Math.cos(o.rx || 0),
+    sx = Math.sin(o.rx || 0),
+    cy = Math.cos(o.ry || 0),
+    sy = Math.sin(o.ry || 0);
+  const list = parts.map((p, i) => {
+    const mid = p.mid || (p.mid = [0, 1, 2].map((k) => p.v.reduce((s, v) => s + v[k], 0) / p.v.length)),
+      m = (move && move(p.n, i)) || {},
+      dx = m.x || 0,
+      dy = m.y || 0,
+      dz = m.z || 0,
+      k = m.s === undefined ? 1 : m.s;
+    let v = p.v;
+    if (dx || dy || dz || k !== 1)
+      v = p.v.map((q) => [
+        mid[0] + (q[0] - mid[0]) * k + dx,
+        mid[1] + (q[1] - mid[1]) * k + dy,
+        mid[2] + (q[2] - mid[2]) * k + dz,
+      ]);
+    // the depth of the part's middle after the same turn draw3 gives it (x, then y; z turns do not change depth)
+    const y0 = mid[1] + dy,
+      z0 = mid[2] + dz,
+      z1 = y0 * sx + z0 * cx,
+      z = -(mid[0] + dx) * sy + z1 * cy;
+    return { p, v, z, m };
+  });
+  list.sort((a, b) => b.z - a.z);
+  for (const { p, v, m } of list) {
+    const a = (o.alpha === undefined ? 1 : o.alpha) * (m.a === undefined ? 1 : m.a);
+    if (a <= 0.01) continue;
+    draw3(c, { v, f: p.f, e: p.e }, { ...o, alpha: a, fill: colours[m.c || p.c] || colours.cream });
+  }
+}

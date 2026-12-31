@@ -4,6 +4,7 @@ Read this before starting work (P4INZ_RULES.md, rule 16). Newest first.
 
 | Date | What happened | Why | What stops it now |
 |---|---|---|---|
+| 2026-12-31 | The new models in the page rooms rested straight on, so the paper plane on Contact showed as loose lines and the rack's lights faced away | Every model got the same resting angle, the flattest view for most of them | Each room scene has its own tilt and yaw, set by looking at every model at that angle; a test checks every scene has both |
 | 2026-12-31 | A release carried 3,800 lines of reformatting in the chat file and two test files, hiding 26 real lines | I ran Prettier on files that are not in the format check, so they took a different style from main | Prettier only through `npm run format:check` paths; the release diff stat is read before every push and any file with far more lines than its change is put back |
 | 2026-12-31 | On the 3D page a cube and a ball were cut flat at the edge of their small canvas | The scenes were placed by hand in a 320 by 200 box and some objects reached past it as they turned | Each room of objects tries its scene first and draws it smaller if anything would leave the canvas; a test checks both rooms use it |
 | 2026-12-23 | On a slow phone the main page blocked for 553 ms while it built the disc, so a touch or the intro could hitch | Every build step ran in one go, and the disc build made nine small objects per pixel | Breaks between steps and between the disc's phases, no per pixel objects; worst task 238 to 256 ms, measured with the phone audit |

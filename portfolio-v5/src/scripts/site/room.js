@@ -1,55 +1,74 @@
-/* A small room of objects at the top right of a page, made of what that page is about (standard S3). Wire and flat solids
-   from the same tiny 3D as the main page. They turn toward the pointer and rest when the page is not in view. Pages with no
+/* A small room of objects at the top right of a page, made of what that page is about (standard S3). Each page has one model
+   from the 3D model brief (cages/), drawn in flat solids by the same tiny 3D as the main page. They turn toward the pointer and rest when the page is not in view. Pages with no
    features to show yet get no room. Phones and small windows get none, to stay light. */
-import { mix, setFocal, draw3, MESH, collectPoints, fitScale } from './mini3d.js';
+import { setFocal, drawModel, PART_COLOURS, collectPoints, fitScale } from './mini3d.js';
 import { skipper } from './calm.js';
 
 (() => {
   const root = document.documentElement,
     page = document.body.dataset.page,
     main = document.querySelector('main');
+  /* each page's model (from the 3D model brief, cages in cages/) and how it moves. At rest a model is seen three quarters on
+     and a little from above (tilt and yaw, in radians), the way its renders show it, because straight on a flat part is only
+     a line. It sways a little around that and leans with the pointer; parts that mean something move on their own. */
   const SCENES = {
-    '3d': (c, t, o) => {
-      o.cube(-8, 0, 0, 14, true);
-      o.octa(30, -12, -10, 9);
-      o.ico(24, 22, 20, 6);
+    '3d': { cage: () => import('./cages/studio.js'), tilt: 0.3, yaw: 0.5, turn: 0.22 },
+    about: { cage: () => import('./cages/sketchbook.js'), tilt: 1.0, yaw: 0.35, turn: 0.22 },
+    services: { cage: () => import('./cages/tools.js'), tilt: 0.25, yaw: -0.4, turn: 0.22 },
+    status: {
+      cage: () => import('./cages/status.js'),
+      tilt: 0.2,
+      yaw: -0.45,
+      turn: 0.22,
+      // a heartbeat: the five light strips take turns, top to bottom
+      move: (n, t) => {
+        if (!n.startsWith('light')) return null;
+        const k = +n.slice(5) - 1,
+          hot = Math.max(0, 1 - Math.abs(((t * 2) % 7) - k) / 1.2);
+        return { c: hot > 0.35 ? 'yellow' : 'ink' };
+      },
     },
-    about: (c, t, o) => {
-      o.slab(-18, 2, 0, 20, false);
-      o.slab(16, -6, 18, 22, true);
-      o.cube(-2, -16, 30, 3, true);
+    contact: {
+      cage: () => import('./cages/letter.js'),
+      tilt: -0.6,
+      yaw: 0.3,
+      turn: 0.22,
+      // the paper plane drifts in towards the envelope and back
+      move: (n, t) => {
+        if (!/^(wing|keel)/.test(n)) return null;
+        const f = Math.sin(t * 0.6);
+        return { x: -0.12 * (f + 1), y: 0.06 * Math.sin(t * 1.2), z: 0 };
+      },
     },
-    services: (c, t, o) => {
-      o.cube(-26, 4, 0, 10, true); // code
-      o.octa(0, -4, 10, 8); // the 3D
-      o.sheet(26, 6, 0, 18); // the design
+    // the Support page's bill covers most of the room, so the cup stands small on its top edge
+    support: { cage: () => import('./cages/cup.js'), tilt: 0.55, yaw: 0.3, turn: 0.22, at: [0.6, 0.2], size: 0.5 },
+    resume: {
+      cage: () => import('./cages/resume.js'),
+      tilt: 0.15,
+      yaw: 0.3,
+      turn: 0.22,
+      move: (n, t) => (n.startsWith('sheet') ? { x: Math.sin(t * 0.5 + +n.slice(5)) * 0.025 } : null),
     },
-    status: (c, t, o) => {
-      // a heartbeat: a row of bars that take turns
-      for (let k = 0; k < 11; k++) {
-        const hot = Math.max(0, 1 - Math.abs(((t * 2.2) % 14) - k) / 2.2);
-        o.bar((k - 5) * 7, 14, 0, 4 + hot * 22 + ((k * 7) % 5), k % 4 === 0);
-      }
-    },
-    contact: (c, t, o) => {
-      // a sheet and packets arriving on it
-      o.sheet(0, 10, 0, 26);
-      for (let k = 0; k < 3; k++) {
-        const f = (t * 0.4 + k / 3) % 1;
-        o.cube(-34 + f * 34, -26 + f * 30, 10, 3.5, true);
-      }
-    },
-    support: (c, t, o) => {
-      o.slab(-12, 0, 0, 20, false);
-      o.cube(26, -6 + Math.sin(t * 1.2) * 2, 10, 7, true);
-    },
-    resume: (c, t, o) => {
-      for (let k = 0; k < 3; k++) o.sheet(k * 6 - 6, k * -5, k * 8, 24);
+    404: {
+      cage: () => import('./cages/disc.js'),
+      tilt: 0.3,
+      yaw: 0.35,
+      turn: 0.22,
+      // the broken disc: the pieces drift apart from the middle and come back together
+      move: (n, t, part) => {
+        const m = part.mid,
+          d = Math.hypot(m[0], m[1]) || 1,
+          k = 0.22 * (0.5 - 0.5 * Math.cos(t * 0.55)),
+          i = +n.slice(5);
+        return { x: (m[0] / d) * k, y: (m[1] / d) * k, z: Math.sin(i * 1.7) * k * 0.8 };
+      },
     },
   };
   const ON_BAND = page === 'resume';
-  const make = SCENES[page];
-  if (!make || !main || matchMedia('(max-width: 899px)').matches || root.dataset.motion === 'off') return;
+  const scene = SCENES[page];
+  if (!scene || !main || matchMedia('(max-width: 899px)').matches || root.dataset.motion === 'off') return;
+  let parts = null;
+  const at = scene.at || [0.5, 0.5]; // where the model's middle sits, as parts of the canvas
 
   const box = document.createElement('div');
   box.className = 'room';
@@ -90,7 +109,7 @@ import { skipper } from './calm.js';
     setFocal(Math.min(W, H) * 2.2);
     measure();
   };
-  addEventListener('resize', size);
+  addEventListener('resize', () => parts && size());
   new IntersectionObserver((l) => (on = l[0].isIntersecting)).observe(box);
 
   // the colours are read from the page when the theme changes, not on every frame
@@ -107,67 +126,30 @@ import { skipper } from './calm.js';
     attributes: true,
     attributeFilter: ['data-theme', 'style', 'class'],
   });
-  /* the helper kit a scene draws with, at the unit u (pixels per scene step) */
-  const kit = (t, ax, ay, pl, u) => {
-    const cx = W / 2,
-      cy = H / 2,
-      card = [mix(pl.bg, pl.text, 0.42), mix(pl.bg, pl.text, 0.1)],
-      acc = [pl.accent, mix(pl.accent, pl.bg, 0.55)];
-    const base = (x, y, z) => ({ x: cx + x * u, y: cy + y * u, z: z * u, rx: ax, ry: ay });
-    return {
-      slab: (x, y, z, s, hot) =>
-        draw3(ctx, MESH.slab, { ...base(x, y, z), s: s * u, line: pl.accent, fill: hot ? acc : card, alpha: 1 }),
-      sheet: (x, y, z, s) =>
-        draw3(ctx, MESH.sheet, {
-          ...base(x, y, z),
-          s: 1,
-          sx: s * u,
-          sz: s * 0.8 * u,
-          rx: ax + 0.5,
-          line: pl.text,
-          fill: null,
-        }),
-      cube: (x, y, z, s, hot) =>
-        draw3(ctx, MESH.cube, {
-          ...base(x, y, z),
-          s: s * u,
-          rx: ax + t * 0.3,
-          ry: ay + t * 0.4,
-          line: pl.accent,
-          fill: hot ? acc : card,
-        }),
-      octa: (x, y, z, s) =>
-        draw3(ctx, MESH.octa, {
-          ...base(x, y, z),
-          s: s * u,
-          rx: ax + t * 0.2,
-          ry: ay + t * 0.3,
-          line: pl.accent,
-          fill: acc,
-        }),
-      ico: (x, y, z, s) =>
-        draw3(ctx, MESH.ico, {
-          ...base(x, y, z),
-          s: s * u,
-          rx: ax + t * 0.1,
-          ry: ay + t * 0.15,
-          line: pl.text,
-          fill: null,
-          lw: 1,
-        }),
-      bar: (x, y, z, h, hot) =>
-        draw3(ctx, MESH.cube, {
-          ...base(x, y - h / 2, z),
-          s: 1,
-          sx: 4 * u,
-          sy: h * u,
-          sz: 4 * u,
-          rx: ax * 0.5,
-          ry: ay * 0.6,
-          line: pl.accent,
-          fill: hot ? acc : card,
-        }),
-    };
+  /* draws the page's model at time t, leaned by the pointer (ax, ay), u pixels per scene step */
+  const make = (t, ax, ay, pl, u) => {
+    const dark = !ON_BAND && lum(pl.bg) < 0.35,
+      colours = PART_COLOURS[ON_BAND ? 'band' : dark ? 'dark' : 'light'];
+    drawModel(
+      ctx,
+      parts,
+      {
+        x: W * at[0],
+        y: H * at[1],
+        z: 0,
+        s: 18 * u * (scene.size || 1),
+        rx: ax + scene.tilt,
+        ry: ay + scene.yaw + Math.sin(t * 0.3) * scene.turn,
+        line: ON_BAND ? '#130a2a' : dark ? '#0e0624' : pl.text,
+        lw: 1,
+      },
+      colours,
+      scene.move && ((n, i) => scene.move(n, t, parts[i])),
+    );
+  };
+  const lum = (h) => {
+    const n = parseInt(h.slice(1), 16);
+    return (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
   };
   /* objects turn and move, so the scene is tried over many moments and every way the pointer can lean it, and drawn smaller if
      any vertex would reach past the edge of the canvas (it would be cut flat there) */
@@ -183,11 +165,10 @@ import { skipper } from './calm.js';
             [-1, 1],
             [-1, -1],
           ])
-            make(null, t, kit(t, -my * 0.4, mx * 0.6 + Math.sin(t * 0.3) * 0.15, pl, H / 40));
+            make(t, -my * 0.4, mx * 0.6, pl, H / 40);
       });
-    fit = fitScale(pts, W / 2, H / 2, W, H, 6);
+    fit = fitScale(pts, W * at[0], H * at[1], W, H, 6);
   };
-  size();
   const calm = skipper();
   const frame = (now) => {
     requestAnimationFrame(frame);
@@ -202,9 +183,11 @@ import { skipper } from './calm.js';
     aim.x += (want.x - aim.x) * (1 - Math.pow(0.03, dt));
     aim.y += (want.y - aim.y) * (1 - Math.pow(0.03, dt));
     ctx.clearRect(0, 0, W, H);
-    const ay = aim.x * 0.6 + Math.sin(t * 0.3) * 0.15,
-      ax = -aim.y * 0.4;
-    make(ctx, t, kit(t, ax, ay, pl, (H / 40) * fit));
+    make(t, -aim.y * 0.4, aim.x * 0.6, pl, (H / 40) * fit);
   };
-  requestAnimationFrame(frame);
+  scene.cage().then((m) => {
+    parts = m.default;
+    size();
+    requestAnimationFrame(frame);
+  });
 })();

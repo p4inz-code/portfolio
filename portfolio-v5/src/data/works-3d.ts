@@ -12,6 +12,8 @@ export interface Picture3D {
   width: number;
   height: number;
   sizes: number[];
+  /** a turntable of this picture's object, MP4 (H.264), no sound; the page plays it only when someone presses play */
+  turn?: string;
 }
 export interface Work3D {
   slug: string;
@@ -24,6 +26,8 @@ export interface Work3D {
   /** true facts the owner gave with the files, nothing worked out here */
   facts: string[];
   tools: string[];
+  /** what the pictures are, for search engines, e.g. 'Digital 3D, Blender renders' */
+  medium?: string;
   /** real products used for size and shape; text links only, never their logos */
   references?: { name: string; href: string }[];
   poster: Picture3D;
@@ -45,6 +49,159 @@ export const picSet = (slug: string, p: Picture3D) => p.sizes.map((w) => `${picS
 
 export const WORKS_3D: Work3D[] = [
   {
+    slug: 'website-objects',
+    title: 'Website objects',
+    year: '2026',
+    line: 'Thirteen small objects for the pages of this site, each one made from what its page is about.',
+    text: [
+      'Every page of this site has a small object that turns at the top: a letter on Contact, a server rack on Status, a laptop and a phone in the BeamDrop room on the Work page. These are the thirteen models behind them.',
+      'Each one comes in two versions. A very simple cage of flat parts is what the site draws live, in its own colours. The textured model is what these pictures and turntables show.',
+      'Art direction by Atharva Patil. Models and textures built by Claude, an AI assistant, with Python scripts in Blender. No image generator and no downloaded models were used.',
+    ],
+    facts: [
+      'Thirteen objects, each made at its real size in centimetres.',
+      "The live cages have 30 to 137 faces each, and every part is closed and convex, so the site's own small 3D engine can draw it.",
+      'The pictures and turntables are renders from Blender 5.2.1.',
+    ],
+    tools: ['Blender'],
+    medium: 'Digital 3D, Blender renders',
+    poster: {
+      base: 'website-objects-overview',
+      caption: 'All thirteen objects together.',
+      alt: 'The thirteen website objects in violet, cream and yellow: a broken disc, app cards, a laptop and phone, paper sheets, a tower, a sphere and shield, a server rack, a letter, a cup, a sketchbook, a studio light and camera, three tools and a resume.',
+      width: 1920,
+      height: 1152,
+      sizes: [640, 1280, 1920],
+    },
+    pictures: [
+      {
+        base: 'website-objects-kanvaz',
+        caption: 'Kanvaz: four cards and the toolbar.',
+        alt: 'Kanvaz: four cards and the toolbar, rendered on a lilac background.',
+        width: 1920,
+        height: 1440,
+        sizes: [640, 1280, 1920],
+        turn: '/assets/3d/website-objects/website-objects-kanvaz-turn.mp4',
+      },
+      {
+        base: 'website-objects-beamdrop',
+        caption: 'BeamDrop: a laptop, a phone and three packets between them.',
+        alt: 'BeamDrop: a laptop, a phone and three packets between them, rendered on a lilac background.',
+        width: 1920,
+        height: 1440,
+        sizes: [640, 1280, 1920],
+        turn: '/assets/3d/website-objects/website-objects-beamdrop-turn.mp4',
+      },
+      {
+        base: 'website-objects-mink',
+        caption: 'MINK: five sheets above the one block they become.',
+        alt: 'MINK: five sheets above the one block they become, rendered on a lilac background.',
+        width: 1920,
+        height: 1440,
+        sizes: [640, 1280, 1920],
+        turn: '/assets/3d/website-objects/website-objects-mink-turn.mp4',
+      },
+      {
+        base: 'website-objects-ascent',
+        caption: 'Project Ascent: six platforms and a climber.',
+        alt: 'Project Ascent: six platforms and a climber, rendered on a lilac background.',
+        width: 1920,
+        height: 1440,
+        sizes: [640, 1280, 1920],
+        turn: '/assets/3d/website-objects/website-objects-ascent-turn.mp4',
+      },
+      {
+        base: 'website-objects-browser',
+        caption: 'Painz Browser: a sphere, a small octahedron and a shield.',
+        alt: 'Painz Browser: a sphere, a small octahedron and a shield, rendered on a lilac background.',
+        width: 1920,
+        height: 1440,
+        sizes: [640, 1280, 1920],
+        turn: '/assets/3d/website-objects/website-objects-browser-turn.mp4',
+      },
+      {
+        base: 'website-objects-status',
+        caption: 'Status: a rack with five drawers and five lights.',
+        alt: 'Status: a rack with five drawers and five lights, rendered on a lilac background.',
+        width: 1920,
+        height: 1440,
+        sizes: [640, 1280, 1920],
+        turn: '/assets/3d/website-objects/website-objects-status-turn.mp4',
+      },
+      {
+        base: 'website-objects-letter',
+        caption: 'Contact: an envelope and a paper plane.',
+        alt: 'Contact: an envelope and a paper plane, rendered on a lilac background.',
+        width: 1920,
+        height: 1440,
+        sizes: [640, 1280, 1920],
+        turn: '/assets/3d/website-objects/website-objects-letter-turn.mp4',
+      },
+      {
+        base: 'website-objects-cup',
+        caption: 'Support: a cup on a saucer.',
+        alt: 'Support: a cup on a saucer, rendered on a lilac background.',
+        width: 1920,
+        height: 1440,
+        sizes: [640, 1280, 1920],
+        turn: '/assets/3d/website-objects/website-objects-cup-turn.mp4',
+      },
+      {
+        base: 'website-objects-sketchbook',
+        caption: 'About: a sketchbook and a pencil.',
+        alt: 'About: a sketchbook and a pencil, rendered on a lilac background.',
+        width: 1920,
+        height: 1440,
+        sizes: [640, 1280, 1920],
+        turn: '/assets/3d/website-objects/website-objects-sketchbook-turn.mp4',
+      },
+      {
+        base: 'website-objects-studio',
+        caption: '3D and VFX: a studio light and a film camera.',
+        alt: '3D and VFX: a studio light and a film camera, rendered on a lilac background.',
+        width: 1920,
+        height: 1440,
+        sizes: [640, 1280, 1920],
+        turn: '/assets/3d/website-objects/website-objects-studio-turn.mp4',
+      },
+      {
+        base: 'website-objects-tools',
+        caption: 'Services: a keyboard key, a sculpted head and a pen.',
+        alt: 'Services: a keyboard key, a sculpted head and a pen, rendered on a lilac background.',
+        width: 1920,
+        height: 1440,
+        sizes: [640, 1280, 1920],
+        turn: '/assets/3d/website-objects/website-objects-tools-turn.mp4',
+      },
+      {
+        base: 'website-objects-resume',
+        caption: 'Resume: three sheets and a clip.',
+        alt: 'Resume: three sheets and a clip, rendered on a lilac background.',
+        width: 1920,
+        height: 1440,
+        sizes: [640, 1280, 1920],
+        turn: '/assets/3d/website-objects/website-objects-resume-turn.mp4',
+      },
+      {
+        base: 'website-objects-disc',
+        caption: "The broken disc, the studio's mark, in 11 pieces that come apart. It is on the 404 page.",
+        alt: "The broken disc, the studio's mark, in 11 pieces that come apart. It is on the 404 page, rendered on a lilac background.",
+        width: 1920,
+        height: 1440,
+        sizes: [640, 1280, 1920],
+        turn: '/assets/3d/website-objects/website-objects-disc-turn.mp4',
+      },
+    ],
+    share: '/assets/3d/website-objects/share.jpg',
+    groups: [
+      { title: 'In the Work page rooms', bases: ['kanvaz', 'beamdrop', 'mink', 'ascent', 'browser'] },
+      {
+        title: 'On the other pages',
+        bases: ['status', 'letter', 'cup', 'sketchbook', 'studio', 'tools', 'resume', 'disc'],
+      },
+    ].map((x) => ({ ...x, bases: x.bases.map((b) => `website-objects-${b}`) })),
+  },
+  {
     slug: 'studio-suite',
     title: 'Studio Suite',
     year: '2026',
@@ -60,6 +217,7 @@ export const WORKS_3D: Work3D[] = [
       'Made in Blender, 2026.',
     ],
     tools: ['Blender'],
+    medium: 'Digital 3D, Blender viewport captures',
     references: [
       { name: 'Gaming chair: Secretlab Titan Evo', href: 'https://secretlab.co/pages/titan-evo-2022-series' },
       { name: 'Microphone: Shure SM7B', href: 'https://www.shure.com/en-US/products/microphones/sm7b' },

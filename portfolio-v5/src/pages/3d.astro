@@ -10,12 +10,14 @@ const plates = [
   ['R3', 'Short-form motion: 6-second brand-mark reveal', 'Motion identity work for P4inz Interactive Labs.'],
   ['R4', 'Turntables: 3 to 4 assets with breakdown captions', 'Modelling + shading breakdown per asset, not just glamour frames.'],
 ];
-const first = WORKS_3D[0];
+const first = WORKS_3D[WORKS_3D.length - 1]; // the list is newest first
+const names = WORKS_3D.map((w) => w.title);
+const listed = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
 const intro = first
-  ? `I'm a second-year VFX and 3D animation student at D. Y. Patil University. ${first.title} is the first finished 3D project on this site. New pieces go up here and on ArtStation as each one is done.`
+  ? `I'm a second-year VFX and 3D animation student at D. Y. Patil University. ${names.length === 1 ? `${first.title} is the first finished 3D project on this site.` : `The finished 3D projects on this site so far: ${listed}.`} New pieces go up here and on ArtStation as each one is done.`
   : "I'm a second-year VFX and 3D animation student at D. Y. Patil University. The software side of my work is public; the 3D side is still being put together. Turntables, lighting breakdowns and short process videos are added here as each one is finished.";
 const description = first
-  ? `3D and VFX work from Atharva Patil, animation student at D. Y. Patil University. First project: ${first.title}, ${first.line.charAt(0).toLowerCase()}${first.line.slice(1)}`.slice(0, 160)
+  ? `3D and VFX work from Atharva Patil, animation student at D. Y. Patil University: ${listed}, made in ${[...new Set(WORKS_3D.flatMap((w) => w.tools))].join(', ')}.`.slice(0, 160)
   : '3D and VFX work from Atharva Patil, second-year animation student at D. Y. Patil University. Renders, lighting studies and turntables are being added.';
 ---
 <SiteLayout page="3d" title="3D and VFX by Atharva Patil: the projects, on this site and ArtStation" description={description}>

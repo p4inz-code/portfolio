@@ -2882,10 +2882,23 @@ picture {
 .w3-poster img,
 .w3-hero img,
 .w3-strip img,
-.w3-shot img {
+.w3-shot img,
+.w3-shot video {
   display: block;
   width: 100%;
   height: auto;
+}
+.w3-turn {
+  position: relative;
+  clip-path: var(--cut);
+}
+.w3-shot video {
+  background: #c9c0d6; /* the turntables' own background, so the frame does not flash while the video loads */
+}
+.w3-play {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
 }
 .w3-row {
   display: grid;

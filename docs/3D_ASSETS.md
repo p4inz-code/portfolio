@@ -124,3 +124,19 @@ by frame, as rule 17 asks.
 
 The models and renders themselves, or the brief to commission them. Until they exist the site keeps drawing the wire
 objects in code, which are light and always sharp.
+
+## The models on the pages (since 2026-12-31)
+
+The small turning objects at the top of the pages and in the Work rooms come from the thirteen website models (the brief is in
+the redesign branch, `docs/3d-model-brief/`). Each object has a live cage: a few closed, convex parts, each named with its
+colour (`body_violet`, `lid_cream`).
+
+- The cages are in `portfolio-v5/models-src/`, one OBJ per object.
+- `node tools/import-cages.mjs` turns them into `src/scripts/site/cages/<name>.js`. It stops if a part is open, not convex or
+  has a colour the site does not know. A test checks the files are up to date.
+- `room.js` (one model per page) and `feature-objects.js` (the Work rooms) load only the model they need. Each scene sets the
+  model's resting angle (tilt and yaw); look at the model at that angle before you ship it, because straight on a flat part
+  is only a line.
+- The colours for light pages, dark pages and the Resume band are `PART_COLOURS` in `mini3d.js`.
+- The textured models, stills and full turntables stay with the owner's files; the 3D page uses 640, 1280 and 1920 px
+  pictures and 720p turntables in `public/assets/3d/website-objects/`.

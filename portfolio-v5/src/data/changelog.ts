@@ -20,6 +20,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v6.11.0',
+    kind: 'released',
+    summary: 'Real models for the small turning objects on the pages and in the Work rooms, and a second 3D project, Website objects, with all thirteen.',
+    body: [
+      'The small objects that turn at the top of the pages are now real models, each from what its page is about: a sketchbook and pencil on About, a studio light and camera on 3D, three tools on Services, a server rack whose lights take turns on Status, an envelope and paper plane on Contact, a cup on Support, sheets and a clip on the Resume, and the broken disc, coming apart and back together, on the 404 page.',
+      'The project rooms on the Work page have them too, split across the two sides of the room: Kanvaz cards and toolbar, BeamDrop packets leaving a laptop and arriving at a phone, MINK sheets pressing into one block, the Project Ascent tower and its climber, and the Painz Browser sphere and shield.',
+      'Each model is seen three quarters on and a little from above at rest, the way its renders show it, and leans a little with the pointer. A page loads only its own model, at 2 to 7 KB.',
+      'Website objects is on the 3D page: the thirteen models as renders, each with a turntable that plays only when you press its button. Art direction by Atharva Patil; models and textures built by Claude, an AI assistant, with Python scripts in Blender. No image generator and no downloaded models were used.',
+    ],
+  },
+  {
     version: 'v6.10.0',
     kind: 'released',
     summary: 'The first 3D project, Studio Suite, with its own page; ArtStation everywhere the site lists where to find me; and smoother on phones.',
